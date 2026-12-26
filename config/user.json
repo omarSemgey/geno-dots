@@ -1,0 +1,340 @@
+{
+  "_comment": "MAIN USER CONFIG \u2014 edit this file first. Every value below is used at runtime. Delete any line to fall back to the defaults in the other config/*.json files. Keys beginning with _ are notes and are ignored.",
+  "appearance": {
+    "_description": "Values here apply across the shell. Color names refer to the active theme's generated palette where possible.",
+    "musicListBackgroundOpacity": 0.89,
+    "fontFamily": "Inter",
+    "materialIconFont": "Material Design Icons",
+    "font": {
+      "_description": "Font sizes in pixels for the three largest text tiers.",
+      "huge": 18,
+      "title": 22,
+      "display": 26
+    },
+    "spacing": {
+      "_description": "Shared spacing scale in pixels. Names describe the amount of space.",
+      "tiny": 4,
+      "small": 8,
+      "medium": 12,
+      "large": 16,
+      "huge": 24
+    },
+    "radius": {
+      "_description": "Shared corner-radius scale in pixels.",
+      "extraSmall": 6,
+      "medium": 16,
+      "large": 22,
+      "extraLarge": 32
+    },
+    "animation": {
+      "durations": {
+        "_description": "Animation lengths in milliseconds. Faster means a smaller number.",
+        "standard": 200,
+        "smooth": 220,
+        "slow": 250,
+        "slower": 280,
+        "gentle": 300
+      }
+    },
+    "colors": {
+      "_description": "Fixed accent colors used by the player and a few highlights.",
+      "accent": "#6b4f8a",
+      "success": "#a6e3a1",
+      "cream": "#f1ebe0",
+      "lightText": "#e6e6e6",
+      "background": "#0d0c10",
+      "white": "#ffffff"
+    }
+  },
+  "bar": {
+    "_description": "Top bar height and settings for each widget on it.",
+    "height": 36,
+    "workspaces": {
+      "_description": "Workspace switcher button size, spacing and animation.",
+      "workspaceSize": 18,
+      "spacing": 6,
+      "indicatorSize": 4,
+      "fontPixelSize": 11,
+      "emptyFontPixelSize": 11,
+      "hoverScale": 1.1,
+      "pressScale": 0.95,
+      "animationDuration": 120
+    },
+    "islands": {
+      "_description": "Heights of the grouped pills in the bar.",
+      "leftHeight": 26,
+      "centerHeight": 26,
+      "rightHeight": 26,
+      "mediaHeight": 26
+    },
+    "clock": {
+      "_description": "Clock text sizes and how dim the separating colon is.",
+      "fontPixelSize": 12,
+      "datePixelSize": 10,
+      "colonDimOpacity": 0.4
+    },
+    "battery": {
+      "_description": "Battery pill dimensions and charge animation timing.",
+      "pillHeight": 16,
+      "minPillWidth": 45,
+      "chargingPulseDuration": 2000
+    },
+    "mediaPlayer": {
+      "_description": "Small now-playing widget in the bar.",
+      "artSize": 20,
+      "controlIconSize": 16,
+      "progressWidth": 35
+    }
+  },
+  "controlCenter": {
+    "_description": "The panel opened from the system tray. Each object under widgets controls one section only.",
+    "profileName": "Genocide",
+    "profileQuote": "Suicidal Thoughts...",
+    "width": 440,
+    "maxHeight": 860,
+    "cornerRadius": 24,
+    "padding": 8,
+    "spacing": 4,
+    "widgetSpacing": 12,
+    "margin": 6,
+    "cardRadius": 20,
+    "cardRadiusOffset": 8,
+    "cardRadiusOffsetMedium": 4,
+    "sectionRadius": 20,
+    "sectionDividerHeight": 4,
+    "hideScale": 0.95,
+    "animationDuration": 280,
+    "widgets": {
+      "header": {
+        "_description": "Profile card: avatar, name, time and sleep button. sleepButtonIconHorizontalOffset is a tiny left/right optical nudge for the sleep glyph; positive moves it right.",
+        "headerCardHeight": 84,
+        "profileAvatarSize": 60,
+        "profileAvatarRadius": 30,
+        "timeFontSize": 18,
+        "dateFontSize": 11,
+        "quoteFontSize": 16,
+        "sleepButtonSize": 28,
+        "sleepButtonRadius": 13,
+        "sleepButtonIconSize": 18,
+        "sleepButtonIconHorizontalOffset": 1
+      },
+      "quickSettings": {
+        "_description": "The round Wi-Fi, Bluetooth, sound and brightness buttons.",
+        "buttonSize": 48,
+        "buttonRadius": 14,
+        "buttonIconSize": 20,
+        "cardHeight": 80,
+        "buttonIconExtra": 6,
+        "statusFontSize": 15
+      },
+      "stats": {
+        "_description": "CPU, memory and temperature card.",
+        "cardHeight": 82,
+        "iconSize": 40,
+        "progressTrackHeight": 4,
+        "progressTrackRadius": 2,
+        "contentSpacing": 2,
+        "dividerHeight": 36
+      },
+      "media": {
+        "_description": "Now-playing card inside the panel.",
+        "albumArtSize": 56,
+        "albumArtTitleSize": 28,
+        "buttonSpacing": 10,
+        "subtitleFontSize": 14,
+        "smallButtonSize": 30,
+        "largeButtonSize": 40,
+        "listRowHeight": 40,
+        "infoRowHeight": 28,
+        "cardMargin": 10
+      },
+      "notifications": {
+        "_description": "Notification card inside the panel.",
+        "cardPadding": 24,
+        "maxCardHeight": 300,
+        "rowMargin": 14,
+        "emptyStateIconSize": 90
+      },
+      "menus": {
+        "_description": "Power-profile and audio-output selectors. selector* values control the collapsed row; option* and outer* values control the expanded list. Changing one menu value never resizes another widget.",
+        "sectionSpacing": 12,
+        "optionRowHeight": 42,
+        "outerHorizontalMargin": 15,
+        "outerVerticalMargin": 12,
+        "optionHorizontalMargin": 12,
+        "selectorSize": 48,
+        "selectorActiveRadius": 14,
+        "selectorIconSize": 26,
+        "selectorTitleSize": 15,
+        "selectorSubtitleSize": 12,
+        "selectorChevronSize": 18,
+        "selectorSpacing": 12,
+        "selectorTextSpacing": 2,
+        "selectorHeight": 80,
+        "expandedHeight": 220,
+        "optionIconSize": 18,
+        "optionTextSize": 14,
+        "optionSpacing": 10
+      }
+    }
+  },
+  "popups": {
+    "_description": "Shared popup styling plus one object per popup. Clipboard, emoji, omnibox and audio mixer sit on the same top edge as keybinds (centered in the free area under the bar).",
+    "backgroundOpacity": 0.89,
+    "cornerRadius": 24,
+    "searchHeight": 58,
+    "itemHeight": 64,
+    "itemTitleSize": 15,
+    "itemSubtitleSize": 12,
+    "animationDuration": 170,
+    "dropdownPanels": {
+      "_description": "Network and Bluetooth dropdowns opened from the bar.",
+      "networkDropdownWidth": 340,
+      "networkDropdownHeight": 400,
+      "bluetoothDropdownHeight": 400
+    },
+    "omnibox": {
+      "_description": "Omnibox search and actions.",
+      "width": 500,
+      "height": 600,
+      "maxResults": 8,
+      "terminalCommand": [
+        "foot"
+      ],
+      "browserCommand": "zen -P 'Default User'",
+      "terminalLauncherCommand": "kitty --single-instance",
+      "itemHeight": 60,
+      "itemIconSize": 38
+    },
+    "clipboard": {
+      "_description": "Clipboard history.",
+      "itemHeight": 64
+    },
+    "emojies": {
+      "_description": "Emoji picker.",
+      "maxRecent": 30
+    },
+    "keybinds": {
+      "_description": "Keyboard-shortcut cheat sheet.",
+      "width": 1000,
+      "height": 600,
+      "keyFontSize": 13,
+      "descFontSize": 15
+    },
+    "translator": {
+      "_description": "Translation popup.",
+      "opacity": 1.0
+    },
+    "wallpaperSelector": {
+      "_description": "Wallpaper picker. previewTransitionMs is the wallpaper crossfade; carouselMoveDurationMs is how fast the thumbnail row slides when the focused wallpaper changes.",
+      "previewTransitionMs": 280,
+      "carouselMoveDurationMs": 320,
+      "swatchSize": 30,
+      "optionWidth": 128
+    },
+    "powermenu": {
+      "_description": "Power menu: logout, reboot, shutdown.",
+      "opacity": 0.89,
+      "overlayOpacity": 0.1,
+      "buttonSize": 120,
+      "buttonIconSize": 36,
+      "buttonLabelSize": 13
+    }
+  },
+  "osd": {
+    "_description": "On-screen displays for volume, brightness, media keys and more. displayDurationMs is how long one stays visible.",
+    "defaultTimeoutMs": 2000,
+    "opacity": 1.0,
+    "width": 286,
+    "height": 60,
+    "iconSize": 28,
+    "titleSize": 14,
+    "bodySize": 12,
+    "sliderHeight": 10,
+    "animationDuration": 280,
+    "volume": {
+      "displayDurationMs": 2000,
+      "max": 150
+    },
+    "mic": {
+      "displayDurationMs": 2000
+    },
+    "keyboard": {
+      "displayDurationMs": 2000,
+      "iconSize": 30,
+      "titleSize": 16
+    },
+    "brightness": {
+      "displayDurationMs": 1500,
+      "max": 100
+    },
+    "playerctl": {
+      "displayDurationMs": 3000
+    },
+    "translator": {
+      "displayDurationMs": 4000
+    },
+    "screenRecorder": {
+      "displayDurationMs": 3000
+    }
+  },
+  "player": {
+    "_description": "Fullscreen Now Playing view and the music library. Both use the same cover art and accent color.",
+    "nowPlaying": {
+      "_description": "Fullscreen player look and behavior.",
+      "controlSize": 32,
+      "idleTimeoutMilliseconds": 3000,
+      "seekStepMilliseconds": 5000,
+      "artRadius": 12,
+      "topRadius": 22,
+      "cornerRadius": 24,
+      "titleFont": "Instrument Serif",
+      "bodyFont": "Hanken Grotesk",
+      "albumArtAccentLighten": 1.6,
+      "albumArtAccentLightenStrong": 1.8,
+      "shadowDarkenAmount": 12,
+      "accentDarkenAmount": 3
+    },
+    "musicPlayer": {
+      "_description": "Music library list and player ambience. shuffleOnStart randomizes the library order when Quickshell starts; ambientGlowOpacity controls the cover-colored glow behind the artwork.",
+      "shuffleOnStart": true,
+      "ambientGlowOpacity": 0.14,
+      "searchHeight": 58,
+      "searchRadius": 18,
+      "searchMargin": 14,
+      "rowHeight": 44,
+      "listWidthRatio": 0.5,
+      "listMaxWidth": 760,
+      "listMargin": 18,
+      "listSpacing": 4,
+      "listRowHeight": 56,
+      "listRowRadius": 14
+    }
+  },
+  "notifications": {
+    "_description": "Notification popups and the notification history in the control center. timeoutMs is how long a notification stays before disappearing.",
+    "popupWidth": 340,
+    "popupWindowHeight": 800,
+    "timeoutMs": 7000,
+    "opacity": 1.0,
+    "entryAnimationDuration": 200,
+    "exitAnimationDuration": 160,
+    "cornerRadius": 18,
+    "iconSize": 36,
+    "titleSize": 14,
+    "bodySize": 12,
+    "spacing": 8,
+    "margin": 8,
+    "swipeThreshold": 0.35,
+    "dragRotation": 0.015,
+    "progressHeight": 2
+  },
+  "paths": {
+    "_description": "Files and folders used by the shell. ~/ means your home folder.",
+    "recordingsDir": "~/Videos/wf-recorder",
+    "profileImage": "~/.config/quickshell/assets/profile/profile.png",
+    "keybindsConfig": "/etc/nixos/home/hyprland/config/keybinds.lua",
+    "clipboardCacheDir": "/tmp/quickshell-clipboard",
+    "wallpapersDir": "~/Pictures/wallpapers"
+  }
+}

@@ -1,0 +1,137 @@
+# config
+singleton Config config/Config.qml
+singleton Appearance config/Appearance.qml
+
+# components
+ComponentNotificationCard 1.0 components/NotificationCard.qml
+ComponentAuroraSurface 1.0 components/AuroraSurface.qml
+ComponentElevation 1.0 components/Elevation.qml
+ComponentStyledFlickable 1.0 components/StyledFlickable.qml
+ComponentPopupButton 1.0 components/PopupComponents/PopupButton.qml
+ComponentPopupContainer 1.0 components/PopupComponents/PopupContainer.qml
+ComponentPopupContent 1.0 components/PopupComponents/PopupContent.qml
+ComponentPopupSearch 1.0 components/PopupComponents/PopupSearch.qml
+ComponentPopupHeader 1.0 components/PopupComponents/PopupHeader.qml
+ComponentPopupList 1.0 components/PopupComponents/PopupList.qml
+ComponentPopupItem 1.0 components/PopupComponents/PopupItem.qml
+ComponentPopupChip 1.0 components/PopupComponents/PopupChip.qml
+ComponentQrResult 1.0 components/QrResult.qml
+ComponentQrStatus 1.0 components/QrStatus.qml
+singleton ComponentMaterial3Anim 1.0 components/effects/Material3Anim.qml
+ComponentRippleEffect 1.0 components/effects/RippleEffect.qml
+
+# services
+singleton ServiceArtAccent 1.0 services/appearance/ArtAccent.qml
+singleton ServiceColors 1.0 services/appearance/Colors.qml
+singleton ServiceMatugenPreview 1.0 services/appearance/MatugenPreview.qml
+singleton ServiceAudio 1.0 services/audio/Audio.qml
+singleton ServiceCava 1.0 services/audio/Cava.qml
+singleton ServiceBluetooth 1.0 services/connectivity/Bluetooth.qml
+singleton ServiceKdeConnect 1.0 services/connectivity/KdeConnect.qml
+singleton ServiceNetwork 1.0 services/connectivity/Network.qml
+singleton ServiceNetworkStatus 1.0 services/connectivity/NetworkStatus.qml
+singleton ServiceVpn 1.0 services/connectivity/Vpn.qml
+singleton ServiceQr 1.0 services/qr/Qr.qml
+singleton ServiceLyrics 1.0 services/media/Lyrics.qml
+singleton ServiceMusic 1.0 services/media/Music.qml
+singleton ServiceNowPlayingSession 1.0 services/media/NowPlayingSession.qml
+singleton ServicePlayerctl 1.0 services/media/Playerctl.qml
+singleton ServicePlayers 1.0 services/media/Players.qml
+singleton ServiceNotifs 1.0 services/notifications/Notifs.qml
+singleton ServiceFileIcons 1.0 services/omnibox/FileIcons.qml
+singleton ServiceOmnibox 1.0 services/omnibox/Omnibox.qml
+ServiceOmniboxMode 1.0 services/omnibox/OmniboxMode.qml
+ServiceAppMode 1.0 services/omnibox/AppMode.qml
+ServiceCalculatorMode 1.0 services/omnibox/CalculatorMode.qml
+ServiceFilesMode 1.0 services/omnibox/FilesMode.qml
+ServiceDataMode 1.0 services/omnibox/DataMode.qml
+ServiceWebMode 1.0 services/omnibox/WebMode.qml
+ServiceTerminalMode 1.0 services/omnibox/TerminalMode.qml
+ServiceQrMode 1.0 services/omnibox/QrMode.qml
+singleton ServiceClipboard 1.0 services/popups/Clipboard.qml
+singleton ServiceControlCenter 1.0 services/popups/ControlCenter.qml
+singleton ServiceEmojies 1.0 services/popups/Emojies.qml
+singleton ServiceKeybinds 1.0 services/popups/Keybinds.qml
+singleton ServiceOsd 1.0 services/popups/Osd.qml
+singleton ServicePowerMenu 1.0 services/popups/PowerMenu.qml
+singleton ServiceTranslator 1.0 services/popups/Translator.qml
+singleton ServiceBattery 1.0 services/power/Battery.qml
+singleton ServiceBrightness 1.0 services/power/Brightness.qml
+singleton ServicePowerProfile 1.0 services/power/PowerProfile.qml
+singleton ServiceExternalApps 1.0 services/shell/ExternalApps.qml
+singleton ServiceHypr 1.0 services/shell/Hypr.qml
+singleton ServiceKeyboard 1.0 services/shell/Keyboard.qml
+singleton ServicePopupController 1.0 services/shell/PopupController.qml
+singleton ServiceScreenRecorder 1.0 services/shell/ScreenRecorder.qml
+singleton ServiceScreens 1.0 services/shell/Screens.qml
+singleton ServiceShellState 1.0 services/shell/ShellState.qml
+singleton ServiceSystemTray 1.0 services/shell/SystemTray.qml
+singleton ServiceBar 1.0 services/system/Bar.qml
+singleton ServiceSystemUsage 1.0 services/system/SystemUsage.qml
+singleton ServiceSystemd 1.0 services/system/Systemd.qml
+singleton ServiceTime 1.0 services/system/Time.qml
+singleton ServiceWallpaperPalette 1.0 services/wallpapers/WallpaperPalette.qml
+singleton ServiceWallpaperSelector 1.0 services/wallpapers/WallpaperSelector.qml
+singleton ServiceWallpaperThumbs 1.0 services/wallpapers/WallpaperThumbs.qml
+singleton ServiceWallpapers 1.0 services/wallpapers/Wallpapers.qml
+
+# modules
+ModuleKeybinds 1.0 modules/Keybinds/Keybinds.qml
+ModuleMusicPlayer 1.0 modules/MusicPlayer/MusicPlayer.qml
+ModuleNowPlaying 1.0 modules/MusicPlayer/NowPlaying.qml
+ModulePlayerView 1.0 modules/MusicPlayer/PlayerView.qml
+ModulePlayerWindow 1.0 modules/MusicPlayer/PlayerWindow.qml
+ModuleNotificationPopupView 1.0 modules/NotificationPopups/NotificationPopupView.qml
+ModuleNotificationPopups 1.0 modules/NotificationPopups/NotificationPopups.qml
+ModuleAudioMixer 1.0 modules/audioMixer/AudioMixer.qml
+ModuleBar 1.0 modules/bar/Bar.qml
+ModuleBarWrapper 1.0 modules/bar/BarWrapper.qml
+ModuleBattery 1.0 modules/bar/components/Battery.qml
+ModuleBluetooth 1.0 modules/bar/components/Bluetooth.qml
+ModuleBluetoothPanel 1.0 modules/bar/components/BluetoothPanel.qml
+ModuleKdeConnect 1.0 modules/bar/components/KdeConnect.qml
+ModuleKdeConnectPanel 1.0 modules/bar/components/KdeConnectPanel.qml
+ModuleBrightness 1.0 modules/bar/components/Brightness.qml
+ModuleClock 1.0 modules/bar/components/Clock.qml
+ModuleLanguage 1.0 modules/bar/components/Language.qml
+ModuleMediaPlayer 1.0 modules/bar/components/MediaPlayer.qml
+ModuleMic 1.0 modules/bar/components/Mic.qml
+ModuleNetwork 1.0 modules/bar/components/Network.qml
+ModuleNetworkPanel 1.0 modules/bar/components/NetworkPanel.qml
+ModuleSystemTray 1.0 modules/bar/components/SystemTray.qml
+ModuleSystemUsage 1.0 modules/bar/components/SystemUsage.qml
+ModuleVolume 1.0 modules/bar/components/Volume.qml
+ModuleWorkspace 1.0 modules/bar/components/Workspace.qml
+ModuleWorkspaces 1.0 modules/bar/components/Workspaces.qml
+ModuleCalendar 1.0 modules/calendar/Calendar.qml
+ModuleClipboard 1.0 modules/clipboard/Clipboard.qml
+ModuleControlCenter 1.0 modules/controlcenter/ControlCenter.qml
+ModuleControlCenterView 1.0 modules/controlcenter/ControlCenterView.qml
+ModuleAudioOutputMenu 1.0 modules/controlcenter/components/AudioOutputMenu.qml
+ModuleMediaCard 1.0 modules/controlcenter/components/MediaCard.qml
+ModuleNetworkStatus 1.0 modules/controlcenter/components/NetworkStatus.qml
+ModuleNotificationList 1.0 modules/controlcenter/components/NotificationList.qml
+ModulePowerProfileMenu 1.0 modules/controlcenter/components/PowerProfileMenu.qml
+ModuleQuickToggle 1.0 modules/controlcenter/components/QuickToggle.qml
+ModuleSystemStats 1.0 modules/controlcenter/components/SystemStats.qml
+ModuleEmojies 1.0 modules/emojies/Emojies.qml
+ModuleOmnibox 1.0 modules/omnibox/Omnibox.qml
+ModuleOmniboxView 1.0 modules/omnibox/OmniboxView.qml
+ModuleBrightnessOSD 1.0 modules/osd/BrightnessOSD.qml
+ModuleBrightnessOsdView 1.0 modules/osd/BrightnessOsdView.qml
+ModuleKeyboardOSD 1.0 modules/osd/KeyboardOSD.qml
+ModuleMicOSD 1.0 modules/osd/MicOSD.qml
+ModuleOsdWrapper 1.0 modules/osd/OsdWrapper.qml
+ModulePlayerctlOSD 1.0 modules/osd/PlayerctlOSD.qml
+ModuleScreenRecorderOSD 1.0 modules/osd/ScreenRecorderOSD.qml
+ModuleTranslatorOSD 1.0 modules/osd/TranslatorOSD.qml
+ModuleVolumeOSD 1.0 modules/osd/VolumeOSD.qml
+ModuleVolumeOsdView 1.0 modules/osd/VolumeOsdView.qml
+ModulePowerMenu 1.0 modules/powermenu/PowerMenu.qml
+ModulePowerMenuView 1.0 modules/powermenu/PowerMenuView.qml
+ModuleTranslator 1.0 modules/translator/Translator.qml
+ModuleShellPreview 1.0 modules/wallpaperSelector/ShellPreview.qml
+ModuleWallpaperBackdrop 1.0 modules/wallpaperSelector/WallpaperBackdrop.qml
+ModuleWallpaperSelector 1.0 modules/wallpaperSelector/WallpaperSelector.qml
+ModuleWallpaperSelectorView 1.0 modules/wallpaperSelector/WallpaperSelectorView.qml
+ModuleSystemd 1.0 modules/systemd/Systemd.qml

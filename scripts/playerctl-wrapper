@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# playerctl-wrapper get-metadata <player> | read-metadata | playpause | next | prev
+set -euo pipefail
+
+thumbnailDir="/tmp/playerctl_thumbs"
+jsonfile="$HOME/.config/quickshell/assets/playerctl/player.json"
+mkdir -p "$thumbnailDir" "$(dirname "$jsonfile")"
+PLAYER=""
+
+playerctl_cmd() {
+  if [ -n "$PLAYER" ]; then playerctl -p "$PLAYER" "$@"; else playerctl "$@"; fi
+}
+
+send_osd_event() {
+  dbus-send --session --type=signal /org/quickshell/Playerctl org.quickshell.Playerctl.Updated
+}
+
+is_blocked() {
+  local url
+  url="$(playerctl -p "$1" metadata xesam:url 2>/dev/null || true)"
+  [[ "${url,,}" == *whatsapp* ]]
+}
+
+pick_player() {
+  local p fallback=""
+  while read -r p; do
+    if [ -z "$p" ] || [ "$p" = "playerctld" ]; then continue; fi
+    if is_blocked "$p"; then continue; fi
+    if [ "$(playerctl -p "$p" status 2>/dev/null)" = "Playing" ]; then PLAYER="$p"; return; fi
+    if [ -z "$fallback" ]; then fallback="$p"; fi
+  done < <(playerctl -l 2>/dev/null)
+  PLAYER="$fallback"
+}
+
+get_thumbnail() {
+  local url videoId="" thumbnail filepath hash duration timestamp artUrl
+  url="$(playerctl_cmd metadata --format '{{xesam:url}}' 2>/dev/null || true)"
+
+  if [[ "$url" =~ youtube\.com/watch\?v=([^&]+) ]]; then videoId="${BASH_REMATCH[1]}"
+  elif [[ "$url" =~ youtu\.be/([^?]+) ]]; then videoId="${BASH_REMATCH[1]}"
+  fi
+
+  if [ -n "$videoId" ]; then
+    thumbnail="$thumbnailDir/$videoId.jpg"
+    [ -f "$thumbnail" ] || curl -fsL --max-time 5 -o "$thumbnail" "https://i.ytimg.com/vi/$videoId/hqdefault.jpg" || rm -f "$thumbnail"
+    [ -f "$thumbnail" ] && { echo "file://$thumbnail"; return; }
+  fi
+
+  if [[ "$url" =~ ^file:// ]]; then
+    filepath="${url#file://}"
+    filepath=$(printf '%b' "${filepath//%/\\x}")
+    if [ -f "$filepath" ]; then
+      hash=$(printf "%s" "$filepath" | sha256sum | cut -d' ' -f1)
+      thumbnail="$thumbnailDir/$hash.jpg"
+      if [ ! -f "$thumbnail" ]; then
+        timeout 15 ffmpeg -nostdin -y -i "$filepath" -vf "select='gt(scene,0.3)',scale=640:-1" -frames:v 1 "$thumbnail" >/dev/null 2>&1 || rm -f "$thumbnail"
+        if [ ! -f "$thumbnail" ]; then
+          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$filepath" 2>/dev/null || true)
+          if [ -n "$duration" ]; then
+            timestamp=$(awk "BEGIN {print $duration * 0.20}")
+            timeout 15 ffmpeg -nostdin -y -ss "$timestamp" -i "$filepath" -frames:v 1 -vf "scale=640:-1" "$thumbnail" >/dev/null 2>&1 || rm -f "$thumbnail"
+          fi
+        fi
+      fi
+      [ -f "$thumbnail" ] && { echo "file://$thumbnail"; return; }
+    fi
+  fi
+
+  artUrl="$(playerctl_cmd metadata --format '{{mpris:artUrl}}' 2>/dev/null || true)"
+  if [[ "$artUrl" == data:*";base64,"* ]]; then
+    hash=$(printf '%s' "$artUrl" | sha256sum | cut -d' ' -f1)
+    thumbnail="$thumbnailDir/$hash.jpg"
+    [ -f "$thumbnail" ] || { printf '%s' "${artUrl#*,}" | base64 -d > "$thumbnail.tmp" && mv "$thumbnail.tmp" "$thumbnail"; }
+    [ -f "$thumbnail" ] && echo "file://$thumbnail"
+    return 0
+  fi
+  echo "$artUrl"
+}
+
+write_json() {
+  local sep=$'\x1f' status="" title="" artist="" artUrl="" length="" url="" art tmpfile
+  IFS="$sep" read -r status title artist artUrl length url < <(playerctl_cmd metadata --format "{{status}}$sep{{title}}$sep{{artist}}$sep{{mpris:artUrl}}$sep{{mpris:length}}$sep{{xesam:url}}" 2>/dev/null) || true
+  [[ "${url,,}" == *whatsapp* ]] && return 0
+  art=$(get_thumbnail)
+  tmpfile=$(mktemp "$jsonfile.XXXXXX")
+  jq -n --arg player "$PLAYER" --arg status "${status:-Stopped}" --arg title "$title" --arg artist "$artist" --arg art "$art" --arg length "$length" '{player: $player, status: $status, title: $title, artist: $artist, artUrl: $art, length: (($length | tonumber? // 0) / 1000000)}' > "$tmpfile" && mv -f "$tmpfile" "$jsonfile"
+  rm -f "$tmpfile"
+}
+
+control() {
+  pick_player
+  playerctl_cmd "$1" || true
+  sleep 0.15
+  write_json || true
+  send_osd_event
+}
+
+case "${1:-}" in
+  get-metadata) PLAYER="${2:-}"; [ -n "$PLAYER" ] || exit 1; write_json ;;
+  read-metadata) if [ -f "$jsonfile" ]; then cat "$jsonfile"; else echo "{}"; fi ;;
+  playpause) control play-pause ;;
+  next) control next ;;
+  prev) control previous ;;
+  *) echo "Usage: playerctl-wrapper get-metadata <player> | read-metadata | playpause | next | prev"; exit 1 ;;
+esac

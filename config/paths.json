@@ -1,0 +1,16 @@
+{
+  "recordingsDir": "~/Videos/wf-recorder",
+  "profileImage": "~/.config/quickshell/assets/profile/profile.png",
+  "keybindsConfig": "/etc/nixos/home/hyprland/config/keybinds.lua",
+  "backlightRoot": "/sys/class/backlight",
+  "monitorBacklights": {
+    "eDP-1": "nvidia_wmi_ec_backlight"
+  },
+  "clipboardCacheDir": "/tmp/quickshell-clipboard",
+  "musicDir": "~/Music",
+  "wifiQrCacheFile": "/tmp/quickshell-wifi-qr.png",
+  "notifDefaultSound": "~/.config/quickshell/assets/notifs/default.mp3",
+  "notifInternetOnSound": "~/.config/quickshell/assets/notifs/internet-on.oga",
+  "notifInternetOffSound": "~/.config/quickshell/assets/notifs/internet-off.oga",
+  "wallpapersDir": "~/Pictures/wallpapers"
+}

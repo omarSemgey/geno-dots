@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Freezes the screen, selects a region and copies it as PNG
+set -euo pipefail
+
+IFS='|' read -r monitor x y width height < <(hyprctl monitors -j | jq -r '.[] | select(.focused) | "\(.name)|\(.x)|\(.y)|\(.width)|\(.height)"')
+
+hyprpicker -rz &
+freeze_pid=$!
+trap 'kill "$freeze_pid" 2>/dev/null || true' EXIT
+sleep 0.2
+
+geometry=$(slurp -f "%x,%y %wx%h")
+[[ -n "$geometry" ]] || exit 0
+IFS=', x' read -r gx gy gw gh <<< "$geometry"
+
+right=$((x + width)) bottom=$((y + height))
+sel_right=$((gx + gw)) sel_bottom=$((gy + gh))
+(( gx < x )) && gx=$x
+(( gy < y )) && gy=$y
+(( sel_right > right )) && sel_right=$right
+(( sel_bottom > bottom )) && sel_bottom=$bottom
+gw=$((sel_right - gx)) gh=$((sel_bottom - gy))
+(( gw > 0 && gh > 0 )) || exit 0
+
+grim -o "$monitor" -g "$gx,$gy ${gw}x${gh}" - | wl-copy -t image/png

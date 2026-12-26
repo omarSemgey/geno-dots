@@ -1,0 +1,26 @@
+{
+  "polling": {
+    "audio": 500,
+    "brightness": 250,
+    "keyboard": 1000,
+    "networkSaved": 10000,
+    "networkStatus": 10000,
+    "networkSpeed": 2000,
+    "notifications": 30000,
+    "powerProfile": 10000,
+    "vpn": 10000,
+    "systemUsage": 5000,
+    "systemUsageOpen": 1000,
+    "playersPosition": 500,
+    "playersDbusRetry": 2000,
+    "musicShuffleFlash": 600,
+    "musicSocketRetry": 250,
+    "lyricsLoad": 600,
+    "lyricsPoll": 5000,
+    "lyricsRetry": 1500,
+    "wallpaperThumbs": 1500,
+    "controlCenterRuntime": 1000,
+    "kdeconnect": 15000,
+    "kdeconnectOpen": 3000
+  }
+}

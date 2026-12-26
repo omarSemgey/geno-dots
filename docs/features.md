@@ -1,0 +1,152 @@
+# Features
+
+Keys listed here work while the panel is open. Escape closes popups. Global keybinds are at the [bottom](#default-keybinds).
+
+## Bar
+
+| Item | Mouse actions |
+| --- | --- |
+| Workspaces | Click to switch, scroll to cycle |
+| Clock | Left click: calendar. Right click: omnibox |
+| Volume | Scroll: change. Left click: mute. Right click: audio mixer |
+| Microphone | Click: mute |
+| Brightness | Scroll: change. Click: toggle lowest brightness |
+| Language | Click: next keyboard layout |
+| Media | Previous, play/pause, next |
+| Network, Bluetooth, KDE Connect | Click: open their panel |
+| Tray | Left click: activate. Right click: menu |
+
+The network panel lists and connects to Wi-Fi and can show a QR code for sharing the network. The Bluetooth panel toggles the adapter and scans for devices. The KDE Connect panel pairs devices and runs actions on them; pair the KDE Connect app on your phone first.
+
+## Omnibox
+
+`SUPER + F`. It opens in app mode. **Tab** moves to the next mode, **Shift+Tab** to the previous one, in this order: Apps, Calculator, Files, Converter, Web, Terminal, QR. Use ↑↓ to select and Enter to run.
+
+### Apps
+Type part of a name. Names that start with your text rank first.
+
+### Calculator
+Supports `+ - * / % ^` and parentheses, for example `(12.5 + 3) * 2^4`.
+
+### Files
+Uses the `ffu` script to search your home folder.
+
+| Query | Finds |
+| --- | --- |
+| `report` | Files and folders named like it |
+| `dir projects` | Folders only |
+| `file notes` | Files only |
+| `~/code main` | `main` inside `~/code` |
+
+### Converter
+Converts data sizes, with 1024-based units: `1.5 gb to mb`, `800 mbit in mb`. You can use `to`, `in`, `as`, `->` or `=`.
+
+### Web
+An address opens directly and anything else is searched. Change the engine with `webSearchUrl` in `config/modules.json`; `{}` is replaced by your query. With an image copied, press **Ctrl+V** for a reverse image search. This uploads the image to a public host.
+
+### Terminal
+Runs the command in kitty with your zsh setup and leaves the shell open.
+
+### QR
+Copy an image of a QR code, then press **Ctrl+V** or Enter to read it and act on the result.
+
+## Translator
+
+`SUPER + Space`.
+
+- **Translate:** type and press Enter. Arabic is translated to English and everything else to Arabic. The popup closes and the result appears on screen. Long results are cut after two lines.
+- **Spelling:** press Tab and type your best guess. Suggestions appear as you type and work offline. Pick with ↑↓ and press Enter to copy.
+
+Translation needs internet and uses an unofficial Google endpoint, which can rate-limit you. Only English spelling is installed.
+
+## Control center
+
+`SUPER + X`. Shows your [profile card](personalization.md#profile-picture-name-and-quote), quick toggles (including VPN and screen recording), system stats, the current media, notification history, and audio output and power profile menus. The VPN button works with VPN connections already saved in NetworkManager. Power profiles need `asusctl`.
+
+## Notifications
+
+The shell is the notification daemon, so don't run another one (mako, dunst). Popups can be swiped away, and history stays in the control center. Toggle do not disturb with `qs ipc call dnd toggle`.
+
+## Music player and now playing
+
+`SUPER + M` opens the player on this monitor, `SUPER + ALT + M` toggles it for the other one, and `SUPER + N` opens now playing. Lyrics are fetched from lrclib.net.
+
+| Key | Action |
+| --- | --- |
+| Space | Play/pause |
+| ←→ / ↑↓ | Seek / volume |
+| N / P | Next / previous |
+| S or Shift / R | Shuffle / repeat |
+| 0 | Restart the track |
+| Tab | Open the track list |
+| Q | Close |
+
+## Clipboard history
+
+`SUPER + V`. ↑↓ and Enter copy an entry, including images. Use **Delete clipboard items** to switch to delete mode. History comes from `cliphist`, so copied passwords are stored too.
+
+## Emoji picker
+
+`SUPER + .` Type to search, then press Enter to copy. Recent emojis are remembered.
+
+## Wallpaper selector
+
+`SUPER + J`.
+
+| Key | Action |
+| --- | --- |
+| ←→, PageUp/PageDown, Home/End | Browse |
+| ↑ or Tab | Choose a color variant |
+| Type / Backspace | Filter by name |
+| Enter | Apply |
+| Delete | Delete the file (asks first) |
+
+## Screen recorder
+
+`SUPER + R` starts and stops. It records the focused monitor with your output audio (not the microphone), scaled to 1280 px wide, into `~/Videos/wf-recorder`. The finished file is copied to the clipboard.
+
+## Systemd manager
+
+`SUPER + I`. Browse units, newest activity first, and read their logs.
+
+| Key | Action |
+| --- | --- |
+| Tab | Switch user/system units |
+| Enter | Refresh logs |
+| Ctrl+R | Refresh units |
+| Ctrl+F / Ctrl+G | Log filter / state filter |
+| Ctrl+T | Time format |
+| Ctrl+Shift+C | Copy visible logs |
+
+## Other panels
+
+- **Keybind viewer** (`SUPER + H`): search your binds and press Enter to run one. It reads `hl.bind(...)` lines that have a `description`.
+- **Audio mixer** (`SUPER + Y`): volume and mute per application.
+- **Calendar:** click the clock. ←→ changes month.
+- **Power menu** (`SUPER + `` ` ``): sleep, shut down or restart. Arrows and Enter.
+- **OSDs:** volume, brightness, mic, keyboard layout, media, translation and recording.
+
+## Default keybinds
+
+Defined in `hypr/geno-dots.lua`. Edit that file to change them.
+
+| Keys | Action |
+| --- | --- |
+| `SUPER + space` | Toggle translator |
+| `SUPER + y` | Toggle volume mixer |
+| `SUPER + j` | Toggle wallpaper selector |
+| `SUPER + v` | Toggle clipboard history |
+| `SUPER + f` | Toggle omnibox |
+| `SUPER + x` | Toggle control center |
+| `SUPER + h` | Toggle keybinds hint |
+| `SUPER + period` | Toggle emoji picker |
+| `SUPER + m` | Toggle music player in the same monitor |
+| `SUPER + ALT + m` | Toggle music player on the other monitor |
+| `SUPER + n` | Toggle now playing |
+| `SUPER + i` | Toggle systemd module |
+| `SUPER + Return`, `SUPER + KP_Enter` | Toggle bar |
+| `XF86Launch2`, `SUPER + grave` | Toggle power module |
+| `SUPER + p` | Take area screenshot |
+| `F10` | Screenshot active monitor |
+| `SUPER + SHIFT + p` | Take area screenshot and search it on google |
+| `SUPER + R`, `XF86Launch1` | Toggle screen recording |

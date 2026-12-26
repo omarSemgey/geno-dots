@@ -1,0 +1,20 @@
+# Troubleshooting
+
+Start with the log. Run `qs log`, or stop the shell and start it in a terminal with `qs kill; qs`.
+
+| Problem | What to check |
+| --- | --- |
+| Shell doesn't start | `qs log`, and that `require("geno-dots")` is in `hyprland.lua` |
+| Icons are boxes | `fc-list \| grep "Material Design Icons"` |
+| Profile picture is blank | The path in `paths.profileImage` exists; restart the shell |
+| A setting does nothing | `jq . config/user.json`, and no duplicated blocks |
+| Wallpaper doesn't change | `pgrep awww-daemon`, then run `change-wallpaper <file>` in a terminal |
+| Colors don't change | `~/.config/matugen/config.toml` has the `quickshell` template block |
+| "Translation failed" | Your connection or a rate limit; try again later or change VPN |
+| Spelling shows nothing | `echo helo \| aspell -a -d en_US` |
+| File search is empty | `ffu yourfile` in a terminal |
+| Media info is stale | `systemctl --user status playerctl-last-watcher` |
+| Keybind viewer is empty | `keybindsConfig` is a full path and binds have descriptions |
+| Running a bind from the viewer fails | `systemctl --user status ydotool` and access to `/dev/uinput` |
+| Notifications don't appear | Another notification daemon is running, or do not disturb is on |
+| Brightness does nothing | `brightnessctl -l` and `monitorBacklights` |

@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""run-shortcut "SUPER + T": presses a key combination through ydotool."""
+import subprocess
+import sys
+
+from evdev import ecodes
+
+MODIFIERS = {"SUPER": ecodes.KEY_LEFTMETA, "META": ecodes.KEY_LEFTMETA, "ALT": ecodes.KEY_LEFTALT, "CTRL": ecodes.KEY_LEFTCTRL, "CONTROL": ecodes.KEY_LEFTCTRL, "SHIFT": ecodes.KEY_LEFTSHIFT}
+ALIASES = {"Return": "KEY_ENTER", "Enter": "KEY_ENTER", "KP_Enter": "KEY_KPENTER", "space": "KEY_SPACE", "Delete": "KEY_DELETE", "Left": "KEY_LEFT", "Right": "KEY_RIGHT", "Up": "KEY_UP", "Down": "KEY_DOWN", "page_up": "KEY_PAGEUP", "page_down": "KEY_PAGEDOWN", "period": "KEY_DOT", "tab": "KEY_TAB", "KP_Right": "KEY_KP6", "KP_Left": "KEY_KP4", "KP_Up": "KEY_KP8", "KP_Down": "KEY_KP2"}
+
+def keycode(name):
+    if name in MODIFIERS:
+        return MODIFIERS[name]
+    if name in ALIASES:
+        return ecodes.ecodes[ALIASES[name]]
+    if len(name) == 1:
+        return ecodes.ecodes["KEY_" + name.upper()]
+    if "KEY_" + name in ecodes.ecodes:
+        return ecodes.ecodes["KEY_" + name]
+    raise SystemExit(f"Unknown key: {name}")
+
+if len(sys.argv) < 2:
+    raise SystemExit('Usage: run-shortcut "SUPER + T"')
+keys = [keycode(part.strip()) for part in " ".join(sys.argv[1:]).split("+")]
+subprocess.run(["ydotool", "key", *[f"{k}:1" for k in keys], *[f"{k}:0" for k in reversed(keys)]])

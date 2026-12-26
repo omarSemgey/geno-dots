@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# wallpaper-cache thumbs <dir> | thumb <file> | palette <path> [index]
+set -euo pipefail
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/wallpapers"
+cache_version="v3"
+template="${PALETTE_TEMPLATE:-$HOME/.config/matugen/templates/quickshell-colors.json}"
+
+thumb() {
+  local f="$1" out
+  out="$cache/thumbs-hq/$(basename "$f").jpg"
+  [[ -f "$out" && ! "$f" -nt "$out" ]] && return 0
+  mkdir -p "$cache/thumbs-hq"
+  magick "${f}[0]" -auto-orient -thumbnail 960x540^ -gravity center -extent 960x540 -quality 95 -sampling-factor 4:4:4 "$out.tmp.jpg"
+  mv "$out.tmp.jpg" "$out"
+}
+
+palette() {
+  local path="$1" index="${2:-0}" out name mode color scheme="default"
+  local -a args
+  [[ "$index" =~ ^[0-3]$ ]] || { echo "Invalid source color index: $index" >&2; exit 1; }
+  [[ -f "$path" && -f "$template" ]] || { echo "Missing wallpaper or template" >&2; exit 1; }
+
+  name="$(basename "$path")"
+  read -r mode color < <(wallpaper-color-detect "$path")
+
+  if [[ "$mode" == "monochrome" ]]; then
+    scheme="scheme-monochrome"
+    args=(color hex "$color" --type "$scheme")
+  else
+    args=(image "$path" --source-color-index "$index")
+  fi
+
+  out="$cache/palettes/$name.$index.$scheme.$cache_version.json"
+  if [[ -f "$out" && ! "$path" -nt "$out" && ! "$template" -nt "$out" ]]; then
+    cat "$out"
+    return 0
+  fi
+
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  printf "[config]\n\n[templates.palette]\ninput_path = '%s'\noutput_path = '%s'\n" "$template" "$tmp/palette.json" > "$tmp/config.toml"
+
+  matugen -c "$tmp/config.toml" "${args[@]}" >/dev/null 2>&1
+  [[ -f "$tmp/palette.json" ]] || { echo "Matugen did not generate the palette" >&2; exit 1; }
+
+  mkdir -p "$cache/palettes"
+  cp "$tmp/palette.json" "$out"
+  cat "$out"
+}
+
+case "${1:-}" in
+  thumb) thumb "$2" ;;
+  thumbs)
+    dir="$2"
+    rm -rf "$cache/thumbs"
+    mkdir -p "$cache/thumbs-hq"
+    find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.bmp' -o -iname '*.svg' \) -print0 | xargs -0 -r -n 1 -P 4 "$0" thumb || true
+    for t in "$cache"/thumbs-hq/*.jpg; do
+      [[ -e "$t" ]] || continue
+      [[ -e "$dir/$(basename "$t" .jpg)" ]] || rm -f "$t"
+    done
+    ;;
+  palette) palette "$2" "${3:-0}" ;;
+  *) echo "Usage: wallpaper-cache thumbs <dir> | palette <path> [index]" >&2; exit 1 ;;
+esac

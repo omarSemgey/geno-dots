@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# ffu [dir|file] <query> | ffu <directory> <query> | ffu <existing-path>
+set -euo pipefail
+
+home="${QS_HOME:-$HOME}"
+exclude="${QS_EXCLUDE:-/nix/store}"
+limit="${QS_LIMIT:-100}"
+max_results=2000
+
+(( $# )) || { echo "Usage: ffu [dir|file] <query> | ffu <directory> <query>"; exit 0; }
+
+type=""
+if [[ "$1" == "dir" || "$1" == "file" ]]; then type="$1"; shift; fi
+(( $# )) || { echo "Missing search query" >&2; exit 1; }
+
+exclude_args=()
+type_args=()
+[[ -n "$exclude" ]] && exclude_args=(-E "$exclude")
+case "$type" in
+  dir) type_args=(-t d) ;;
+  file) type_args=(-t f) ;;
+esac
+
+roots=("$home")
+[[ -d /etc/nixos ]] && roots+=(/etc/nixos)
+
+expand_path() {
+  case "$1" in
+    "~") printf '%s\n' "$home" ;;
+    "~/"*) printf '%s/%s\n' "$home" "${1#??}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+search() {
+  local query="$1"
+  shift
+  fd -H -I -i "${exclude_args[@]}" "${type_args[@]}" --max-results "$max_results" -- "$query" "$@" 2>/dev/null |
+    awk -v q="$query" '
+      BEGIN { q = tolower(q) }
+      {
+        original = $0; path = tolower($0); is_dir = (path ~ /\/$/); sub(/\/$/, "", path)
+        name = path; sub(/^.*\//, "", name)
+        if (name == q && is_dir) rank = 0
+        else if (name == q) rank = 1
+        else if (index(name, q) == 1 && is_dir) rank = 2
+        else if (index(name, q) == 1) rank = 3
+        else if (index(name, q) && is_dir) rank = 4
+        else if (index(name, q)) rank = 5
+        else rank = 6
+        printf "%d\t%05d\t%s\n", rank, split(path, parts, "/"), original
+      }' |
+    sort -t "$(printf '\t')" -k1,1n -k2,2n -k3,3 | sed -n "1,${limit}p" | cut -f3-
+}
+
+if (( $# >= 2 )); then
+  dir="$(expand_path "$1")"
+  [[ -d "$dir" ]] || { echo "Directory does not exist: $dir" >&2; exit 1; }
+  search "$2" "$dir"
+  exit
+fi
+
+arg="$(expand_path "$1")"
+if [[ -e "$arg" ]]; then
+  [[ "$type" == "dir" && ! -d "$arg" ]] && exit 0
+  [[ "$type" == "file" && ! -f "$arg" ]] && exit 0
+  printf '%s\n' "$arg"
+  exit 0
+fi
+
+case "$1" in
+  */*) fd -H -I -i --full-path "${exclude_args[@]}" "${type_args[@]}" --max-results "$max_results" -- "$1" "${roots[@]}" 2>/dev/null | sed -n "1,${limit}p" ;;
+  *) search "$1" "${roots[@]}" ;;
+esac

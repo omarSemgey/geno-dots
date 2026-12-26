@@ -1,0 +1,385 @@
+{
+  "_comment": "Global appearance. 'opacity' is the default translucent surface opacity (0.0 - 1.0) for popups. OSDs and notifications use their own opacity keys (default 1.0). Change a value and its surfaces update live.",
+  "opacity": 0.89,
+  "fontFamily": "Inter",
+  "materialIconFont": "Material Design Icons",
+  "font": {
+    "family": "Inter",
+    "tiny": 9,
+    "small": 10,
+    "medium": 12,
+    "large": 14,
+    "xl": 16,
+    "huge": 18,
+    "title": 22,
+    "display": 26
+  },
+  "rounding": {
+    "small": 8,
+    "medium": 14,
+    "large": 20,
+    "full": 9999
+  },
+  "radius": {
+    "xs": 6,
+    "s": 10,
+    "m": 16,
+    "l": 22,
+    "xl": 32,
+    "full": 9999
+  },
+  "spacing": {
+    "tiny": 4,
+    "small": 8,
+    "medium": 12,
+    "large": 16,
+    "huge": 24,
+    "md": 12,
+    "lg": 16
+  },
+  "margins": {
+    "xs": 6,
+    "s": 10,
+    "m": 14,
+    "l": 20,
+    "xl": 28
+  },
+  "padding": {
+    "tiny": 4,
+    "small": 8,
+    "medium": 12,
+    "large": 16,
+    "huge": 22
+  },
+  "typography": {
+    "family": "Inter",
+    "displayLarge": {
+      "size": 57,
+      "weight": "Normal"
+    },
+    "displayMedium": {
+      "size": 45,
+      "weight": "Normal"
+    },
+    "displaySmall": {
+      "size": 36,
+      "weight": "Normal"
+    },
+    "headlineLarge": {
+      "size": 32,
+      "weight": "Normal"
+    },
+    "headlineMedium": {
+      "size": 28,
+      "weight": "Normal"
+    },
+    "headlineSmall": {
+      "size": 24,
+      "weight": "Normal"
+    },
+    "titleLarge": {
+      "size": 22,
+      "weight": "Normal"
+    },
+    "titleMedium": {
+      "size": 16,
+      "weight": "Medium"
+    },
+    "titleSmall": {
+      "size": 14,
+      "weight": "Medium"
+    },
+    "labelLarge": {
+      "size": 14,
+      "weight": "Medium"
+    },
+    "labelMedium": {
+      "size": 12,
+      "weight": "Medium"
+    },
+    "labelSmall": {
+      "size": 11,
+      "weight": "Medium"
+    },
+    "bodyLarge": {
+      "size": 16,
+      "weight": "Normal"
+    },
+    "bodyMedium": {
+      "size": 14,
+      "weight": "Normal"
+    },
+    "bodySmall": {
+      "size": 12,
+      "weight": "Normal"
+    },
+    "status": {
+      "size": 12,
+      "weight": "Medium"
+    },
+    "workspace": {
+      "size": 12,
+      "weight": "Medium"
+    },
+    "section": {
+      "size": 16,
+      "weight": "Medium"
+    },
+    "mediumTitle": {
+      "size": 18,
+      "weight": "Medium"
+    },
+    "display": {
+      "size": 26,
+      "weight": "Normal"
+    },
+    "caption": {
+      "size": 10,
+      "weight": "Normal"
+    },
+    "captionLarge": {
+      "size": 13,
+      "weight": "Normal"
+    },
+    "meta": {
+      "size": 15,
+      "weight": "Normal"
+    },
+    "cardTitle": {
+      "size": 17,
+      "weight": "Medium"
+    },
+    "heading": {
+      "size": 20,
+      "weight": "Medium"
+    },
+    "displayTitle": {
+      "size": 30,
+      "weight": "Normal"
+    },
+    "selectorTitle": {
+      "size": 46,
+      "weight": "DemiBold"
+    },
+    "emptyState": {
+      "size": 56,
+      "weight": "Normal"
+    },
+    "glyph": {
+      "size": 18,
+      "weight": "Normal"
+    },
+    "glyphLarge": {
+      "size": 26,
+      "weight": "Normal"
+    }
+  },
+  "stateOpacity": {
+    "hover": 0.08,
+    "focus": 0.12,
+    "pressed": 0.12,
+    "dragged": 0.16,
+    "disabled": 0.38,
+    "disabledContainer": 0.12,
+    "highlight": 0.1,
+    "dim": 0.4,
+    "muted": 0.55,
+    "subtle": 0.6,
+    "soft": 0.7,
+    "indicator": 0.035,
+    "medium": 0.5,
+    "selected": 0.18,
+    "selectedBorder": 0.45,
+    "tile": 0.12,
+    "divider": 0.1,
+    "border": 0.2,
+    "scrim": 0.25,
+    "scrimStrong": 0.5,
+    "hoverStrong": 0.28,
+    "shadowStrong": 0.24,
+    "shadowNear": 0.6,
+    "shadowFar": 0.4,
+    "whisper": 0.06,
+    "faintest": 0.04,
+    "transparent": 0.0,
+    "onSurfaceStrong": 0.9,
+    "focusRing": 0.8,
+    "accentContainer": 0.15,
+    "accentBorder": 0.3,
+    "occupied": 0.35,
+    "selectedSoft": 0.14,
+    "surfaceStrong": 0.94,
+    "surfaceHigh": 0.92,
+    "borderFocus": 0.85,
+    "borderHover": 0.38,
+    "accentWhisper": 0.11,
+    "accentFaintest": 0.025,
+    "pressedStrong": 0.22
+  },
+  "transparency": {
+    "full": 1.0,
+    "medium": 0.68,
+    "low": 0.42
+  },
+  "anim": {
+    "duration": {
+      "instant": 0,
+      "tiny": 60,
+      "quick": 100,
+      "fast": 120,
+      "normal": 180,
+      "standard": 200,
+      "smooth": 220,
+      "medium": 240,
+      "slow": 250,
+      "slower": 280,
+      "gentle": 300,
+      "long": 380,
+      "extended": 400,
+      "xl": 460,
+      "xxl": 600,
+      "epic": 900,
+      "ultraFast": 60,
+      "subtle": 160,
+      "shortest": 50,
+      "short3": 150,
+      "medium3": 350,
+      "long1": 450,
+      "long2": 500,
+      "long3": 550,
+      "extraLong1": 700,
+      "extraLong2": 800,
+      "extraLong4": 1000,
+      "colorFade": 500
+    },
+    "curve": {
+      "standard": [
+        0.2,
+        0.0,
+        0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "standardDecel": [
+        0.0,
+        0.0,
+        0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "standardAccel": [
+        0.3,
+        0.0,
+        1,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emphasizedDecel": [
+        0.05,
+        0.7,
+        0.1,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emphasizedAccel": [
+        0.3,
+        0.0,
+        0.8,
+        0.15,
+        1.0,
+        1.0
+      ],
+      "springGentle": [
+        0.22,
+        1.0,
+        0.36,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "springExpressive": [
+        0.34,
+        1.56,
+        0.64,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emphasized": [
+        0.2,
+        0.0,
+        0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expressiveDecelerate": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expressiveAccelerate": [
+        0.4,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expressiveSpatial": [
+        0.3,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colorFade": [
+        0.25,
+        0.1,
+        0.25,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "easing": {
+      "standard": "OutCubic",
+      "emphasized": "OutCubic",
+      "sharp": "InOutQuad",
+      "smooth": "InOutCubic",
+      "spring": "OutBack",
+      "linear": "Linear",
+      "quad": "OutQuad",
+      "inQuad": "InQuad",
+      "inCubic": "InCubic",
+      "outCubic": "OutCubic",
+      "inOutSine": "InOutSine",
+      "outBack": "OutBack",
+      "exit": "InCubic",
+      "fade": "InOutSine"
+    },
+    "scale": {
+      "pressed": 0.96,
+      "hover": 1.02,
+      "bouncePeak": 1.08,
+      "popupOpen": 0.86,
+      "full": 1.0
+    }
+  },
+  "colors": {
+    "white": "#ffffff",
+    "lightText": "#e6e6e6",
+    "cream": "#f1ebe0",
+    "accent": "#6b4f8a",
+    "success": "#a6e3a1",
+    "background": "#0d0c10"
+  }
+}

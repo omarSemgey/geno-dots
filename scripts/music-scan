@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# music-scan <music-dir> <cache-dir>
+set -euo pipefail
+
+dir="$1"
+cache="$2"
+mkdir -p "$cache"
+index="$cache/music-index.tsv"
+tmp="$cache/.music-index.$$.tsv"
+: > "$tmp"
+trap 'rm -f "$tmp"; exit 143' TERM INT
+
+LOW=(nice -n 19)
+command -v ionice >/dev/null 2>&1 && LOW=(ionice -c 3 nice -n 19)
+have_ff=0
+command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && have_ff=1
+
+declare -A old=()
+if [ -f "$index" ]; then
+  while IFS=$'\t' read -r p mt sz title artist cover; do
+    [ -z "$p" ] && continue
+    old["$p"]="$mt|$sz|$title|$artist|$cover"
+  done < "$index"
+fi
+
+files=()
+while IFS= read -r -d $'\0' f; do files+=("$f"); done < <("${LOW[@]}" find -L "$dir" -type f \( -iname '*.mp3' -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.aac' \) -print0 2>/dev/null)
+
+total=${#files[@]}
+done=0
+printf 'progress\t%d\t%d\n' "$done" "$total"
+
+for f in "${files[@]}"; do
+  sig=$(stat -c '%Y|%s' "$f" 2>/dev/null) || continue
+  entry="${old[$f]:-}"
+
+  if [ -n "$entry" ]; then
+    IFS='|' read -r omt osz otitle oartist ocover <<< "$entry"
+    valid=1
+    [ -n "$ocover" ] && [ ! -s "$ocover" ] && valid=0
+    if [ "$valid" = 1 ] && [ "$omt|$osz" = "$sig" ]; then
+      printf 'track\t%s\t%s\t%s\t%s\n' "$f" "$otitle" "$oartist" "$ocover"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$omt" "$osz" "$otitle" "$oartist" "$ocover" >> "$tmp"
+      done=$((done + 1))
+      printf 'progress\t%d\t%d\n' "$done" "$total"
+      continue
+    fi
+  fi
+
+  title="" artist="" aa="" cover=""
+  if [ "$have_ff" = 1 ]; then
+    key=$(printf '%s' "$f" | md5sum | cut -d' ' -f1)
+    img="$cache/$key.jpg"
+    [ -f "$img" ] || "${LOW[@]}" ffmpeg -v quiet -y -i "$f" -an -frames:v 1 -vf "scale='min(900,iw)':-2" "$img" </dev/null >/dev/null 2>&1 || rm -f "$img"
+    [ -s "$img" ] && cover="$img"
+    while IFS='=' read -r k v; do
+      case "${k,,}" in
+        tag:title) title="$v" ;;
+        tag:artist) artist="$v" ;;
+        tag:album_artist) aa="$v" ;;
+      esac
+    done < <("${LOW[@]}" ffprobe -v quiet -show_entries format_tags -of default=nw=1 "$f" </dev/null 2>/dev/null)
+  fi
+
+  [ -z "$artist" ] && artist="$aa"
+  [ -z "$title" ] && title=$(basename "${f%.*}")
+  title=${title//$'\t'/ } artist=${artist//$'\t'/ }
+  title=${title//$'\n'/ } artist=${artist//$'\n'/ }
+
+  printf 'track\t%s\t%s\t%s\t%s\n' "$f" "$title" "$artist" "$cover"
+  IFS='|' read -r mt sz <<< "$sig"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$mt" "$sz" "$title" "$artist" "$cover" >> "$tmp"
+  done=$((done + 1))
+  printf 'progress\t%d\t%d\n' "$done" "$total"
+done
+
+mv "$tmp" "$index"
+printf 'done\n'

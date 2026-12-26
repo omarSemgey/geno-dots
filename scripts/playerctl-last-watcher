@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Tracks the last active MPRIS player (run by the systemd user service)
+set -euo pipefail
+
+is_ignored() {
+  case "${1,,}" in
+    *whatsapp*|kdeconnect*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+update_player() {
+  playerctl-wrapper get-metadata "$1" || return 0
+  dbus-send --session --type=signal /org/quickshell/Services/Media org.quickshell.Services.Media.Updated || true
+}
+
+while true; do
+  playerctl --all-players --follow metadata --format '{{playerName}}|{{status}}|{{xesam:url}}' | while IFS='|' read -r player _ url; do
+    if [ -n "$player" ] && ! is_ignored "$player $url"; then update_player "$player"; fi
+  done || true
+  sleep 1
+done

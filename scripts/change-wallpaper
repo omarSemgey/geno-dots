@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# change-wallpaper <path> [source-color-index 0-3]
+set -euo pipefail
+
+duration="0.5"
+bezier=".25,.1,.25,1"
+fps="120"
+path="${1:-}"
+index="${2:-0}"
+types=(grow outer wipe wave center)
+type="${TRANSITION:-${types[RANDOM % ${#types[@]}]}}"
+
+[[ -n "$path" && -f "$path" ]] || { echo "Wallpaper not found: $path" >&2; exit 1; }
+[[ "$index" =~ ^[0-3]$ ]] || { echo "Invalid source color index: $index" >&2; exit 1; }
+
+read -r palette_mode fallback_color < <(wallpaper-color-detect "$path")
+
+if [[ "$palette_mode" == "monochrome" ]]; then
+  matugen_args=(color hex "$fallback_color" --type scheme-monochrome)
+else
+  matugen_args=(image "$path" --source-color-index "$index")
+fi
+
+colors="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/config/colors.json"
+before="$(stat -c %y "$colors" 2>/dev/null || true)"
+
+matugen "${matugen_args[@]}" &
+matugen_pid=$!
+
+# Wait for the new palette so colors and wallpaper change together
+for _ in $(seq 300); do
+  [[ "$(stat -c %y "$colors" 2>/dev/null || true)" != "$before" ]] && break
+  kill -0 "$matugen_pid" 2>/dev/null || break
+  sleep 0.01
+done
+
+awww img "$path" --transition-type "$type" --transition-duration "$duration" --transition-bezier "$bezier" --transition-fps "$fps" --transition-pos center --transition-angle "$(shuf -i 0-359 -n 1)"
+
+wait "$matugen_pid"

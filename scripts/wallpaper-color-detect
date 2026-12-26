@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Prints "monochrome #RRGGBB" for mostly neutral images, otherwise "color -"."""
+import sys
+
+from PIL import Image, ImageOps
+
+def is_neutral(r, g, b):
+    high = max(r, g, b)
+    return high - min(r, g, b) <= max(14, round(high * 0.10))
+
+def calculate_seed(luminances):
+    if not luminances:
+        return 128
+    histogram = [0] * 256
+    for value in luminances:
+        histogram[max(0, min(255, round(value)))] += 1
+    count = len(luminances)
+    accumulated, median = 0, 128
+    for value, frequency in enumerate(histogram):
+        accumulated += frequency
+        if accumulated >= count / 2:
+            median = value
+            break
+    position = weighted = included = 0
+    for value, frequency in enumerate(histogram):
+        start, position = position, position + frequency
+        overlap = max(0, min(position, count * 0.95) - max(start, count * 0.05))
+        weighted += value * overlap
+        included += overlap
+    mean = weighted / included if included else median
+    return round(median * 0.65 + mean * 0.35)
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: wallpaper-color-detect IMAGE", file=sys.stderr)
+        return 2
+    try:
+        with Image.open(sys.argv[1]) as source:
+            image = ImageOps.exif_transpose(source)
+            image.thumbnail((384, 384), Image.Resampling.LANCZOS)
+            rgba = image.convert("RGBA")
+            pixels = list(getattr(rgba, "get_flattened_data", rgba.getdata)())
+    except Exception as error:
+        print(f"Could not analyze wallpaper: {error}", file=sys.stderr)
+        print("color -")
+        return 0
+
+    visible = [(r, g, b) for r, g, b, a in pixels if a]
+    neutral = [0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b in visible if is_neutral(r, g, b)]
+    if not visible or len(neutral) / len(visible) < 0.88:
+        print("color -")
+        return 0
+    level = max(1, min(254, calculate_seed(neutral)))
+    print(f"monochrome #{level:02X}{level:02X}{level:02X}")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
