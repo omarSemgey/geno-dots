@@ -20,7 +20,7 @@ There's no lock screen on purpose. Use `hyprlock` or whatever you like.
 Needs Hyprland 0.55 or newer with a Lua config.
 
 ```bash
-git clone <your-repo-url> geno-dots
+git clone https://github.com/omarSemgey/geno-dots.git geno-dots
 cd geno-dots
 ./install.sh          # add --asus for ASUS power profiles
 ```
