@@ -63,4 +63,6 @@ Replace the files in `assets/notifs/`, or set `notifDefaultSound`, `notifInterne
 
 ## Music
 
-Set `musicDir` in `config/paths.json` if your library isn't in `~/Music`. `mp3`, `flac`, `wav`, `m4a`, `ogg`, `opus` and `aac` are indexed. Run `qs ipc call music rescan` after adding files.
+Set `musicDir` in `config/paths.json` if your library isn't in `~/Music`. `mp3`, `flac`, `wav`, `m4a`, `ogg`, `opus` and `aac` are indexed. After adding files, press the refresh button in the track list or run `qs ipc call music rescan`.
+
+To use your own lyrics, put a `.lrc` file next to the song with the same name (`song.opus` and `song.lrc`), or add them from the [track list](features.md#lyrics).

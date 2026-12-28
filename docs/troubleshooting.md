@@ -13,6 +13,9 @@ Start with the log. Run `qs log`, or stop the shell and start it in a terminal w
 | "Translation failed" | Your connection or a rate limit; try again later or change VPN |
 | Spelling shows nothing | `echo helo \| aspell -a -d en_US` |
 | File search is empty | `ffu yourfile` in a terminal |
+| Tags or lyrics won't save | `music-tool read <song>` should print JSON; check that `mutagen` is installed |
+| Lyrics are early or late | Use the Timing tab in the song's lyrics |
+| Wrong or missing lyrics | Search by hand or add your own from the song's lyrics |
 | Media info is stale | `systemctl --user status playerctl-last-watcher` |
 | Keybind viewer is empty | `keybindsConfig` is a full path and binds have descriptions |
 | Running a bind from the viewer fails | `systemctl --user status ydotool` and access to `/dev/uinput` |

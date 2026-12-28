@@ -69,7 +69,7 @@ The shell is the notification daemon, so don't run another one (mako, dunst). Po
 
 ## Music player and now playing
 
-`SUPER + M` opens the player on this monitor, `SUPER + ALT + M` toggles it for the other one, and `SUPER + N` opens now playing. Lyrics are fetched from lrclib.net.
+`SUPER + M` opens the player on this monitor, `SUPER + ALT + M` toggles it for the other one, and `SUPER + N` opens now playing.
 
 | Key | Action |
 | --- | --- |
@@ -80,6 +80,30 @@ The shell is the notification daemon, so don't run another one (mako, dunst). Po
 | 0 | Restart the track |
 | Tab | Open the track list |
 | Q | Close |
+
+### Track list
+
+Type to search, pick with ↑↓ and press Enter to play. Escape goes back or closes the list.
+
+- **Refresh** (button in the search bar): rescans the library without stopping playback.
+- **Reorder:** drag the handle at the left of a song. The handle is hidden while searching, and your order lasts until you shuffle or restart the shell.
+- **Three dots:** opens **Edit tags** or **Lyrics** for that song.
+
+### Edit tags
+
+Change the filename and tags, or add a new tag, then press Save. The file extension stays the same. MP3 and M4A accept only common tag names.
+
+### Lyrics
+
+Synced lyrics are looked up on lrclib.net automatically for songs up to 6 minutes. A `.lrc` file next to a song, with the same name, is used instead of the online result.
+
+| Tab | What it does |
+| --- | --- |
+| Search | Searches lrclib.net. Picking a result saves it as the song's `.lrc` |
+| Add my own | Paste lyrics or load a file. Text without timestamps is spread evenly over the song, so it won't be in time |
+| Timing | Shows the lyrics earlier or later, in seconds or milliseconds, for that song only |
+
+**Remove saved lyrics** deletes the `.lrc` and goes back to the online result. Timing offsets are kept between restarts in `~/.local/state/quickshell-player/offsets.json`.
 
 ## Clipboard history
 

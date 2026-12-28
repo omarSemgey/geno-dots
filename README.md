@@ -9,7 +9,7 @@ A Quickshell desktop shell for Hyprland, written in QML. One omnibox for almost 
 - **Omnibox:** apps, calculator, files, unit conversion, web, terminal and QR
 - **Translator:** English ⇄ Arabic, plus offline spelling suggestions
 - **Bar, control center, notifications and OSDs**
-- **Music player** with lyrics and a now playing view
+- **Music player** with a reorderable queue, tag editor, synced lyrics with per-song timing, and a now playing view
 - **Wallpaper selector** that recolors the whole shell
 - **Tools:** clipboard history, emoji picker, calendar, audio mixer, systemd manager, keybind viewer, screen recorder, power menu
 
@@ -49,4 +49,4 @@ require("geno-dots")
 - Reverse image search **uploads your clipboard image to a public host** (catbox.moe, with tmpfiles.org, uguu.se and 0x0.st as fallbacks).
 - The `SUPER + SHIFT + P` bind uploads the selected area to uguu.se and opens it in Google Lens.
 - The connectivity check pings 1.1.1.1 and 8.8.8.8.
-- Lyrics are looked up on lrclib.net.
+- Lyrics are looked up on lrclib.net using the song's title and artist, or whatever you type in the lyrics search.
