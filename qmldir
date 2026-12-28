@@ -80,6 +80,10 @@ ModuleKeybinds 1.0 modules/Keybinds/Keybinds.qml
 ModuleMusicPlayer 1.0 modules/MusicPlayer/MusicPlayer.qml
 ModuleNowPlaying 1.0 modules/MusicPlayer/NowPlaying.qml
 ModulePlayerView 1.0 modules/MusicPlayer/PlayerView.qml
+ModuleTrackEditor 1.0 modules/MusicPlayer/TrackEditor.qml
+ModuleLyricsEditor 1.0 modules/MusicPlayer/LyricsEditor.qml
+MusicField 1.0 modules/MusicPlayer/MusicField.qml
+MusicButton 1.0 modules/MusicPlayer/MusicButton.qml
 ModulePlayerWindow 1.0 modules/MusicPlayer/PlayerWindow.qml
 ModuleNotificationPopupView 1.0 modules/NotificationPopups/NotificationPopupView.qml
 ModuleNotificationPopups 1.0 modules/NotificationPopups/NotificationPopups.qml

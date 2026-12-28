@@ -68,8 +68,14 @@ Singleton {
     property bool scanCancelled: false
     readonly property real scanProgress: root.scanTotal > 0 ? Math.min(1, root.scanDone / root.scanTotal) : (root.scanned ? 1 : 0)
 
-    readonly property var current: pos >= 0 && pos < order.length ? (tracks[order[pos]] || null) : null
-    readonly property int currentIndex: pos >= 0 && pos < order.length ? order[pos] : -1
+    // Follow the file, not the row, so reordering never flashes another song.
+    readonly property int currentIndex: byPath[currentPath] !== undefined ? byPath[currentPath] : (pos >= 0 && pos < order.length ? order[pos] : -1)
+    readonly property var current: tracks[currentIndex] || null
+
+    property bool refreshing: false
+    property var staged: []
+    property var renames: ({})
+    property real pendingSeek: -1
     readonly property bool hasTrack: current !== null
     readonly property string title: current ? current.title : ""
     readonly property string artist: current ? current.artist : ""
@@ -98,6 +104,7 @@ Singleton {
             if (t)
                 out.push({
                     index: ids[i],
+                    path: t.path,
                     title: t.title,
                     artist: t.artist,
                     cover: t.cover
@@ -138,6 +145,79 @@ Singleton {
         scanTotal = 0;
         scanCancelled = false;
         scanner.running = true;
+    }
+
+// Re-reads the library without touching playback or the current order.
+    function refresh() {
+        if (scanner.running)
+            return;
+        if (tracks.length === 0) {
+            rescan();
+            return;
+        }
+        staged = [];
+        refreshing = true;
+        scanning = true;
+        scanDone = 0;
+        scanTotal = 0;
+        scanCancelled = false;
+        scanner.running = true;
+    }
+
+    function applyRefresh(found) {
+        const list = [...new Map(found.map(t => [t.path, t])).values()];
+        const paths = {};
+        list.forEach((t, i) => paths[t.path] = i);
+        const moved = p => renames[p] || p;
+        const kept = order.map(i => moved(tracks[i].path)).filter(p => paths[p] !== undefined);
+        const seen = new Set(kept);
+        const nextOrder = kept.concat(list.map(t => t.path).filter(p => !seen.has(p))).map(p => paths[p]);
+        let cur = moved(currentPath);
+        const reload = cur !== currentPath || paths[cur] === undefined;
+        const resume = paths[cur] !== undefined ? position : 0;
+        if (paths[cur] === undefined)
+            cur = list.length ? list[nextOrder[0]].path : "";
+        tracks = list;
+        byPath = paths;
+        order = nextOrder;
+        currentPath = cur;
+        pos = cur ? nextOrder.indexOf(paths[cur]) : -1;
+        renames = {};
+        if (!cur)
+            engine = false;
+        else {
+            pendingSeek = reload && engine ? resume : -1;
+            rebuildPlaylist(reload);
+        }
+    }
+
+    // mpv loops its playlist, so a rotation of `order` starting at the current song plays identically.
+    function rebuildPlaylist(reload) {
+        const p = order.indexOf(byPath[currentPath]);
+        if (!engine || p < 0)
+            return;
+        playlistChangeToken++;
+        send(reload ? ["loadfile", currentPath, "replace"] : ["playlist-clear"]);
+        for (let i = 1; i < order.length; i++)
+            send(["loadfile", tracks[order[(p + i) % order.length]].path, "append"]);
+        queuePlaylistSync();
+    }
+
+    function moveTrack(from, to) {
+        if (from === to || from < 0 || to < 0 || from >= order.length || to >= order.length)
+            return;
+        const next = order.slice();
+        next.splice(to, 0, next.splice(from, 1)[0]);
+        order = next;
+        pos = next.indexOf(currentIndex);
+        rebuildPlaylist(false);
+    }
+
+    function fileSaved(oldPath, newPath) {
+        renames = Object.assign({}, renames, {
+            [oldPath]: newPath
+        });
+        refresh();
     }
 
     function cancelScan() {
@@ -446,7 +526,10 @@ Singleton {
         } catch (e) {
             return;
         }
-        if (m.event === "property-change") {
+        if (m.event === "file-loaded" && root.pendingSeek >= 0) {
+            send(["set_property", "time-pos", root.pendingSeek / 1000]);
+            root.pendingSeek = -1;
+        } else if (m.event === "property-change") {
             if (m.name === "time-pos" && m.data !== null && m.data !== undefined)
                 position = m.data * 1000;
             else if (m.name === "duration" && m.data)
@@ -569,7 +652,7 @@ Singleton {
                 if (f[0] !== "track" || f.length < 5)
                     return;
                 const path = f[1];
-                if (root.byPath[path] !== undefined)
+                if (!root.refreshing && root.byPath[path] !== undefined)
                     return;
                 const t = {
                     path: path,
@@ -577,6 +660,10 @@ Singleton {
                     artist: f[3] || "Unknown artist",
                     cover: f[4] ? "file://" + f[4] : ""
                 };
+                if (root.refreshing) {
+                    root.staged.push(t);
+                    return;
+                }
                 const i = root.tracks.length;
                 root.tracks = root.tracks.concat([t]);
                 root.byPath = Object.assign({}, root.byPath, {
@@ -599,8 +686,14 @@ Singleton {
                 root.scheduleFilter();
             }
         }
-        onExited: {
+        onExited: code => {
             root.scanning = false;
+            if (root.refreshing) {
+                root.refreshing = false;
+                if (code === 0 && !root.scanCancelled)
+                    root.applyRefresh(root.staged);
+                root.staged = [];
+            }
             filterTimer.stop();
             root.filter();
         }
@@ -635,7 +728,7 @@ Singleton {
             root.toggleShuffle();
         }
         function rescan(): void {
-            root.rescan();
+            root.refresh();
         }
     }
 

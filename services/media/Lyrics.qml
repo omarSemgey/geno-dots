@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import QtQml.WorkerScript
 import "../.."
 
@@ -18,7 +19,8 @@ Singleton {
 
     signal checked
 
-    readonly property bool useMusic: !ServicePlayers.hasMedia && ServiceMusic.playing
+    // Our own player knows its file and position exactly, so never guess them from MPRIS titles.
+    readonly property bool useMusic: ServiceMusic.hasTrack && (ServiceMusic.playing || (!ServicePlayers.isPlaying && (ServiceMusic.windowVisible || !ServicePlayers.hasMedia)))
     readonly property bool hasMedia: useMusic || ServicePlayers.hasMedia
     readonly property bool playing: useMusic ? ServiceMusic.playing : ServicePlayers.isPlaying
     readonly property string title: useMusic ? ServiceMusic.title : ServicePlayers.title
@@ -28,6 +30,88 @@ Singleton {
     readonly property real reportedLength: useMusic ? ServiceMusic.duration / 1000 : ServicePlayers.stableLength
     readonly property bool isSong: !(reportedLength > maxSongLength)
     readonly property string trackKey: (artist || "") + "|" + (title || "")
+
+// Set when the playing song is a file in ~/Music, so its .lrc file can win.
+    readonly property string localPath: {
+        const t = ServiceMusic.current;
+        if (!t)
+            return "";
+        const same = s => String(s || "").toLowerCase().replace(/\.(opus|mp3|m4a|flac|ogg)$/, "").trim();
+        const file = t.path.split("/").pop();
+        return useMusic || same(title) === same(t.title) || same(title) === same(file) ? t.path : "";
+    }
+
+// Per-song timing in seconds: positive shows lines later, negative earlier.
+    property var offsets: ({})
+    readonly property real offset: offsets[localPath] || 0
+    onOffsetChanged: {
+        updateLine();
+        checked();
+    }
+
+    FileView {
+        id: offsetFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell-player/offsets.json"
+        blockLoading: true
+        printErrors: false
+    }
+
+    function loadOffsets() {
+        offsetFile.reload();
+        offsetFile.waitForJob();
+        try {
+            offsets = JSON.parse(offsetFile.text());
+        } catch (e) {
+            offsets = {};
+        }
+    }
+
+    onLocalPathChanged: if (localPath)
+        loadTimer.restart()
+
+    FileView {
+        id: sidecar
+        blockLoading: true
+        printErrors: false
+    }
+
+    // Timestamped LRC is used as is; plain text is spread evenly over the song.
+    function parseLocal(text) {
+        const timed = [];
+        const plain = [];
+        for (const raw of text.split("\n")) {
+            const words = raw.replace(/\[[^\]]*\]/g, "").trim();
+            const re = /\[(\d+):(\d+(?:\.\d+)?)\]/g;
+            let m;
+            let stamped = false;
+            while ((m = re.exec(raw)) !== null) {
+                timed.push({ t: Number(m[1]) * 60 + Number(m[2]), text: words });
+                stamped = true;
+            }
+            if (!stamped && words)
+                plain.push(words);
+        }
+        if (timed.length)
+            return timed.sort((a, b) => a.t - b.t);
+        const step = (length > 0 ? length : 180) / Math.max(1, plain.length);
+        return plain.map((words, i) => ({ t: i * step, text: words }));
+    }
+
+    function localLines() {
+        if (!localPath)
+            return [];
+        sidecar.path = localPath.replace(/\.[^.\/]*$/, ".lrc");
+        sidecar.reload();
+        sidecar.waitForJob();
+        return parseLocal(sidecar.text());
+    }
+
+    function reload() {
+        cache = {};
+        clear();
+        loadedKey = "";
+        loadTimer.restart();
+    }
 
     property var lines: []
     property int lineIndex: -1
@@ -47,7 +131,10 @@ Singleton {
 
     function urlsFor(info) {
         const base = "https://lrclib.net/api/search?";
-        return [base + "track_name=" + encodeURIComponent(info.track) + (info.artist ? "&artist_name=" + encodeURIComponent(info.artist) : ""), base + "q=" + encodeURIComponent((info.artist + " " + info.track).trim())];
+        const enc = encodeURIComponent;
+        const exact = info.candidates.filter(c => c.artist).map(c => base + "track_name=" + enc(c.track) + "&artist_name=" + enc(c.artist));
+        const loose = info.candidates.map(c => base + "q=" + enc(c.track));
+        return [...new Set(exact.slice(0, 3).concat(loose))].slice(0, 6);
     }
 
     function applyLines(result, duration) {
@@ -70,7 +157,7 @@ Singleton {
             lineIndex = -1;
             return;
         }
-        const pos = position + lead;
+        const pos = position + lead - offset;
         let i = -1;
         for (let k = 0; k < lines.length; k++) {
             if (lines[k].t <= pos)
@@ -196,6 +283,13 @@ Singleton {
         lines = [];
         lineIndex = -1;
         retryArgs = null;
+        const own = localLines();
+        if (own.length) {
+            searching = false;
+            searchArgs = null;
+            applyLines(own, 0);
+            return;
+        }
         if (cache[key] !== undefined) {
             applyLines(cache[key].lines, cache[key].duration);
             return;
@@ -227,7 +321,10 @@ Singleton {
     onIsSongChanged: if (!isSong)
         clear()
 
-    Component.onCompleted: loadTimer.restart()
+    Component.onCompleted: {
+        loadOffsets();
+        loadTimer.restart();
+    }
 
     Timer {
         id: loadTimer

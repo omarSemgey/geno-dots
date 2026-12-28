@@ -28,6 +28,13 @@ Item {
     property real infoOpacity: 1
     property bool bgOn: false
     property bool listOpen: false
+    property string page: "list"
+    property string editPath: ""
+    property var menuTrack: null
+    property real menuY: 0
+    property int dragFrom: -1
+    property int dragTo: -1
+    property real dragY: 0
     property real scrubPosition: -1
     readonly property real shownPosition: scrubPosition >= 0 ? scrubPosition : (backend ? backend.position : 0)
 
@@ -61,6 +68,8 @@ Item {
         } else {
             ServiceCava.release();
             listOpen = false;
+            page = "list";
+            menuTrack = null;
             scrubPosition = -1;
         }
     }
@@ -96,6 +105,8 @@ Item {
     function openList() {
         ServiceMusic.openList();
         search.clear();
+        page = "list";
+        menuTrack = null;
         listOpen = true;
         Qt.callLater(() => {
             search.focusInput();
@@ -113,7 +124,41 @@ Item {
     }
     function closeList() {
         listOpen = false;
+        page = "list";
+        menuTrack = null;
+        dragFrom = -1;
         forceActiveFocus();
+    }
+    function showPage(name) {
+        editPath = menuTrack.path;
+        menuTrack = null;
+        forceActiveFocus();
+        page = name;
+    }
+    function backToList() {
+        page = "list";
+        Qt.callLater(() => search.focusInput());
+    }
+    function openMenu(track, item) {
+        menuY = item.mapToItem(panel, 0, item.height).y;
+        menuTrack = track;
+    }
+    // y is in list viewport coordinates; the target is the row slot under the pointer.
+    function dragMove(y) {
+        dragY = y;
+        const slot = cfg.musicPlayer.listRowHeight + cfg.musicPlayer.listSpacing;
+        dragTo = Math.max(0, Math.min(results.length - 1, Math.floor((y + songList.contentY - songList.originY) / slot)));
+    }
+    function drop() {
+        const from = dragFrom;
+        const to = dragTo;
+        const y = songList.contentY;
+        dragFrom = -1;
+        if (from < 0)
+            return;
+        ServiceMusic.moveTrack(from, to);
+        songList.forceLayout();
+        songList.contentY = y;
     }
     function pickTrack(i) {
         backend.playTrack(i);
@@ -127,15 +172,21 @@ Item {
         if (!backend)
             return;
         wake();
-        if (event.key === Qt.Key_Tab) {
+        if (event.key === Qt.Key_Tab && !(listOpen && page !== "list")) {
             if (backend.canList && !listOpen)
                 openList();
             event.accepted = true;
             return;
         }
         if (listOpen) {
-            if (event.key === Qt.Key_Escape)
-                closeList();
+            if (event.key === Qt.Key_Escape) {
+                if (menuTrack)
+                    menuTrack = null;
+                else if (page !== "list")
+                    backToList();
+                else
+                    closeList();
+            }
             return;
         }
         if (event.key === Qt.Key_Shift) {
@@ -292,6 +343,9 @@ Item {
         signal up
         signal down
         signal textEdited(string text)
+        property string actionIcon: ""
+        property bool busy: false
+        signal action
 
         implicitHeight: cfg.musicPlayer.searchHeight
         function focusInput() {
@@ -365,6 +419,39 @@ Item {
                         event.accepted = true;
                     }
                     Keys.onEscapePressed: bar.escapePressed()
+                }
+
+                Rectangle {
+                    visible: bar.actionIcon !== ""
+                    Layout.preferredWidth: cfg.musicPlayer.searchIconBox
+                    Layout.preferredHeight: cfg.musicPlayer.searchIconBox
+                    radius: cfg.musicPlayer.searchIconRadius
+                    color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, actionArea.containsMouse ? cfg.stateOpacity.focusRing : cfg.stateOpacity.hoverStrong)
+                    Text {
+                        id: actionGlyph
+                        anchors.centerIn: parent
+                        text: bar.actionIcon
+                        font.family: cfg.appearance.materialIconFont
+                        font.pixelSize: cfg.typography.mediumTitle.size
+                        color: Qt.lighter(bar.accent, cfg.musicPlayer.accentLightenStrong)
+                        RotationAnimation on rotation {
+                            running: bar.busy
+                            loops: Animation.Infinite
+                            from: 0
+                            to: 360
+                            duration: 900
+                            onRunningChanged: if (!running)
+                                actionGlyph.rotation = 0
+                        }
+                    }
+                    MouseArea {
+                        id: actionArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !bar.busy
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.action()
+                    }
                 }
             }
         }
@@ -1020,7 +1107,7 @@ Item {
         width: Math.min(stage.width * cfg.musicPlayer.listWidthRatio, cfg.musicPlayer.listMaxWidth)
         height: stage.height * 0.78
         radius: cfg.musicPlayer.cardInnerRadius
-        color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, cfg.opacity)
+        color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, stage.page === "list" ? cfg.opacity : 1)
         border.width: 1
         border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.focus)
         opacity: stage.listOpen ? 1 : 0
@@ -1042,7 +1129,33 @@ Item {
             anchors.fill: parent
         }
 
+        Loader {
+            anchors {
+                fill: parent
+                margins: cfg.musicPlayer.listMargin
+            }
+            active: stage.listOpen && stage.page === "tags"
+            sourceComponent: ModuleTrackEditor {
+                path: stage.editPath
+                accent: stage.accent
+                onDone: stage.backToList()
+            }
+        }
+        Loader {
+            anchors {
+                fill: parent
+                margins: cfg.musicPlayer.listMargin
+            }
+            active: stage.listOpen && stage.page === "lyrics"
+            sourceComponent: ModuleLyricsEditor {
+                path: stage.editPath
+                accent: stage.accent
+                onDone: stage.backToList()
+            }
+        }
+
         ColumnLayout {
+            visible: stage.page === "list"
             anchors {
                 fill: parent
                 margins: cfg.musicPlayer.listMargin
@@ -1055,6 +1168,9 @@ Item {
                 accent: stage.accent
                 icon: "\uDB80\uDF49"
                 placeholder: "Search songs..."
+                actionIcon: "\uDB81\uDC50"
+                busy: ServiceMusic.scanning
+                onAction: ServiceMusic.refresh()
                 onTextEdited: text => ServiceMusic.setQuery(text)
                 onUp: stage.moveSelection(-1)
                 onDown: stage.moveSelection(1)
@@ -1080,6 +1196,33 @@ Item {
                 spacing: cfg.musicPlayer.listSpacing
                 boundsBehavior: Flickable.StopAtBounds
                 model: stage.results
+                interactive: stage.dragFrom < 0
+                onContentYChanged: stage.menuTrack = null
+
+                // Scrolls while a dragged row is held near the top or bottom edge.
+                Timer {
+                    interval: 16
+                    repeat: true
+                    running: stage.dragFrom >= 0 && (stage.dragY < 40 || stage.dragY > songList.height - 40)
+                    onTriggered: {
+                        const min = songList.originY;
+                        const max = min + Math.max(0, songList.contentHeight - songList.height);
+                        songList.contentY = Math.max(min, Math.min(max, songList.contentY + (stage.dragY < 40 ? -9 : 9)));
+                        stage.dragMove(stage.dragY);
+                    }
+                }
+
+                // Insertion line showing where the row will land.
+                Rectangle {
+                    parent: songList
+                    z: 2
+                    visible: stage.dragFrom >= 0 && stage.dragTo !== stage.dragFrom
+                    width: songList.width
+                    height: 3
+                    radius: 2
+                    color: Qt.lighter(stage.accent, cfg.musicPlayer.accentLighten)
+                    y: (stage.dragTo + (stage.dragTo > stage.dragFrom ? 1 : 0)) * (cfg.musicPlayer.listRowHeight + cfg.musicPlayer.listSpacing) - (songList.contentY - songList.originY) - cfg.musicPlayer.listSpacing / 2 - 1
+                }
 
                 delegate: Rectangle {
                     id: row
@@ -1089,6 +1232,10 @@ Item {
                     readonly property bool selected: index === stage.selected
 
                     width: songList.width
+                    opacity: stage.dragFrom === index ? 0.45 : 1
+                    HoverHandler {
+                        id: rowHover
+                    }
                     height: cfg.musicPlayer.listRowHeight
                     radius: cfg.musicPlayer.listRowRadius
                     color: current ? Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, cfg.stateOpacity.hoverStrong) : (selected ? Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.highlight) : "transparent")
@@ -1098,8 +1245,8 @@ Item {
                     RowLayout {
                         anchors {
                             fill: parent
-                            leftMargin: cfg.musicPlayer.rowLeftMargin
-                            rightMargin: cfg.musicPlayer.rowRightMargin
+                            leftMargin: cfg.musicPlayer.rowLeftMargin + 22
+                            rightMargin: cfg.musicPlayer.rowRightMargin + 30
                         }
                         spacing: cfg.spacing.medium
 
@@ -1148,6 +1295,113 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onPositionChanged: ServiceMusic.setSelected(row.index)
                         onClicked: stage.pickTrack(row.modelData.index)
+                    }
+
+                    // Drag handle: reordering only makes sense on the unfiltered queue.
+                    Item {
+                        width: cfg.musicPlayer.rowLeftMargin + 22
+                        height: parent.height
+                        visible: !stage.query
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\uDB80\uDDDD"
+                            font.family: cfg.appearance.materialIconFont
+                            font.pixelSize: cfg.typography.mediumTitle.size
+                            color: stage.bone
+                            opacity: rowHover.hovered || row.selected ? 0.55 : 0
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            preventStealing: true
+                            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            onPressed: mouse => {
+                                stage.menuTrack = null;
+                                stage.dragFrom = row.index;
+                                stage.dragMove(mapToItem(songList, mouse.x, mouse.y).y);
+                            }
+                            onPositionChanged: mouse => stage.dragMove(mapToItem(songList, mouse.x, mouse.y).y)
+                            onReleased: stage.drop()
+                            onCanceled: stage.dragFrom = -1
+                        }
+                    }
+
+                    Rectangle {
+                        anchors {
+                            right: parent.right
+                            rightMargin: 8
+                            verticalCenter: parent.verticalCenter
+                        }
+                        width: 32
+                        height: 32
+                        radius: 16
+                        visible: (rowHover.hovered || row.selected) && stage.dragFrom < 0
+                        color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, dotsArea.containsMouse ? cfg.stateOpacity.hover : 0)
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\uDB80\uDDD9"
+                            font.family: cfg.appearance.materialIconFont
+                            font.pixelSize: cfg.typography.mediumTitle.size
+                            color: stage.bone
+                        }
+                        MouseArea {
+                            id: dotsArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: stage.openMenu(row.modelData, parent)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Row menu. The area behind it closes it on any outside click.
+        MouseArea {
+            anchors.fill: parent
+            visible: stage.menuTrack !== null
+            onClicked: stage.menuTrack = null
+        }
+        Rectangle {
+            visible: stage.menuTrack !== null
+            anchors {
+                right: parent.right
+                rightMargin: cfg.musicPlayer.listMargin + 8
+            }
+            y: Math.min(stage.menuY + 4, panel.height - height - 8)
+            width: 190
+            height: menuColumn.height + 12
+            radius: cfg.musicPlayer.listRowRadius
+            color: colors.surface
+            border.width: 1
+            border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.focus)
+            Column {
+                id: menuColumn
+                x: 6
+                y: 6
+                width: parent.width - 12
+                Repeater {
+                    model: [{ label: "Edit tags", page: "tags" }, { label: "Lyrics", page: "lyrics" }]
+                    Rectangle {
+                        required property var modelData
+                        width: menuColumn.width
+                        height: 40
+                        radius: cfg.musicPlayer.controlIconRadius
+                        color: Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, entry.containsMouse ? cfg.stateOpacity.hoverStrong : 0)
+                        Text {
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: parent.modelData.label
+                            color: stage.bone
+                            font.family: cfg.musicPlayer.bodyFont
+                            font.pixelSize: cfg.typography.bodyLarge.size
+                        }
+                        MouseArea {
+                            id: entry
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: stage.showPage(parent.modelData.page)
+                        }
                     }
                 }
             }

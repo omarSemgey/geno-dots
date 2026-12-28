@@ -1,21 +1,65 @@
 {
   "background": "#131313",
+
+  "surface": "#131313",
+  "surfaceVariant": "#474747",
+  "surfaceTint": "#c6c6c6",
+  "surfaceDim": "#131313",
+  "surfaceBright": "#393939",
+
+  "surfaceContainerLowest": "#0e0e0e",
+  "surfaceContainerLow": "#1b1b1b",
   "surfaceContainer": "#1f1f1f",
   "surfaceContainerHigh": "#2a2a2a",
   "surfaceContainerHighest": "#353535",
+
   "primary": "#ffffff",
-  "surfaceVariantContent": "#c6c6c6",
-  "outlineVariant": "#474747",
-  "error": "#ffb4ab",
-  "errorContainer": "#93000a",
+  "onPrimary": "#1b1b1b",
+  "primaryContainer": "#d4d4d4",
+  "onPrimaryContainer": "#000000",
+  "primaryFixed": "#5e5e5e",
+  "primaryFixedDim": "#474747",
+  "onPrimaryFixed": "#ffffff",
+  "onPrimaryFixedVariant": "#e2e2e2",
+
   "secondary": "#c6c6c6",
+  "onSecondary": "#1b1b1b",
+  "secondaryContainer": "#474747",
+  "onSecondaryContainer": "#e2e2e2",
+  "secondaryFixed": "#c6c6c6",
+  "secondaryFixedDim": "#ababab",
+  "onSecondaryFixed": "#1b1b1b",
+  "onSecondaryFixedVariant": "#3b3b3b",
+
   "tertiary": "#e2e2e2",
-  "shadow": "#000000",
-  "surface": "#131313",
-  "surfaceVariant": "#474747",
-  "surfaceDim": "#131313",
+  "onTertiary": "#1b1b1b",
+  "tertiaryContainer": "#919191",
+  "onTertiaryContainer": "#000000",
+  "tertiaryFixed": "#5e5e5e",
+  "tertiaryFixedDim": "#474747",
+  "onTertiaryFixed": "#ffffff",
+  "onTertiaryFixedVariant": "#e2e2e2",
+
+  "error": "#ffb4ab",
+  "onError": "#690005",
+  "errorContainer": "#93000a",
+  "onErrorContainer": "#ffdad6",
+
+  "onBackground": "#e2e2e2",
+  "onSurface": "#e2e2e2",
+  "onSurfaceVariant": "#c6c6c6",
+
   "outline": "#919191",
-  "surfaceContainerLow": "#1b1b1b",
+  "outlineVariant": "#474747",
+
+  "inverseSurface": "#e2e2e2",
+  "inverseOnSurface": "#303030",
+  "inversePrimary": "#5e5e5e",
+
+  "shadow": "#000000",
+  "scrim": "#000000",
+
+  "surfaceVariantContent": "#c6c6c6",
   "primaryContent": "#1b1b1b",
   "surfaceContent": "#e2e2e2"
 }
