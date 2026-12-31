@@ -2,45 +2,102 @@
 # music-scan <music-dir> <cache-dir>
 set -euo pipefail
 
-dir="$1"
-cache="$2"
+if [[ $# -ne 2 ]]; then
+  printf 'Usage: %s <music-dir> <cache-dir>\n' "$0" >&2
+  exit 2
+fi
 
-# Do not replace a valid index with an empty one when the configured library
-# is missing or inaccessible. `find` can also fail part-way through a scan, so
-# collect its output separately and check its exit status before touching the
-# cache index.
+dir=$1
+cache=$2
+
 if [[ ! -d "$dir" || ! -r "$dir" || ! -x "$dir" ]]; then
   printf 'music-scan: music directory is missing or not readable: %s\n' "$dir" >&2
   exit 2
 fi
 
 mkdir -p "$cache"
+
 index="$cache/music-index.tsv"
 tmp="$cache/.music-index.$$.tsv"
 files_tmp="$cache/.music-files.$$.list"
-cleanup() { rm -f "$tmp" "$files_tmp"; }
+
+cleanup() {
+  rm -f "$tmp" "$files_tmp"
+}
 trap cleanup EXIT
 trap 'exit 143' TERM INT
+
 : > "$tmp"
 
 LOW=(nice -n 19)
 command -v ionice >/dev/null 2>&1 && LOW=(ionice -c 3 nice -n 19)
-have_ff=0
-command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && have_ff=1
 
-declare -A old=()
-if [ -f "$index" ]; then
-  while IFS=$'\t' read -r p mt sz title artist cover; do
-    [ -z "$p" ] && continue
-    old["$p"]="$mt|$sz|$title|$artist|$cover"
+have_ffmpeg=0
+have_ffprobe=0
+command -v ffmpeg >/dev/null 2>&1 && have_ffmpeg=1
+command -v ffprobe >/dev/null 2>&1 && have_ffprobe=1
+
+# Read TSV columns without IFS=TAB. Bash treats TAB as IFS whitespace and
+# collapses adjacent tabs, which shifts values across empty columns.
+declare -A old_mtime=() old_size=() old_title=() old_artist=() old_cover=()
+PARSED=()
+parse_tsv() {
+  local rest=$1
+  PARSED=()
+  while [[ "$rest" == *$'\t'* ]]; do
+    PARSED+=("${rest%%$'\t'*}")
+    rest=${rest#*$'\t'}
+  done
+  PARSED+=("$rest")
+}
+
+if [[ -f "$index" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" ]] && continue
+    parse_tsv "$line"
+    ((${#PARSED[@]} >= 6)) || continue
+    p=${PARSED[0]}
+    [[ -z "$p" ]] && continue
+    old_mtime["$p"]=${PARSED[1]}
+    old_size["$p"]=${PARSED[2]}
+    old_title["$p"]=${PARSED[3]}
+    old_artist["$p"]=${PARSED[4]}
+    old_cover["$p"]=${PARSED[5]}
   done < "$index"
 fi
 
-files=()
-if ! "${LOW[@]}" find -L "$dir" -type f \( -iname '*.mp3' -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.aac' \) -print0 > "$files_tmp"; then
+# A previous scanner version could move an empty artist column's cover path
+# into the artist field. Recognize and repair that already-corrupted index.
+looks_like_image_path() {
+  local value=${1:-}
+  [[ -n "$value" ]] || return 1
+  value=${value#file://}
+  [[ "$value" == /* ]] || return 1
+  [[ "$value" =~ \.(jpg|jpeg|png|webp|gif|bmp)$ ]]
+}
+
+local_path() {
+  local value=${1:-}
+  value=${value#file://}
+  printf '%s' "$value"
+}
+
+# Collect all files before replacing the index, so a failed find never
+# publishes an incomplete library.
+if ! "${LOW[@]}" find -L "$dir" -type f \
+  \( -iname '*.mp3' \
+  -o -iname '*.flac' \
+  -o -iname '*.wav' \
+  -o -iname '*.m4a' \
+  -o -iname '*.ogg' \
+  -o -iname '*.opus' \
+  -o -iname '*.aac' \) \
+  -print0 > "$files_tmp"; then
   printf 'music-scan: failed while reading the music directory; keeping the previous index\n' >&2
   exit 3
 fi
+
+files=()
 mapfile -d '' -t files < "$files_tmp"
 
 total=${#files[@]}
@@ -49,44 +106,158 @@ printf 'progress\t%d\t%d\n' "$done" "$total"
 
 for f in "${files[@]}"; do
   sig=$(stat -c '%Y|%s' "$f" 2>/dev/null) || continue
-  entry="${old[$f]:-}"
+  IFS='|' read -r mt sz <<< "$sig"
 
-  if [ -n "$entry" ]; then
-    IFS='|' read -r omt osz otitle oartist ocover <<< "$entry"
-    valid=1
-    [ -n "$ocover" ] && [ ! -s "$ocover" ] && valid=0
-    if [ "$valid" = 1 ] && [ "$omt|$osz" = "$sig" ]; then
-      printf 'track\t%s\t%s\t%s\t%s\n' "$f" "$otitle" "$oartist" "$ocover"
-      printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$omt" "$osz" "$otitle" "$oartist" "$ocover" >> "$tmp"
-      done=$((done + 1))
-      printf 'progress\t%d\t%d\n' "$done" "$total"
-      continue
+  key=$(printf '%s' "$f" | md5sum | cut -d' ' -f1)
+  img="$cache/$key.jpg"
+
+  title=${old_title[$f]:-}
+  artist=${old_artist[$f]:-}
+  old_cover_path=${old_cover[$f]:-}
+  cover=""
+  repaired_index=0
+
+  # Recover the artwork path from an index row that previously shifted it
+  # into the title or artist field because one of the TSV columns was empty.
+  if looks_like_image_path "$artist"; then
+    candidate=$(local_path "$artist")
+    [[ -s "$candidate" ]] && cover=$candidate
+    artist=""
+    repaired_index=1
+  fi
+  if looks_like_image_path "$title"; then
+    candidate=$(local_path "$title")
+    [[ -n "$cover" || ! -s "$candidate" ]] || cover=$candidate
+    title=""
+    repaired_index=1
+  fi
+
+  # Prefer any real, existing image path already recorded in the index.
+  if [[ -z "$cover" && -n "$old_cover_path" && "$old_cover_path" != "-" ]]; then
+    candidate=$(local_path "$old_cover_path")
+    [[ -s "$candidate" ]] && cover=$candidate
+  fi
+
+  # Older indexes sometimes lost the cover column entirely. The deterministic
+  # cache name is derived from the exact track path, so check it independently.
+  if [[ -z "$cover" && -s "$img" ]]; then
+    cover=$img
+  fi
+
+  # A cache entry is reusable only when the file signature and metadata are
+  # sound. Empty artist columns, image paths masquerading as artists, and
+  # failed extraction entries are rescanned instead of being fossilized.
+  cache_valid=0
+  same_file=0
+  if [[ -n "${old_mtime[$f]+present}" && "${old_mtime[$f]}|${old_size[$f]}" == "$sig" ]]; then
+    same_file=1
+  fi
+
+  artist_valid=1
+  [[ -n "$artist" ]] || artist_valid=0
+  looks_like_image_path "$artist" && artist_valid=0
+  [[ -n "$title" ]] || artist_valid=0
+
+  if [[ "$same_file" == 1 && "$artist_valid" == 1 && "$repaired_index" == 0 ]]; then
+    if [[ -n "$cover" && -s "$cover" ]]; then
+      cache_valid=1
+    elif [[ "$old_cover_path" == "-" ]]; then
+      # This file was previously scanned successfully and had no cover.
+      cache_valid=1
     fi
   fi
 
-  title="" artist="" aa="" cover=""
-  if [ "$have_ff" = 1 ]; then
-    key=$(printf '%s' "$f" | md5sum | cut -d' ' -f1)
-    img="$cache/$key.jpg"
-    [ -f "$img" ] || "${LOW[@]}" ffmpeg -v quiet -y -i "$f" -an -frames:v 1 -vf "scale='min(900,iw)':-2" "$img" </dev/null >/dev/null 2>&1 || rm -f "$img"
-    [ -s "$img" ] && cover="$img"
-    while IFS='=' read -r k v; do
-      case "${k,,}" in
-        tag:title) title="$v" ;;
-        tag:artist) artist="$v" ;;
-        tag:album_artist) aa="$v" ;;
-      esac
-    done < <("${LOW[@]}" ffprobe -v quiet -show_entries format_tags -of default=nw=1 "$f" </dev/null 2>/dev/null)
+  if [[ "$cache_valid" == 1 ]]; then
+    printf 'track\t%s\t%s\t%s\t%s\n' "$f" "$title" "$artist" "$cover"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$f" "$mt" "$sz" "$title" "$artist" "${cover:-${old_cover_path:--}}" >> "$tmp"
+    done=$((done + 1))
+    printf 'progress\t%d\t%d\n' "$done" "$total"
+    continue
   fi
 
-  [ -z "$artist" ] && artist="$aa"
-  [ -z "$title" ] && title=$(basename "${f%.*}")
-  title=${title//$'\t'/ } artist=${artist//$'\t'/ }
-  title=${title//$'\n'/ } artist=${artist//$'\n'/ }
+  # Probe metadata when it is missing or when repairing an old shifted row.
+  probed_title=""
+  probed_artist=""
+  probed_album_artist=""
+
+  if [[ "$have_ffprobe" == 1 ]]; then
+    read_tags() {
+      local output=$1
+      while IFS='=' read -r k v; do
+        [[ -n "${v:-}" ]] || continue
+        case "${k,,}" in
+          tag:title) probed_title=$v ;;
+          tag:artist) probed_artist=$v ;;
+          tag:album_artist|tag:albumartist) probed_album_artist=$v ;;
+        esac
+      done <<< "$output"
+    }
+
+    # Prefer container-level tags, matching the old working scanner. Fall
+    # back to the first audio stream for formats that store tags there.
+    format_tags=$("${LOW[@]}" ffprobe \
+      -v error \
+      -show_entries 'format_tags=title,artist,album_artist,albumartist' \
+      -of default=nw=1 \
+      "$f" </dev/null 2>/dev/null || true)
+    read_tags "$format_tags"
+
+    if [[ -z "$probed_title" || ( -z "$probed_artist" && -z "$probed_album_artist" ) ]]; then
+      stream_tags=$("${LOW[@]}" ffprobe \
+        -v error \
+        -select_streams a:0 \
+        -show_entries 'stream_tags=title,artist,album_artist,albumartist' \
+        -of default=nw=1 \
+        "$f" </dev/null 2>/dev/null || true)
+      read_tags "$stream_tags"
+    fi
+  fi
+
+  [[ -n "$probed_title" ]] && title=$probed_title
+  [[ -n "$probed_artist" ]] && artist=$probed_artist
+  [[ -n "$artist" ]] || artist=$probed_album_artist
+  [[ -n "$title" ]] || title=$(basename "${f%.*}")
+
+  # Extract only when neither the index nor the deterministic cache contains
+  # a usable image. Keep the extraction behavior from the previous working
+  # scanner rather than gating it on ffprobe's video-stream classification.
+  if [[ -z "$cover" && "$have_ffmpeg" == 1 ]]; then
+    if [[ -s "$img" ]]; then
+      cover=$img
+    else
+      rm -f "$img"
+      "${LOW[@]}" ffmpeg \
+        -nostdin \
+        -v quiet \
+        -y \
+        -i "$f" \
+        -an \
+        -frames:v 1 \
+        -vf "scale='min(900,iw)':-2" \
+        "$img" </dev/null >/dev/null 2>&1 || rm -f "$img"
+      [[ -s "$img" ]] && cover=$img
+    fi
+  fi
+
+  # The scanner protocol and index are tab-delimited; keep metadata on one line.
+  title=${title//$'\t'/ }
+  artist=${artist//$'\t'/ }
+  title=${title//$'\n'/ }
+  artist=${artist//$'\n'/ }
+  title=${title//$'\r'/ }
+  artist=${artist//$'\r'/ }
 
   printf 'track\t%s\t%s\t%s\t%s\n' "$f" "$title" "$artist" "$cover"
-  IFS='|' read -r mt sz <<< "$sig"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$mt" "$sz" "$title" "$artist" "$cover" >> "$tmp"
+
+  index_cover=${cover:-}
+  if [[ -z "$cover" && "$have_ffmpeg" == 1 ]]; then
+    # '-' records a completed extraction attempt with no embedded artwork.
+    index_cover='-'
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$f" "$mt" "$sz" "$title" "$artist" "$index_cover" >> "$tmp"
+
   done=$((done + 1))
   printf 'progress\t%d\t%d\n' "$done" "$total"
 done
