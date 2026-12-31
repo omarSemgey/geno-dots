@@ -12,7 +12,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
     readonly property var playerctl: ServicePlayerctl
 
     readonly property bool showing: ServiceOsd.isShowing("playerctl")
@@ -56,7 +56,7 @@ PanelWindow {
         anchors.fill: parent
         radius: root.ocfg.cornerRadius
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
         opacity: root.showing ? 1.0 : 0.0
         scale: root.showing ? 1.0 : root.ocfg.hideScale
@@ -64,17 +64,17 @@ PanelWindow {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -93,13 +93,13 @@ PanelWindow {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.hover)
+                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
                     Text {
                         anchors.centerIn: parent
                         visible: art.status !== Image.Ready
                         text: "󰝚"
-                        font.family: root.cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: root.ocfg.iconSize
                         color: colors.primary
                     }
@@ -121,7 +121,8 @@ PanelWindow {
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
+                                easing.type: ComponentMaterial3Anim.presets.standard.easing
                             }
                         }
                     }
@@ -130,13 +131,13 @@ PanelWindow {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: cfg.ui.osd.metaSpacing
+                spacing: Appearance.ui.osd.metaSpacing
 
                 Text {
                     Layout.fillWidth: true
                     text: playerctl.title.length > 0 ? playerctl.title : "Unknown Title"
                     color: colors.surfaceContent
-                    font.family: root.cfg.font.family
+                    font.family: Appearance.font.family
                     font.pixelSize: root.ocfg.titleSize
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
@@ -145,8 +146,8 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: playerctl.artist
-                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.soft)
-                    font.family: root.cfg.font.family
+                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.soft)
+                    font.family: Appearance.font.family
                     font.pixelSize: root.ocfg.bodySize
                     elide: Text.ElideRight
                 }
@@ -154,7 +155,7 @@ PanelWindow {
 
             Text {
                 text: playerctl.playing ? "󰏤" : "󰐊"
-                font.family: root.cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: root.ocfg.iconSize
                 color: colors.primary
             }

@@ -39,7 +39,8 @@ FocusScope {
             const f = ps.fallback;
             if (!f)
                 return "transparent";
-            return ps.source && ps.source[n] ? ps.source[n] : f[n];
+            const v = ps.source ? ps.source[n] || ps.source[ServiceColors.sourceKey(n)] : null;
+            return v || f[n];
         }
         property color background: pick("background")
         property color surface: pick("surface")
@@ -63,96 +64,115 @@ FocusScope {
         Behavior on background {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surface {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceContainer {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceContainerLow {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceContainerHigh {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceContainerHighest {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on primary {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on primaryContent {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on secondary {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on tertiary {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on error {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on errorContainer {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceContent {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceVariantContent {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on outline {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on outlineVariant {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on shadow {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceDim {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
         Behavior on surfaceVariant {
             ColorAnimation {
                 duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                easing.type: ComponentMaterial3Anim.presets.crossfade.easing
             }
         }
     }
@@ -202,7 +222,7 @@ FocusScope {
 
     Timer {
         id: carouselGuard
-        interval: ComponentMaterial3Anim.duration.fast
+        interval: Config.timing.fastDebounce
         onTriggered: view.restoringAfterDelete = false
     }
 
@@ -337,7 +357,8 @@ FocusScope {
     property real dim: shellPreview ? 0.25 : 1
     Behavior on dim {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.gentle
+            duration: ComponentMaterial3Anim.presets.emphasized.duration
+            easing.type: ComponentMaterial3Anim.presets.emphasized.easing
         }
     }
     Rectangle {
@@ -371,7 +392,8 @@ FocusScope {
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.slower
+                duration: ComponentMaterial3Anim.presets.spatial.duration
+                easing.type: ComponentMaterial3Anim.presets.spatial.easing
             }
         }
     }
@@ -383,21 +405,22 @@ FocusScope {
         width: queryRow.implicitWidth + 64 * view.u
         height: cfg.wallpaperSelector.searchBarHeight * view.u
         radius: height / 2
-        color: view.alpha(pal.surfaceContainerHigh, cfg.stateOpacity.surfaceStrong)
-        border.width: 1
-        border.color: view.alpha(pal.primary, cfg.stateOpacity.scrimStrong)
+        color: view.alpha(pal.surfaceContainerHigh, Appearance.stateOpacity.surfaceStrong)
+        border.width: Appearance.border.standard
+        border.color: view.alpha(pal.primary, Appearance.stateOpacity.scrimStrong)
         opacity: selector.query !== "" && !view.shellPreview ? 1 : 0
         scale: selector.query !== "" ? 1 : 0.9
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.tiny
+                duration: ComponentMaterial3Anim.presets.micro.duration
+                easing.type: ComponentMaterial3Anim.presets.micro.easing
             }
         }
         Behavior on scale {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
-                easing.type: ComponentMaterial3Anim.easing.outCubic
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
 
@@ -409,15 +432,15 @@ FocusScope {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "\uDB80\uDF49"
-                font.family: cfg.appearance.materialIconFont
-                font.pixelSize: cfg.typography.titleLarge.size * view.u
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.typography.titleLarge.size * view.u
                 color: pal.primary
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: selector.query
-                font.family: cfg.fontFamily
-                font.pixelSize: cfg.typography.titleLarge.size * view.u
+                font.family: Appearance.fontFamily
+                font.pixelSize: Appearance.typography.titleLarge.size * view.u
                 color: pal.surfaceContent
             }
         }
@@ -437,14 +460,15 @@ FocusScope {
         visible: view.current !== null && opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.medium
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
         Text {
             text: view.current ? view.prettyName(view.current.name) : ""
-            font.family: cfg.fontFamily
-            font.pixelSize: cfg.typography.selectorTitle.size * view.u
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.selectorTitle.size * view.u
             font.weight: Font.DemiBold
             color: pal.surfaceContent
             elide: Text.ElideRight
@@ -464,7 +488,7 @@ FocusScope {
                     radius: width / 2
                     color: pal[modelData]
                     border.width: cfg.wallpaperSelector.searchBorderWidth
-                    border.color: view.alpha(pal.surfaceContent, cfg.stateOpacity.occupied)
+                    border.color: view.alpha(pal.surfaceContent, Appearance.stateOpacity.occupied)
                 }
             }
 
@@ -472,8 +496,8 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 leftPadding: 8 * view.u
                 text: (selector.selected + 1) + " / " + view.items.length
-                font.family: cfg.fontFamily
-                font.pixelSize: cfg.typography.bodyLarge.size * view.u
+                font.family: Appearance.fontFamily
+                font.pixelSize: Appearance.typography.bodyLarge.size * view.u
                 color: pal.surfaceVariantContent
             }
         }
@@ -489,14 +513,14 @@ FocusScope {
         visible: view.variants.length > 0
         Behavior on x {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.slower
-                easing.type: ComponentMaterial3Anim.easing.outCubic
+                duration: ComponentMaterial3Anim.presets.spatial.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
         Behavior on y {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.slower
-                easing.type: ComponentMaterial3Anim.easing.outCubic
+                duration: ComponentMaterial3Anim.presets.spatial.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
 
@@ -512,14 +536,14 @@ FocusScope {
                 width: cfg.wallpaperSelector.optionWidth * view.u
                 height: cfg.wallpaperSelector.optionHeight * view.u
                 radius: height / 2
-                color: view.alpha(pal.surfaceContainerHigh, cfg.stateOpacity.surfaceHigh)
+                color: view.alpha(pal.surfaceContainerHigh, Appearance.stateOpacity.surfaceHigh)
                 border.width: focused ? 3 : (active ? 2 : 1)
-                border.color: focused ? pal.surfaceContent : (active ? pal.primary : view.alpha(pal.outlineVariant, cfg.stateOpacity.focusRing))
+                border.color: focused ? pal.surfaceContent : (active ? pal.primary : view.alpha(pal.outlineVariant, Appearance.stateOpacity.focusRing))
                 scale: focused || optMouse.containsMouse ? 1.08 : 1
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.tiny
-                        easing.type: ComponentMaterial3Anim.easing.outCubic
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                     }
                 }
 
@@ -584,7 +608,8 @@ FocusScope {
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.medium
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -612,13 +637,14 @@ FocusScope {
                 opacity: cell.current ? 1 : 0.7
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
-                        easing.type: ComponentMaterial3Anim.easing.outCubic
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                     }
                 }
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
 
@@ -633,7 +659,8 @@ FocusScope {
                     opacity: status === Image.Ready ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.standard
+                            duration: ComponentMaterial3Anim.presets.standard.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
 
@@ -649,8 +676,8 @@ FocusScope {
                     anchors.centerIn: parent
                     visible: view.thumbs.isFailed(cell.modelData.path)
                     text: "Unavailable"
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.typography.bodySmall.size
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.typography.bodySmall.size
                     color: pal.surfaceContent
                 }
 
@@ -681,8 +708,8 @@ FocusScope {
         anchors.centerIn: parent
         visible: view.items.length === 0
         text: selector.query !== "" ? "No matches" : "No wallpapers in " + view.thumbs.dir
-        font.family: cfg.fontFamily
-        font.pixelSize: cfg.typography.displayTitle.size * view.u
+        font.family: Appearance.fontFamily
+        font.pixelSize: Appearance.typography.displayTitle.size * view.u
         color: pal.surfaceContent
     }
 
@@ -692,13 +719,13 @@ FocusScope {
         z: 9
         anchors.fill: parent
         visible: deleteScrim.opacity > 0 && !view.shellPreview
-        color: view.alpha(pal.background, cfg.stateOpacity.scrimStrong)
+        color: view.alpha(pal.background, Appearance.stateOpacity.scrimStrong)
         opacity: view.confirmingDelete && !view.shellPreview ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -716,30 +743,30 @@ FocusScope {
         width: Math.min(view.width * 0.8, cfg.wallpaperSelector.optionWidth * 6 * view.u)
         height: cfg.wallpaperSelector.searchBarHeight * 3.0 * view.u
         radius: cfg.wallpaperSelector.thumbnailRadius * view.u
-        color: view.alpha(pal.surfaceContainerHigh, cfg.stateOpacity.surfaceStrong)
+        color: view.alpha(pal.surfaceContainerHigh, Appearance.stateOpacity.surfaceStrong)
         border.width: cfg.wallpaperSelector.searchBorderWidth
-        border.color: view.alpha(pal.error, cfg.stateOpacity.accentBorder)
+        border.color: view.alpha(pal.error, Appearance.stateOpacity.accentBorder)
         opacity: view.confirmingDelete && !view.shellPreview ? 1 : 0
         scale: view.confirmingDelete ? 1 : ComponentMaterial3Anim.scale.pressed
         transformOrigin: Item.Center
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
         Behavior on scale {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.gentle
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
             }
         }
         Behavior on border.color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.fast
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.quick.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -747,22 +774,22 @@ FocusScope {
             target: deleteDialog
             radius: deleteDialog.radius
             level: 2
-            shadowColor: view.alpha(pal.shadow, cfg.stateOpacity.scrimStrong)
+            shadowColor: view.alpha(pal.shadow, Appearance.stateOpacity.scrimStrong)
         }
 
         Column {
             anchors.centerIn: parent
-            spacing: cfg.spacing.huge * view.u
+            spacing: Appearance.space.section * view.u
 
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: cfg.spacing.tiny * view.u
+                spacing: Appearance.space.tiny * view.u
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Delete wallpaper?"
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.typography.titleLarge.size * view.u
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.typography.titleLarge.size * view.u
                     font.weight: Font.DemiBold
                     color: pal.surfaceContent
                 }
@@ -771,8 +798,8 @@ FocusScope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: cfg.wallpaperSelector.optionWidth * 2 * view.u
                     text: view.deleteName
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.typography.bodyMedium.size * view.u
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.typography.bodyMedium.size * view.u
                     color: pal.surfaceVariantContent
                     elide: Text.ElideRight
                 }
@@ -780,7 +807,7 @@ FocusScope {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: cfg.spacing.medium * view.u
+                spacing: Appearance.space.normal * view.u
 
                 Rectangle {
                     id: deleteCancelButton
@@ -789,27 +816,26 @@ FocusScope {
                     radius: height / 2
                     scale: deleteCancelArea.pressed ? ComponentMaterial3Anim.scale.pressed : 1
                     transformOrigin: Item.Center
-                    color: deleteCancelArea.pressed ? view.alpha(pal.surfaceContainerHighest, cfg.stateOpacity.pressed) : deleteCancelArea.containsMouse ? view.alpha(pal.surfaceContainerHigh, cfg.stateOpacity.surfaceStrong) : view.alpha(pal.surfaceContainer, cfg.stateOpacity.surfaceHigh)
+                    color: deleteCancelArea.pressed ? view.alpha(pal.surfaceContainerHighest, Appearance.stateOpacity.pressed) : deleteCancelArea.containsMouse ? view.alpha(pal.surfaceContainerHigh, Appearance.stateOpacity.surfaceStrong) : view.alpha(pal.surfaceContainer, Appearance.stateOpacity.surfaceHigh)
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.gentle
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: "Cancel"
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.typography.bodyLarge.size * view.u
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.typography.bodyLarge.size * view.u
                         color: pal.surfaceContent
                     }
                     MouseArea {
@@ -828,35 +854,34 @@ FocusScope {
                     radius: height / 2
                     scale: deleteConfirmArea.pressed ? ComponentMaterial3Anim.scale.pressed : 1
                     transformOrigin: Item.Center
-                    color: deleteConfirmArea.pressed ? view.alpha(pal.error, cfg.stateOpacity.pressedStrong) : deleteConfirmArea.containsMouse ? view.alpha(pal.error, cfg.stateOpacity.hoverStrong) : view.alpha(pal.error, cfg.stateOpacity.accentContainer)
+                    color: deleteConfirmArea.pressed ? view.alpha(pal.error, Appearance.stateOpacity.pressedStrong) : deleteConfirmArea.containsMouse ? view.alpha(pal.error, Appearance.stateOpacity.hoverStrong) : view.alpha(pal.error, Appearance.stateOpacity.accentContainer)
                     border.width: cfg.wallpaperSelector.searchBorderWidth
-                    border.color: view.alpha(pal.error, deleteConfirmArea.containsMouse ? cfg.stateOpacity.selectedBorder : cfg.stateOpacity.accentBorder)
+                    border.color: view.alpha(pal.error, deleteConfirmArea.containsMouse ? Appearance.stateOpacity.selectedBorder : Appearance.stateOpacity.accentBorder)
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
                     Behavior on border.color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.gentle
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: "Delete"
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.typography.bodyLarge.size * view.u
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.typography.bodyLarge.size * view.u
                         font.weight: Font.DemiBold
                         color: pal.error
                     }

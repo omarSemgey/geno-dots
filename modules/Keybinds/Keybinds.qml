@@ -130,26 +130,26 @@ PanelWindow {
                         width: kcfg.cardWidth
                         height: kcfg.cardHeight
                         radius: kcfg.cardRadius
-                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.selected) : colors.surfaceContainerHigh
-                        border.width: 1
-                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.hover)
+                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selected) : colors.surfaceContainerHigh
+                        border.width: Appearance.border.standard
+                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: cfg.spacing.md
-                            spacing: cfg.spacing.lg - 2
+                            anchors.margins: Appearance.space.normal
+                            spacing: Appearance.space.relaxed - 2
 
                             Rectangle {
                                 Layout.preferredWidth: kcfg.keyBoxWidth
                                 Layout.preferredHeight: kcfg.keyBoxHeight
                                 radius: kcfg.keyBoxRadius
-                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.tile)
-                                border.width: 1
-                                border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.scrim)
+                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.tile)
+                                border.width: Appearance.border.standard
+                                border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.scrim)
 
                                 Text {
                                     anchors.fill: parent
-                                    anchors.margins: cfg.spacing.small
+                                    anchors.margins: Appearance.space.compact
                                     text: itemRoot.key
                                     color: colors.primary
                                     font.pixelSize: kcfg.keyFontSize
@@ -165,7 +165,7 @@ PanelWindow {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.maximumWidth: 160
-                                spacing: cfg.spacing.tiny
+                                spacing: Appearance.space.tiny
 
                                 Text {
                                     Layout.fillWidth: true
@@ -173,7 +173,7 @@ PanelWindow {
                                     color: colors.surfaceContent
                                     font.pixelSize: kcfg.descFontSize
                                     font.bold: true
-                                    opacity: cfg.stateOpacity.soft
+                                    opacity: Appearance.stateOpacity.soft
                                     elide: Text.ElideRight
                                     wrapMode: Text.Wrap
                                     maximumLineCount: 2

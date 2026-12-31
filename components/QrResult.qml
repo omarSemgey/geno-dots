@@ -13,7 +13,7 @@ Item {
     property var colors: ServiceColors
     readonly property var cfg: Config
     readonly property var lcfg: cfg.omnibox
-    readonly property var so: cfg.stateOpacity
+    readonly property var so: Appearance.stateOpacity
 
     property var view: ({})
     property real maxHeight: lcfg.height
@@ -72,8 +72,8 @@ Item {
         property: "reveal"
         from: 0
         to: 1
-        duration: ComponentMaterial3Anim.duration.standard
-        easing.type: ComponentMaterial3Anim.easing.standard
+        duration: ComponentMaterial3Anim.presets.standard.duration
+        easing.type: ComponentMaterial3Anim.presets.standard.easing
     }
 
     height: Math.min(root.maxHeight, root.naturalHeight)
@@ -96,7 +96,7 @@ Item {
                 x: 0
                 y: root.pad
                 width: flick.width
-                spacing: root.cfg.spacing.medium
+                spacing: Appearance.space.normal
 
                 opacity: root.reveal
                 transform: Translate {
@@ -120,8 +120,8 @@ Item {
                             anchors.centerIn: parent
 
                             text: root.typeGlyphs[root.kind] ?? "󰐲"
-                            font.family: root.cfg.appearance.materialIconFont
-                            font.pixelSize: root.cfg.font.title + 2
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.font.title + 2
                             color: root.colors.primary
                         }
                     }
@@ -136,7 +136,7 @@ Item {
                             visible: root.typeLabel.length > 0 && root.typeLabel !== root.headline
 
                             text: root.typeLabel
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemSubtitleSize
                             color: root.colors.surfaceVariantContent
                             elide: Text.ElideRight
@@ -146,7 +146,7 @@ Item {
                             Layout.fillWidth: true
 
                             text: root.headline
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemTitleSize + 5
                             font.weight: Font.DemiBold
                             fontSizeMode: Text.HorizontalFit
@@ -165,7 +165,7 @@ Item {
 
                     radius: 12
                     color: root.a(root.colors.errorContainer, 0.35)
-                    border.width: root.cfg.ui.popup.borderWidth
+                    border.width: Appearance.ui.popup.borderWidth
                     border.color: root.a(root.colors.error, root.so.accentBorder)
 
                     RowLayout {
@@ -174,14 +174,13 @@ Item {
                         x: 12
                         y: 10
                         width: parent.width - 24
-                        spacing: 10
-
+                        spacing: Appearance.space.cozy
                         Text {
                             Layout.alignment: Qt.AlignTop
 
                             text: "󰀪"
-                            font.family: root.cfg.appearance.materialIconFont
-                            font.pixelSize: root.cfg.font.xl
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.font.xl
                             color: root.colors.error
                         }
 
@@ -189,7 +188,7 @@ Item {
                             Layout.fillWidth: true
 
                             text: root.warning
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemSubtitleSize + 1
                             color: root.colors.surfaceContent
                             wrapMode: Text.Wrap
@@ -205,7 +204,7 @@ Item {
 
                     radius: root.lcfg.itemRadius - 4
                     color: root.a(root.colors.surfaceContainerLow, 0.8)
-                    border.width: root.cfg.ui.popup.borderWidth
+                    border.width: Appearance.ui.popup.borderWidth
                     border.color: root.a(root.colors.surfaceContent, root.so.whisper)
 
                     Column {
@@ -218,11 +217,11 @@ Item {
                         Text {
                             visible: root.longField !== null
                             width: parent.width
-                            topPadding: 8
-                            bottomPadding: 8
+                            topPadding: Appearance.space.compact
+                            bottomPadding: Appearance.space.compact
 
                             text: root.longField ? root.longField.value : ""
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemSubtitleSize + 1
                             lineHeight: 1.2
                             color: root.longField && root.kind === "url" ? root.colors.surfaceVariantContent : root.colors.surfaceContent
@@ -263,7 +262,7 @@ Item {
                                         Layout.alignment: Qt.AlignTop
 
                                         text: row.modelData.label
-                                        font.family: root.cfg.font.family
+                                        font.family: Appearance.font.family
                                         font.pixelSize: root.lcfg.itemSubtitleSize
                                         color: root.colors.surfaceVariantContent
                                         elide: Text.ElideRight
@@ -273,7 +272,7 @@ Item {
                                         Layout.fillWidth: true
 
                                         text: row.modelData.value
-                                        font.family: root.cfg.font.family
+                                        font.family: Appearance.font.family
                                         font.pixelSize: root.lcfg.itemSubtitleSize + 1
                                         color: root.colors.surfaceContent
                                         wrapMode: Text.Wrap
@@ -290,12 +289,11 @@ Item {
                 RowLayout {
                     visible: root.feedback.length > 0
                     width: parent.width
-                    spacing: 8
-
+                    spacing: Appearance.space.compact
                     Text {
                         text: root.failed ? "󰀪" : root.busy ? "󰖩" : "󰄬"
-                        font.family: root.cfg.appearance.materialIconFont
-                        font.pixelSize: root.cfg.font.large
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.font.large
                         color: root.failed ? root.colors.error : root.colors.primary
                     }
 
@@ -303,7 +301,7 @@ Item {
                         Layout.fillWidth: true
 
                         text: root.feedback
-                        font.family: root.cfg.font.family
+                        font.family: Appearance.font.family
                         font.pixelSize: root.lcfg.itemSubtitleSize + 1
                         color: root.failed ? root.colors.error : root.colors.primary
                         wrapMode: Text.Wrap
@@ -323,7 +321,8 @@ Item {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -336,21 +335,21 @@ Item {
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                     }
 
                     Row {
                         anchors.centerIn: parent
-                        spacing: 8
-
+                        spacing: Appearance.space.compact
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
 
                             text: root.actionGlyphs[root.primary] ?? "󰆏"
-                            font.family: root.cfg.appearance.materialIconFont
-                            font.pixelSize: root.cfg.font.xl + 2
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.font.xl + 2
                             color: root.colors.primaryContent
                         }
 
@@ -358,8 +357,8 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
 
                             text: root.busy ? "Connecting…" : root.primary
-                            font.family: root.cfg.font.family
-                            font.pixelSize: root.cfg.font.large
+                            font.family: Appearance.font.family
+                            font.pixelSize: Appearance.font.large
                             font.weight: Font.DemiBold
                             color: root.colors.primaryContent
                         }
@@ -373,9 +372,9 @@ Item {
 
                         width: 26
                         height: 24
-                        radius: 7
+                        radius: Appearance.shape.keycap
                         color: "transparent"
-                        border.width: 1
+                        border.width: Appearance.border.standard
                         border.color: root.a(root.colors.primaryContent, 0.35)
                         visible: !root.busy
 
@@ -383,7 +382,7 @@ Item {
                             anchors.centerIn: parent
 
                             text: "󰌑"
-                            font.family: root.cfg.appearance.materialIconFont
+                            font.family: Appearance.materialIconFont
                             font.pixelSize: root.lcfg.itemSubtitleSize + 2
                             color: root.a(root.colors.primaryContent, 0.8)
                         }

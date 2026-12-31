@@ -44,6 +44,7 @@ Singleton {
     readonly property string maxBrightnessPath: root.targetDevice !== "" ? root.cfg.paths.backlightRoot + "/" + root.targetDevice + "/max_brightness" : ""
 
     readonly property var cfg: Config
+    readonly property int brightnessStep: Math.max(1, Math.min(100, root.cfg.osd.brightnessStep))
 
     Component.onCompleted: {
         const map = Config.paths.monitorBacklights ?? ({});
@@ -52,6 +53,13 @@ Singleton {
             root.setTargetDevice(String(map[keys[0]]));
         else
             detectProc.running = true;
+    }
+
+    // The configured backlights can load after startup, so retarget when the list changes.
+    onDevicesChanged: {
+        const configured = Object.keys(Config.paths.monitorBacklights ?? ({})).length > 0;
+        if (configured && root.devices.length > 0 && !root.devices.includes(root.targetDevice))
+            root.setTargetDevice(root.devices[0]);
     }
 
     function deviceForScreen(name) {
@@ -140,11 +148,11 @@ Singleton {
     }
 
     function increaseForScreen(name) {
-        root.runSetForDevice(root.deviceForScreen(name), "5%+");
+        root.runSetForDevice(root.deviceForScreen(name), `${root.brightnessStep}%+`);
     }
 
     function decreaseForScreen(name) {
-        root.runSetForDevice(root.deviceForScreen(name), "5%-");
+        root.runSetForDevice(root.deviceForScreen(name), `${root.brightnessStep}%-`);
     }
 
     function toggleLowestForScreen(name) {
@@ -153,10 +161,10 @@ Singleton {
     }
 
     function increaseBrightness() {
-        root.runSetForDevice(root.targetDevice, "5%+");
+        root.runSetForDevice(root.targetDevice, `${root.brightnessStep}%+`);
     }
     function decreaseBrightness() {
-        root.runSetForDevice(root.targetDevice, "5%-");
+        root.runSetForDevice(root.targetDevice, `${root.brightnessStep}%-`);
     }
     function toggleLowestBrightness() {
         root.toggleLowestForScreen(root.targetDevice);
@@ -220,7 +228,7 @@ Singleton {
     Process {
         id: detectProc
 
-        command: ["sh", "-c", "ls -1 " + root.cfg.paths.backlightRoot + " 2>/dev/null | head -n 1"]
+        command: ["find", root.cfg.paths.backlightRoot, "-mindepth", "1", "-maxdepth", "1", "-printf", "%f\n"]
 
         stdout: StdioCollector {
             onStreamFinished: {

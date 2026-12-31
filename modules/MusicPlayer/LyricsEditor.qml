@@ -26,7 +26,7 @@ ColumnLayout {
     property string unit: "s"
     signal done
 
-    spacing: Config.spacing.medium
+    spacing: Appearance.space.normal
 
     function run(args) {
         if (tool.running)
@@ -136,10 +136,10 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             text: "Lyrics"
-            color: Config.palette.cream
-            font.family: Config.musicPlayer.bodyFont
+            color: Appearance.palette.cream
+            font.family: Appearance.ui.musicPlayer.bodyFont
             font.weight: Font.Medium
-            font.pixelSize: 22
+            font.pixelSize: Appearance.font.title
         }
         MusicButton {
             label: "Search"
@@ -163,7 +163,7 @@ ColumnLayout {
 
     RowLayout {
         visible: root.tab === "search"
-        spacing: 8
+        spacing: Appearance.space.compact
         MusicField {
             id: query
             Layout.fillWidth: true
@@ -187,27 +187,28 @@ ColumnLayout {
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width, 420)
-            spacing: 10
+            spacing: Appearance.space.cozy
             visible: root.phase !== "done"
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 76
                 height: 76
                 radius: 38
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.hoverStrong)
+                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.hoverStrong)
                 Text {
                     id: hintIcon
                     anchors.centerIn: parent
                     text: root.hints[root.phase]?.[0] ?? ""
-                    color: Qt.lighter(root.accent, Config.musicPlayer.accentLightenStrong)
-                    font.family: Config.appearance.materialIconFont
+                    color: Qt.lighter(root.accent, Appearance.ui.musicPlayer.accentLightenStrong)
+                    font.family: Appearance.materialIconFont
                     font.pixelSize: 32
                     RotationAnimation on rotation {
-                        running: root.phase === "searching"
+                        running: ComponentMaterial3Anim.enabled && root.phase === "searching"
                         loops: Animation.Infinite
                         from: 0
                         to: 360
-                        duration: 900
+                        duration: ComponentMaterial3Anim.presets.continuous.duration
+                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                         onRunningChanged: if (!running)
                             hintIcon.rotation = 0
                     }
@@ -217,9 +218,9 @@ ColumnLayout {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.hints[root.phase]?.[1] ?? ""
-                color: Config.palette.cream
-                font.family: Config.musicPlayer.bodyFont
-                font.pixelSize: 20
+                color: Appearance.palette.cream
+                font.family: Appearance.ui.musicPlayer.bodyFont
+                font.pixelSize: Appearance.typography.heading.size
                 font.weight: Font.Medium
             }
             Text {
@@ -227,10 +228,10 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.hints[root.phase]?.[2] ?? ""
-                color: Config.palette.cream
-                opacity: Config.stateOpacity.muted
-                font.family: Config.musicPlayer.bodyFont
-                font.pixelSize: Config.typography.meta.size
+                color: Appearance.palette.cream
+                opacity: Appearance.stateOpacity.muted
+                font.family: Appearance.ui.musicPlayer.bodyFont
+                font.pixelSize: Appearance.typography.meta.size
             }
         }
 
@@ -239,7 +240,7 @@ ColumnLayout {
             anchors.fill: parent
             visible: root.phase === "done"
             clip: true
-            spacing: 8
+            spacing: Appearance.space.compact
             boundsBehavior: Flickable.StopAtBounds
             model: root.found
             delegate: Rectangle {
@@ -248,59 +249,59 @@ ColumnLayout {
                 readonly property bool fits: root.duration > 0 && Math.abs(modelData.duration - root.duration) <= 3
                 width: results.width
                 height: 64
-                radius: Config.musicPlayer.listRowRadius
-                color: area.containsMouse ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.hoverStrong) : Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.indicator)
-                border.width: 1
-                border.color: Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.focus)
+                radius: Appearance.ui.musicPlayer.listRowRadius
+                color: area.containsMouse ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.hoverStrong) : Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.indicator)
+                border.width: Appearance.border.standard
+                border.color: Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.focus)
                 RowLayout {
                     anchors {
                         fill: parent
                         leftMargin: 16
                         rightMargin: 16
                     }
-                    spacing: 12
+                    spacing: Appearance.space.normal
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: Appearance.space.micro
                         Text {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             text: hit.modelData.trackName
-                            color: Config.palette.cream
-                            font.family: Config.musicPlayer.bodyFont
-                            font.pixelSize: Config.typography.bodyLarge.size
+                            color: Appearance.palette.cream
+                            font.family: Appearance.ui.musicPlayer.bodyFont
+                            font.pixelSize: Appearance.typography.bodyLarge.size
                             font.weight: Font.Medium
                         }
                         Text {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             text: hit.modelData.artistName
-                            color: Config.palette.cream
-                            opacity: Config.stateOpacity.muted
-                            font.family: Config.musicPlayer.bodyFont
-                            font.pixelSize: Config.typography.labelMedium.size
+                            color: Appearance.palette.cream
+                            opacity: Appearance.stateOpacity.muted
+                            font.family: Appearance.ui.musicPlayer.bodyFont
+                            font.pixelSize: Appearance.typography.labelMedium.size
                         }
                     }
                     Text {
                         text: root.clock(hit.modelData.duration)
-                        color: hit.fits ? Qt.lighter(root.accent, Config.musicPlayer.accentLightenStrong) : Config.palette.cream
-                        opacity: hit.fits ? 1 : Config.stateOpacity.muted
-                        font.family: Config.musicPlayer.bodyFont
-                        font.pixelSize: Config.typography.meta.size
+                        color: hit.fits ? Qt.lighter(root.accent, Appearance.ui.musicPlayer.accentLightenStrong) : Appearance.palette.cream
+                        opacity: hit.fits ? 1 : Appearance.stateOpacity.muted
+                        font.family: Appearance.ui.musicPlayer.bodyFont
+                        font.pixelSize: Appearance.typography.meta.size
                     }
                     Rectangle {
                         Layout.preferredWidth: 84
                         Layout.preferredHeight: 26
                         radius: 13
-                        color: hit.modelData.syncedLyrics ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.focusRing) : "transparent"
+                        color: hit.modelData.syncedLyrics ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.focusRing) : "transparent"
                         border.width: hit.modelData.syncedLyrics ? 0 : 1
-                        border.color: Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.focus)
+                        border.color: Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.focus)
                         Text {
                             anchors.centerIn: parent
                             text: hit.modelData.syncedLyrics ? "Synced" : "Text only"
-                            color: Config.palette.cream
-                            font.family: Config.musicPlayer.bodyFont
-                            font.pixelSize: Config.typography.labelMedium.size
+                            color: Appearance.palette.cream
+                            font.family: Appearance.ui.musicPlayer.bodyFont
+                            font.pixelSize: Appearance.typography.labelMedium.size
                         }
                     }
                 }
@@ -319,27 +320,27 @@ ColumnLayout {
         visible: root.manual
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Config.musicPlayer.listRowRadius
-        color: Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.indicator)
-        border.width: 1
-        border.color: paste.activeFocus ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.focusRing) : Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.focus)
+        radius: Appearance.ui.musicPlayer.listRowRadius
+        color: Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.indicator)
+        border.width: Appearance.border.standard
+        border.color: paste.activeFocus ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.focusRing) : Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.focus)
 
         Column {
             anchors.centerIn: parent
             width: parent.width - 48
-            spacing: 10
+            spacing: Appearance.space.cozy
             visible: paste.text === ""
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 76
                 height: 76
                 radius: 38
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.hoverStrong)
+                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.hoverStrong)
                 Text {
                     anchors.centerIn: parent
                     text: "\uDB80\uDD92"
-                    color: Qt.lighter(root.accent, Config.musicPlayer.accentLightenStrong)
-                    font.family: Config.appearance.materialIconFont
+                    color: Qt.lighter(root.accent, Appearance.ui.musicPlayer.accentLightenStrong)
+                    font.family: Appearance.materialIconFont
                     font.pixelSize: 32
                 }
             }
@@ -347,9 +348,9 @@ ColumnLayout {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "Paste lyrics here"
-                color: Config.palette.cream
-                font.family: Config.musicPlayer.bodyFont
-                font.pixelSize: 20
+                color: Appearance.palette.cream
+                font.family: Appearance.ui.musicPlayer.bodyFont
+                font.pixelSize: Appearance.typography.heading.size
                 font.weight: Font.Medium
             }
             Text {
@@ -357,10 +358,10 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: "Plain text, or with [mm:ss.xx] timestamps to stay in time."
-                color: Config.palette.cream
-                opacity: Config.stateOpacity.muted
-                font.family: Config.musicPlayer.bodyFont
-                font.pixelSize: Config.typography.meta.size
+                color: Appearance.palette.cream
+                opacity: Appearance.stateOpacity.muted
+                font.family: Appearance.ui.musicPlayer.bodyFont
+                font.pixelSize: Appearance.typography.meta.size
             }
         }
 
@@ -377,12 +378,12 @@ ColumnLayout {
                 id: paste
                 width: scroller.width
                 height: Math.max(scroller.height, contentHeight)
-                color: Config.palette.cream
+                color: Appearance.palette.cream
                 selectionColor: root.accent
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
-                font.family: Config.musicPlayer.bodyFont
-                font.pixelSize: Config.typography.bodyLarge.size
+                font.family: Appearance.ui.musicPlayer.bodyFont
+                font.pixelSize: Appearance.typography.bodyLarge.size
                 onCursorRectangleChanged: {
                     const r = cursorRectangle;
                     if (r.y < scroller.contentY)
@@ -395,7 +396,7 @@ ColumnLayout {
     }
     RowLayout {
         visible: root.manual
-        spacing: 8
+        spacing: Appearance.space.compact
         MusicField {
             id: file
             Layout.fillWidth: true
@@ -417,26 +418,25 @@ ColumnLayout {
         Column {
             anchors.centerIn: parent
             width: Math.min(parent.width, 460)
-            spacing: 24
-
+            spacing: Appearance.space.section
             Column {
                 width: parent.width
-                spacing: 2
+                spacing: Appearance.space.micro
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: (root.offset > 0 ? "+" : "") + Number(root.offset.toFixed(3)) + " s"
-                    color: root.offset === 0 ? Config.palette.cream : Qt.lighter(root.accent, Config.musicPlayer.accentLightenStrong)
-                    font.family: Config.musicPlayer.bodyFont
+                    color: root.offset === 0 ? Appearance.palette.cream : Qt.lighter(root.accent, Appearance.ui.musicPlayer.accentLightenStrong)
+                    font.family: Appearance.ui.musicPlayer.bodyFont
                     font.pixelSize: 56
                     font.weight: Font.Light
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.offset === 0 ? "Original timing" : "Lyrics show " + (root.offset > 0 ? "later" : "earlier")
-                    color: Config.palette.cream
-                    opacity: Config.stateOpacity.muted
-                    font.family: Config.musicPlayer.bodyFont
-                    font.pixelSize: Config.typography.meta.size
+                    color: Appearance.palette.cream
+                    opacity: Appearance.stateOpacity.muted
+                    font.family: Appearance.ui.musicPlayer.bodyFont
+                    font.pixelSize: Appearance.typography.meta.size
                 }
             }
 
@@ -444,13 +444,13 @@ ColumnLayout {
             Rectangle {
                 width: parent.width
                 height: 84
-                radius: Config.musicPlayer.listRowRadius
+                radius: Appearance.ui.musicPlayer.listRowRadius
                 visible: root.path === ServiceLyrics.localPath && ServiceLyrics.lines.length > 0
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Config.stateOpacity.hoverStrong)
+                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, Appearance.stateOpacity.hoverStrong)
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - 32
-                    spacing: 8
+                    spacing: Appearance.space.compact
                     Repeater {
                         model: 2
                         Text {
@@ -459,10 +459,10 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignHCenter
                             elide: Text.ElideRight
                             text: ServiceLyrics.lines[ServiceLyrics.lineIndex + index]?.text || "♪"
-                            color: Config.palette.cream
+                            color: Appearance.palette.cream
                             opacity: index === 0 ? 1 : 0.45
-                            font.family: Config.musicPlayer.bodyFont
-                            font.pixelSize: index === 0 ? Config.typography.bodyLarge.size : Config.typography.meta.size
+                            font.family: Appearance.ui.musicPlayer.bodyFont
+                            font.pixelSize: index === 0 ? Appearance.typography.bodyLarge.size : Appearance.typography.meta.size
                         }
                     }
                 }
@@ -470,7 +470,7 @@ ColumnLayout {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 12
+                spacing: Appearance.space.normal
                 MusicButton {
                     anchors.verticalCenter: parent.verticalCenter
                     label: "− Earlier"
@@ -492,7 +492,7 @@ ColumnLayout {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 6
+                spacing: Appearance.space.tight
                 Repeater {
                     model: ["s", "ms"]
                     MusicButton {
@@ -519,13 +519,20 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: root.status
-            color: Config.palette.cream
-            font.family: Config.musicPlayer.bodyFont
+            color: Appearance.palette.cream
+            font.family: Appearance.ui.musicPlayer.bodyFont
         }
         MusicButton {
-            visible: root.tab !== "timing" && root.saved
-            label: "Remove saved lyrics"
-            onClicked: root.run(["lyrics-rm", root.path])
+            readonly property bool hidden: ServiceLyrics.hidden[root.path] === true
+            label: root.saved ? "Remove saved lyrics" : hidden ? "Allow auto lyrics" : "Remove auto lyrics"
+            onClicked: {
+                if (root.saved) {
+                    root.run(["lyrics-rm", root.path]);
+                    return;
+                }
+                ServiceLyrics.setHidden(root.path, !hidden);
+                root.done();
+            }
         }
         MusicButton {
             label: "Back"

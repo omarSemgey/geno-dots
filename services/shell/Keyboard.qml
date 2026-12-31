@@ -28,7 +28,9 @@ Singleton {
             onStreamFinished: {
                 try {
                     const data = JSON.parse(text);
-                    const keyboard = (data.keyboards ?? []).find(k => k.active_keymap);
+                    // Many devices report as keyboards; only the main one follows layout switches reliably.
+                    const list = data.keyboards ?? [];
+                    const keyboard = list.find(k => k.main && k.active_keymap) ?? list.find(k => k.active_keymap);
 
                     if (keyboard)
                         root.layout = keyboard.active_keymap;
@@ -42,8 +44,12 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "activelayout")
-                root.refresh();
+            // The event is "keyboard name,layout name", so it already says which layout is now active.
+            if (event.name !== "activelayout")
+                return;
+            const layout = event.data.slice(event.data.lastIndexOf(",") + 1);
+            if (layout && layout !== "error")
+                root.layout = layout;
         }
     }
 

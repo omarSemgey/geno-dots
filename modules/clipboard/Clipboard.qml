@@ -14,7 +14,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
     readonly property var mcfg: cfg.clipboard
     readonly property var clipboardService: ServiceClipboard
     readonly property int focusToken: ServiceClipboard.focusToken
@@ -24,8 +24,8 @@ PanelWindow {
     readonly property bool noResults: ServiceClipboard.noResults
     readonly property bool deleteMode: ServiceClipboard.deleteMode
 
-    implicitWidth: cfg.ui.window.omniboxWidth
-    implicitHeight: cfg.ui.window.keybindsHeight
+    implicitWidth: Appearance.ui.window.omniboxWidth
+    implicitHeight: Appearance.ui.window.keybindsHeight
 
     // No anchors, same as Keybinds: the compositor centers the window in the free area under
     // the bar, so every popup of this height has exactly the same top edge.
@@ -129,19 +129,19 @@ PanelWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: pcfg.buttonHeight
                 radius: pcfg.buttonRadius
-                color: root.deleteMode ? root.alpha(colors.error, cfg.stateOpacity.border) : deleteArea.containsMouse ? root.alpha(colors.error, cfg.stateOpacity.selected) : colors.surfaceContainerHigh
-                border.width: 1
-                border.color: root.alpha(colors.error, cfg.stateOpacity.selectedBorder)
+                color: root.deleteMode ? root.alpha(colors.error, Appearance.stateOpacity.border) : deleteArea.containsMouse ? root.alpha(colors.error, Appearance.stateOpacity.selected) : colors.surfaceContainerHigh
+                border.width: Appearance.border.standard
+                border.color: root.alpha(colors.error, Appearance.stateOpacity.selectedBorder)
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.margins: mcfg.deleteAreaMargin
-                    spacing: cfg.spacing.medium
+                    spacing: Appearance.space.normal
 
                     Text {
                         text: root.deleteMode ? "󰜺" : "󰆴"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.heading.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.heading.size
                         color: colors.error
                     }
 
@@ -149,7 +149,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         text: root.deleteMode ? "Delete mode active" : "Delete clipboard items"
                         color: colors.error
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.buttonLabelSize
                     }
                 }
@@ -170,7 +170,7 @@ PanelWindow {
                     Layout.fillHeight: !root.noResults
                     visible: !root.noResults
                     clip: true
-                    spacing: cfg.spacing.small
+                    spacing: Appearance.space.compact
                     model: root.items
 
                     delegate: Rectangle {
@@ -184,26 +184,26 @@ PanelWindow {
                         width: clipboardList.width
                         height: isImage ? mcfg.imageHeight : mcfg.itemHeight
                         radius: mcfg.cardRadius
-                        color: selected ? root.alpha(colors.primary, cfg.stateOpacity.selected) : colors.surfaceContainerHigh
-                        border.width: 1
-                        border.color: selected ? root.alpha(colors.primary, cfg.stateOpacity.selectedBorder) : root.alpha(colors.surfaceContent, cfg.stateOpacity.hover)
+                        color: selected ? root.alpha(colors.primary, Appearance.stateOpacity.selected) : colors.surfaceContainerHigh
+                        border.width: Appearance.border.standard
+                        border.color: selected ? root.alpha(colors.primary, Appearance.stateOpacity.selectedBorder) : root.alpha(colors.surfaceContent, Appearance.stateOpacity.hover)
 
                         RowLayout {
                             anchors.fill: parent
                             anchors.margins: mcfg.iconMargin
-                            spacing: cfg.spacing.medium
+                            spacing: Appearance.space.normal
 
                             Rectangle {
                                 Layout.preferredWidth: mcfg.iconTileSize
                                 Layout.preferredHeight: mcfg.iconTileSize
                                 radius: mcfg.iconTileRadius
-                                color: root.alpha(colors.primary, cfg.stateOpacity.tile)
+                                color: root.alpha(colors.primary, Appearance.stateOpacity.tile)
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: ServiceClipboard.itemIcon(itemRoot.modelData.mime)
-                                    font.family: cfg.appearance.materialIconFont
-                                    font.pixelSize: cfg.typography.heading.size
+                                    font.family: Appearance.materialIconFont
+                                    font.pixelSize: Appearance.typography.heading.size
                                     color: colors.primary
                                 }
                             }
@@ -236,7 +236,7 @@ PanelWindow {
                                         anchors.fill: parent
                                         text: itemRoot.modelData.label
                                         color: colors.surfaceContent
-                                        font.family: cfg.fontFamily
+                                        font.family: Appearance.fontFamily
                                         font.pixelSize: pcfg.itemTitleSize - 1
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
@@ -267,7 +267,7 @@ PanelWindow {
                 text: "No clipboard matches."
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.mcfg.emptyMessageSize
                 color: colors.surfaceVariantContent
             }

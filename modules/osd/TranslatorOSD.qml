@@ -11,7 +11,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
     readonly property var translator: ServiceTranslator
 
     readonly property bool showing: ServiceOsd.isShowing("translator")
@@ -61,8 +61,7 @@ PanelWindow {
 
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
 
-        border.width: 1
-
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
 
         opacity: root.showing ? 1.0 : 0.0
@@ -75,10 +74,9 @@ PanelWindow {
 
             NumberAnimation {
 
-                duration: root.ocfg.animationDuration
-
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -86,10 +84,9 @@ PanelWindow {
 
             NumberAnimation {
 
-                duration: root.ocfg.animationDuration
-
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -109,9 +106,9 @@ PanelWindow {
 
                 Layout.preferredHeight: root.ocfg.height - root.ocfg.padding / 2
 
-                radius: root.cfg.radius.m
+                radius: Appearance.shape.card
 
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.hover)
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
                 Text {
 
@@ -119,7 +116,7 @@ PanelWindow {
 
                     text: "󰗊"
 
-                    font.family: root.cfg.appearance.materialIconFont
+                    font.family: Appearance.materialIconFont
 
                     font.pixelSize: root.ocfg.iconSize
 
@@ -135,7 +132,7 @@ PanelWindow {
 
                 color: colors.surfaceContent
 
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
 
                 font.pixelSize: root.ocfg.titleSize
 

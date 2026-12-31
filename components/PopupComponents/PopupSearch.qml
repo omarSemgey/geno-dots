@@ -8,7 +8,7 @@ Item {
 
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
 
     property alias text: input.text
 
@@ -64,7 +64,8 @@ Item {
         border.color: root.a(colors.primary, root.showRing && input.activeFocus ? 0.16 : 0)
         Behavior on border.color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
     }
@@ -77,20 +78,21 @@ Item {
 
         color: root.a(colors.surfaceContainerHighest, root.fieldOpacity)
 
-        border.width: 1
-        border.color: input.activeFocus ? root.a(colors.primary, cfg.stateOpacity.muted) : root.a(colors.outlineVariant, cfg.stateOpacity.borderFocus)
+        border.width: Appearance.border.standard
+        border.color: input.activeFocus ? root.a(colors.primary, Appearance.stateOpacity.muted) : root.a(colors.outlineVariant, Appearance.stateOpacity.borderFocus)
         Behavior on border.color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: cfg.ui.popup.searchLeftMargin
-            anchors.rightMargin: cfg.ui.popup.searchRightMargin
+            anchors.leftMargin: Appearance.ui.popup.searchLeftMargin
+            anchors.rightMargin: Appearance.ui.popup.searchRightMargin
 
-            spacing: cfg.spacing.medium
+            spacing: Appearance.space.normal
 
             Rectangle {
                 Layout.preferredWidth: root.pcfg.searchIconBox
@@ -101,7 +103,8 @@ Item {
                 color: root.a(colors.primary, input.activeFocus ? 0.24 : 0.14)
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -110,7 +113,7 @@ Item {
 
                     text: root.icon
 
-                    font.family: root.cfg.appearance.materialIconFont
+                    font.family: Appearance.materialIconFont
                     font.pixelSize: root.iconSize
 
                     color: colors.primary
@@ -126,14 +129,14 @@ Item {
 
                 color: colors.surfaceContent
 
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.pcfg.searchInputFontSize
 
                 placeholderText: root.placeholder
 
-                placeholderTextColor: root.a(colors.surfaceVariantContent, cfg.stateOpacity.soft)
+                placeholderTextColor: root.a(colors.surfaceVariantContent, Appearance.stateOpacity.soft)
 
-                selectionColor: root.a(colors.primary, cfg.stateOpacity.occupied)
+                selectionColor: root.a(colors.primary, Appearance.stateOpacity.occupied)
                 selectedTextColor: colors.surfaceContent
 
                 background: Item {}
@@ -180,7 +183,7 @@ Item {
             Text {
                 visible: root.trailing !== ""
                 text: root.trailing
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.pcfg.searchCountFontSize
                 color: colors.surfaceVariantContent
             }

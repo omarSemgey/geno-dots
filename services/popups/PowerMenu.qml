@@ -59,17 +59,19 @@ Singleton {
 
     function runCommand(command) {
         root.close();
+        if (!command || command.length === 0)
+            return;
         runner.exec(command);
     }
 
     function suspend() {
-        root.runCommand(["systemctl", "suspend"]);
+        root.runCommand(root.cfg.powermenu.suspendCommand);
     }
     function poweroff() {
-        root.runCommand(["systemctl", "poweroff"]);
+        root.runCommand(root.cfg.powermenu.poweroffCommand);
     }
     function reboot() {
-        root.runCommand(["systemctl", "reboot"]);
+        root.runCommand(root.cfg.powermenu.rebootCommand);
     }
 
     function activate(index) {

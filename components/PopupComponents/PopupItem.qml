@@ -8,7 +8,7 @@ Item {
 
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
 
     property bool selected: false
 
@@ -35,7 +35,7 @@ Item {
         return Qt.rgba(c.r, c.g, c.b, x);
     }
 
-    width: ListView.view ? ListView.view.width : cfg.ui.popup.itemFallbackWidth
+    width: ListView.view ? ListView.view.width : Appearance.ui.popup.itemFallbackWidth
     height: rowHeight
 
     RowLayout {
@@ -55,7 +55,8 @@ Item {
             color: root.a(colors.primary, root.selected ? 0.24 : 0.10)
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.subtle
+                    duration: ComponentMaterial3Anim.presets.micro.duration
+                    easing.type: ComponentMaterial3Anim.presets.micro.easing
                 }
             }
 
@@ -73,8 +74,8 @@ Item {
                 anchors.centerIn: parent
                 visible: !icon.visible && root.emoji === ""
                 text: root.glyph
-                font.family: root.cfg.appearance.materialIconFont
-                font.pixelSize: cfg.typography.titleLarge.size
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.typography.titleLarge.size
                 color: colors.primary
             }
 
@@ -82,7 +83,7 @@ Item {
                 anchors.centerIn: parent
                 visible: root.emoji !== ""
                 text: root.emoji
-                font.pixelSize: cfg.typography.glyphLarge.size
+                font.pixelSize: Appearance.typography.glyphLarge.size
                 color: colors.surfaceContent
             }
         }
@@ -102,7 +103,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: root.title
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.pcfg.itemTitleSize
                 font.weight: Font.Medium
                 color: colors.surfaceContent
@@ -113,9 +114,9 @@ Item {
                 Layout.fillWidth: true
                 visible: root.subtitle !== ""
                 text: root.subtitle
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.pcfg.itemSubtitleSize
-                color: root.a(colors.surfaceVariantContent, cfg.stateOpacity.borderFocus)
+                color: root.a(colors.surfaceVariantContent, Appearance.stateOpacity.borderFocus)
                 elide: Text.ElideRight
             }
         }
@@ -123,7 +124,7 @@ Item {
         Text {
             visible: root.selected && root.trailing !== ""
             text: root.trailing
-            font.family: root.cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: root.pcfg.itemTrailingIconSize
             color: colors.primary
         }

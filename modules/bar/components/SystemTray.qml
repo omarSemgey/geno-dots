@@ -5,7 +5,7 @@ import "../../.."
 
 RowLayout {
     id: root
-    spacing: Config.bar.islands.pillInnerSpacing
+    spacing: Appearance.ui.bar.islands.pillInnerSpacing
 
     readonly property var tray: ServiceSystemTray
     property bool hasItems: tray.hasItems
@@ -25,15 +25,15 @@ RowLayout {
             }
 
             visible: !hiddenTrayItem
-            Layout.preferredWidth: hiddenTrayItem ? 0 : Config.bar.indicators.trayBoxSize
-            Layout.preferredHeight: hiddenTrayItem ? 0 : Config.bar.indicators.trayBoxSize
-            radius: Config.radius.xs
+            Layout.preferredWidth: hiddenTrayItem ? 0 : Appearance.ui.bar.indicators.trayBoxSize
+            Layout.preferredHeight: hiddenTrayItem ? 0 : Appearance.ui.bar.indicators.trayBoxSize
+            radius: Appearance.shape.compact
             color: "transparent"
 
             Image {
                 anchors.centerIn: parent
-                width: Config.bar.indicators.trayIconSize
-                height: Config.bar.indicators.trayIconSize
+                width: Appearance.ui.bar.indicators.trayIconSize
+                height: Appearance.ui.bar.indicators.trayIconSize
                 source: root.tray.iconUrl(modelData.icon)
                 visible: status === Image.Ready
             }

@@ -26,12 +26,12 @@ Item {
 
             text: isMuted ? "󰍭" : "󰍬"
 
-            font.family: cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: cfg.bar.indicators.micIconSize
 
             color: {
                 if (isMuted)
-                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.muted);
+                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted);
 
                 if (isHovered)
                     return colors.primary;
@@ -41,7 +41,8 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
@@ -49,7 +50,8 @@ Item {
 
             Behavior on scale {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.quick
+                    duration: ComponentMaterial3Anim.presets.micro.duration
+                    easing.type: ComponentMaterial3Anim.presets.micro.easing
                 }
             }
         }
@@ -59,7 +61,7 @@ Item {
         id: mouseArea
 
         anchors.fill: parent
-        anchors.margins: -cfg.spacing.tiny
+        anchors.margins: -Appearance.space.tiny
 
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -82,14 +84,16 @@ Item {
             target: micIcon
             property: "scale"
             to: 1.2
-            duration: ComponentMaterial3Anim.duration.ultraFast
+            duration: ComponentMaterial3Anim.presets.micro.duration
+            easing.type: ComponentMaterial3Anim.presets.micro.easing
         }
 
         NumberAnimation {
             target: micIcon
             property: "scale"
             to: isHovered ? 1.05 : 1.0
-            duration: ComponentMaterial3Anim.duration.fast
+            duration: ComponentMaterial3Anim.presets.quick.duration
+            easing.type: ComponentMaterial3Anim.presets.quick.easing
         }
     }
 }

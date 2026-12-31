@@ -7,7 +7,7 @@ PanelWindow {
     id: root
 
     readonly property var cfg: Config
-    readonly property var ccfg: cfg.ui.controlCenter
+    readonly property var ccfg: Appearance.ui.controlCenter
     property var colors: ServiceColors
     readonly property var network: ServiceNetwork
     readonly property var brightness: ServiceBrightness

@@ -15,7 +15,7 @@ Singleton {
 
     readonly property var cfg: Config
     readonly property var mixer: cfg.audioMixer
-    readonly property int volumeMax: cfg.ui.osd.volumeMax
+    readonly property int volumeMax: Appearance.ui.osd.volumeMax
     readonly property int unityVolume: mixer.unityVolume ?? 100
 
     property bool ready: false
@@ -428,8 +428,29 @@ Singleton {
         return v;
     }
 
+    // An event that arrives while a read is running marks it dirty, so it runs once more.
+    property bool sinkDirty: false
+    property bool sourceDirty: false
+    property bool appsDirty: false
+
+    function refreshSink() {
+        if (getSink.running)
+            root.sinkDirty = true;
+        else
+            getSink.running = true;
+    }
+
+    function refreshSource() {
+        if (getSource.running)
+            root.sourceDirty = true;
+        else
+            getSource.running = true;
+    }
+
     function refreshApps() {
-        if (!getApps.running)
+        if (getApps.running)
+            root.appsDirty = true;
+        else
             getApps.running = true;
     }
 
@@ -526,30 +547,38 @@ Singleton {
         root.refreshApps();
     }
 
+    readonly property int volumeStep: Math.max(1, Math.min(100, root.cfg.osd.volumeStep))
+
     function increaseVolume() {
         if (setVolProc.running)
             return;
-        setVolProc.command = ["pamixer", "--allow-boost", "-i", "5"];
+        setVolProc.command = ["pamixer", "--allow-boost", "-i", String(root.volumeStep)];
         setVolProc.running = true;
     }
 
     function decreaseVolume() {
         if (setVolProc.running)
             return;
-        setVolProc.command = ["pamixer", "--allow-boost", "-d", "5"];
+        setVolProc.command = ["pamixer", "--allow-boost", "-d", String(root.volumeStep)];
         setVolProc.running = true;
     }
 
+    // Latest value requested while pamixer was still running, -1 when none.
+    property int queuedVolume: -1
+
     function setVolume(percent) {
-        if (setVolProc.running)
+        if (setVolProc.running) {
+            root.queuedVolume = root.clampVolume(percent);
             return;
+        }
         setVolProc.command = ["pamixer", "--allow-boost", "--set-volume", root.clampVolume(percent).toString()];
         setVolProc.running = true;
     }
 
     function stepDefaultSinkVolume(direction) {
         const step = Number(root.mixer.wheelStepPercent) || 1;
-        let value = root.clampVolume(root.percentage + (direction > 0 ? step : -step));
+        const base = root.queuedVolume >= 0 ? root.queuedVolume : root.percentage;
+        let value = root.clampVolume(base + (direction > 0 ? step : -step));
         if (Math.abs(value - root.unityVolume) <= root.mixer.snapTolerancePercent)
             value = root.unityVolume;
         root.setVolume(value);
@@ -592,11 +621,11 @@ Singleton {
                 const line = String(data).toLowerCase();
                 if (line.includes("sink-input")) {
                     root.refreshApps();
-                } else if (line.includes("sink") && !getSink.running) {
-                    getSink.running = true;
+                } else if (line.includes("sink")) {
+                    root.refreshSink();
                 }
-                if (line.includes("source") && !getSource.running)
-                    getSource.running = true;
+                if (line.includes("source"))
+                    root.refreshSource();
             }
         }
         onExited: monitorRetry.restart()
@@ -625,6 +654,13 @@ Singleton {
     Process {
         id: getSink
         command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
+        onExited: {
+            if (!root.sinkDirty)
+                return;
+            root.sinkDirty = false;
+            Qt.callLater(root.refreshSink);
+        }
+
         stdout: StdioCollector {
             onStreamFinished: {
                 const s = text.trim();
@@ -645,6 +681,13 @@ Singleton {
     Process {
         id: getSource
         command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"]
+        onExited: {
+            if (!root.sourceDirty)
+                return;
+            root.sourceDirty = false;
+            Qt.callLater(root.refreshSource);
+        }
+
         stdout: StdioCollector {
             onStreamFinished: {
                 const s = text.trim();
@@ -665,6 +708,13 @@ Singleton {
         id: getApps
 
         command: ["pactl", "list", "sink-inputs"]
+
+        onExited: {
+            if (!root.appsDirty)
+                return;
+            root.appsDirty = false;
+            Qt.callLater(root.refreshApps);
+        }
 
         stdout: StdioCollector {
             onStreamFinished: {
@@ -757,8 +807,12 @@ Singleton {
         id: setVolProc
 
         onExited: {
-            if (!getSink.running)
-                getSink.running = true;
+            const queued = root.queuedVolume;
+            root.queuedVolume = -1;
+            if (queued >= 0)
+                Qt.callLater(root.setVolume, queued);
+            else
+                root.refreshSink();
         }
     }
 
@@ -766,8 +820,7 @@ Singleton {
         id: setMuteProc
 
         onExited: {
-            if (!getSink.running)
-                getSink.running = true;
+            root.refreshSink();
         }
     }
 
@@ -775,8 +828,7 @@ Singleton {
         id: setSourceVolProc
 
         onExited: {
-            if (!getSource.running)
-                getSource.running = true;
+            root.refreshSource();
         }
     }
 
@@ -784,8 +836,7 @@ Singleton {
         id: setSourceMuteProc
 
         onExited: {
-            if (!getSource.running)
-                getSource.running = true;
+            root.refreshSource();
         }
     }
 }

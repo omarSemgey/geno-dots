@@ -256,16 +256,18 @@ Singleton {
         }
     }
 
-    function finishThumbnail(job) {
+    function finishThumbnail(job, succeeded) {
         if (!job)
             return;
         const pending = Object.assign({}, root.pendingThumbs);
         delete pending[job.id];
         root.pendingThumbs = pending;
-        const done = Object.assign({}, root.thumbnails);
-        done[job.id] = true;
-        root.thumbnails = done;
-        root.thumbnailVersion++;
+        if (succeeded) {
+            const done = Object.assign({}, root.thumbnails);
+            done[job.id] = true;
+            root.thumbnails = done;
+            root.thumbnailVersion++;
+        }
         root.pumpThumbnails();
     }
 
@@ -275,7 +277,7 @@ Singleton {
         // Close immediately so the popup doesn't feel laggy; copy runs in background.
         if (root.visible)
             root.close();
-        Quickshell.execDetached(["sh", "-c", "cliphist decode " + String(item.id) + " | wl-copy"]);
+        Quickshell.execDetached(["sh", "-c", "cliphist decode \"$1\" | wl-copy", "cliphist-copy", String(item.id)]);
     }
 
     property string pendingDeleteId: ""
@@ -389,13 +391,18 @@ Singleton {
             function start(j) {
                 job = j;
                 const dir = root.cfg.paths.clipboardCacheDir;
-                exec(["sh", "-c", `mkdir -p '${dir}'; p='${j.path}'; [ -s "$p" ] || { cliphist decode ${j.id} > "$p.tmp" && mv "$p.tmp" "$p"; }`]);
+                const command = "mkdir -p -- " + ServiceExternalApps.shellQuote(dir)
+                    + " && p=" + ServiceExternalApps.shellQuote(j.path)
+                    + " && tmp=\"$p.tmp\" && trap 'rm -f -- \"$tmp\"' EXIT"
+                    + " && { [ -s \"$p\" ] || { cliphist decode " + ServiceExternalApps.shellQuote(j.id)
+                    + " > \"$tmp\" && mv -- \"$tmp\" \"$p\"; }; }";
+                exec(["sh", "-c", command]);
             }
 
-            onExited: {
+            onExited: exitCode => {
                 const finished = job;
                 job = null;
-                root.finishThumbnail(finished);
+                root.finishThumbnail(finished, exitCode === 0);
             }
         }
     }

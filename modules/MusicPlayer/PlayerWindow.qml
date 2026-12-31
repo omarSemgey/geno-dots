@@ -11,9 +11,8 @@ Scope {
     property var backend
     property bool shown: false
     property string screenName: ""
-    // Music Player is always keyboard-exclusive. Now Playing only takes focus
-    // while the pointer is over its monitor, so the other monitor is never
-    // locked out when the user moves back to it.
+    // When false, the window only takes the keyboard while the pointer is over its
+    // monitor, so the other monitor is never locked out.
     property bool keyboardExclusive: true
     signal aboutToShow
     signal closeRequested
@@ -27,7 +26,7 @@ Scope {
         id: win
         visible: root.shown
         screen: root.targetScreen
-        color: Config.palette.background
+        color: Appearance.palette.background
         anchors {
             top: true
             left: true

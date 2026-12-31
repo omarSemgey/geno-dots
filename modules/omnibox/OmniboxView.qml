@@ -18,7 +18,7 @@ Item {
     property var colors: ServiceColors
     readonly property var cfg: Config
     readonly property var lcfg: cfg.omnibox
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
 
     property bool interactive: true
     property bool shouldShow: true // the live window overrides this; a preview shows the UI at rest
@@ -121,7 +121,7 @@ Item {
         if (!root.compactMode)
             return lcfg.height;
         if (root.resultCardMode)
-            return Math.min(lcfg.height, root.chrome + (root.calcActive ? root.calcCardHeight + cfg.spacing.small : 0));
+            return Math.min(lcfg.height, root.chrome + (root.calcActive ? root.calcCardHeight + Appearance.space.compact : 0));
         if (root.qrActive)
             return Math.min(lcfg.height, root.chrome + root.qrCardHeight);
         if (root.qrStatus)
@@ -131,12 +131,12 @@ Item {
         if (root.noResults)
             return root.chrome;
         const rowHeight = lcfg.itemHeight + 4; // matches the result delegate height
-        const fit = Math.ceil((lcfg.height - root.chrome + cfg.spacing.small) / (rowHeight + cfg.spacing.small));
+        const fit = Math.ceil((lcfg.height - root.chrome + Appearance.space.compact) / (rowHeight + Appearance.space.compact));
         const rows = Math.min(root.visibleEntries.length, lcfg.maxResults, Math.max(1, fit));
         // The card layout has two content gaps, while `chrome` counts one; add the second
         // here. Then give the list an extra `spacing.small` of bottom breathing room so the
         // last/only result is never clipped by the container.
-        const listHeight = rows * rowHeight + cfg.spacing.small * (rows - 1) + cfg.spacing.small;
+        const listHeight = rows * rowHeight + Appearance.space.compact * (rows - 1) + Appearance.space.compact;
         return Math.min(lcfg.height, root.chrome + root.pcfg.contentSpacing + listHeight);
     }
 
@@ -241,8 +241,8 @@ Item {
 
             Behavior on contentMargin {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -277,7 +277,7 @@ Item {
                         return "Applications";
                     return "Type to search";
                 }
-                Behavior on opacity { NumberAnimation { duration: ComponentMaterial3Anim.duration.standard; easing.type: ComponentMaterial3Anim.easing.standard } }
+                Behavior on opacity { NumberAnimation { duration: ComponentMaterial3Anim.presets.standard.duration; easing.type: ComponentMaterial3Anim.presets.standard.easing } }
             }
 
             ComponentPopupSearch {
@@ -290,8 +290,8 @@ Item {
 
                 Behavior on fieldOpacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -350,8 +350,8 @@ Item {
                 // The card's height does the reveal; this is the one fade that goes with it.
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -360,18 +360,19 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: !root.noResults && !root.calcActive && !root.qrMode
-                    Layout.bottomMargin: cfg.spacing.small
+                    Layout.bottomMargin: Appearance.space.compact
                     visible: !root.noResults && !root.calcActive && !root.qrMode
 
                     clip: true
-                    spacing: root.cfg.spacing.small
+                    spacing: Appearance.space.compact
 
                     // the previous results, waiting for the new ones
-                    opacity: root.holding ? root.cfg.stateOpacity.soft : 1
+                    opacity: root.holding ? Appearance.stateOpacity.soft : 1
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -395,14 +396,15 @@ Item {
 
                         property bool hovered: false
 
-                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.selected) : colors.surfaceContainerHigh
+                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selected) : colors.surfaceContainerHigh
 
-                        border.width: 1
-                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.hover)
+                        border.width: Appearance.border.standard
+                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
 
@@ -416,7 +418,7 @@ Item {
                                 Layout.preferredHeight: root.lcfg.itemIconSize + 4
 
                                 radius: root.lcfg.itemIconRadius + 6
-                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.focus)
+                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.focus)
 
                                 Image {
                                     anchors.centerIn: parent
@@ -435,8 +437,8 @@ Item {
 
                                     visible: !delegateRoot.modelData.icon
                                     text: delegateRoot.modelData.glyph ?? "󰣆"
-                                    font.family: root.cfg.appearance.materialIconFont
-                                    font.pixelSize: root.cfg.font.title
+                                    font.family: Appearance.materialIconFont
+                                    font.pixelSize: Appearance.font.title
                                     color: colors.primary
                                 }
                             }
@@ -449,7 +451,7 @@ Item {
                                     Layout.fillWidth: true
 
                                     text: delegateRoot.modelData.name ?? "Unknown"
-                                    font.family: root.cfg.font.family
+                                    font.family: Appearance.font.family
                                     font.pixelSize: root.lcfg.itemTitleSize
                                     font.weight: Font.Medium
                                     color: colors.surfaceContent
@@ -460,7 +462,7 @@ Item {
                                     Layout.fillWidth: true
 
                                     text: delegateRoot.modelData.comment || delegateRoot.modelData.genericName || delegateRoot.modelData.execString || "Launch"
-                                    font.family: root.cfg.font.family
+                                    font.family: Appearance.font.family
                                     font.pixelSize: root.lcfg.itemSubtitleSize
                                     color: colors.surfaceVariantContent
                                     elide: Text.ElideRight
@@ -471,8 +473,8 @@ Item {
                                 visible: root.selectedIndex === index
 
                                 text: "󰁔"
-                                font.family: root.cfg.appearance.materialIconFont
-                                font.pixelSize: root.cfg.font.huge
+                                font.family: Appearance.materialIconFont
+                                font.pixelSize: Appearance.font.huge
                                 color: colors.primary
                             }
                         }
@@ -505,7 +507,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: root.calcActive
                     Layout.preferredHeight: root.calcActive ? root.calcCardHeight : 0
-                    Layout.bottomMargin: root.calcActive ? cfg.spacing.small : 0
+                    Layout.bottomMargin: root.calcActive ? Appearance.space.compact : 0
                     visible: root.calcActive
                     clip: false
 
@@ -516,17 +518,17 @@ Item {
                         height: root.calcCardHeight
                         radius: root.lcfg.itemRadius
 
-                        color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.selected)
-                        border.width: 1
-                        border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.selectedBorder)
+                        color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selected)
+                        border.width: Appearance.border.standard
+                        border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selectedBorder)
 
                         // dimmed while the expression is incomplete and this is the last good answer
-                        opacity: root.calcStale ? root.cfg.stateOpacity.muted : 1
+                        opacity: root.calcStale ? Appearance.stateOpacity.muted : 1
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
-                                easing.type: ComponentMaterial3Anim.easing.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
+                                easing.type: ComponentMaterial3Anim.presets.standard.easing
                             }
                         }
 
@@ -541,14 +543,14 @@ Item {
                                 Layout.alignment: Qt.AlignVCenter
 
                                 radius: root.lcfg.itemIconRadius + 6
-                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.focus)
+                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.focus)
 
                                 Text {
                                     anchors.centerIn: parent
 
                                     text: "󰇼"
-                                    font.family: root.cfg.appearance.materialIconFont
-                                    font.pixelSize: root.cfg.font.title
+                                    font.family: Appearance.materialIconFont
+                                    font.pixelSize: Appearance.font.title
                                     color: colors.primary
                                 }
                             }
@@ -564,7 +566,7 @@ Item {
                                     Layout.fillWidth: true
 
                                     text: root.calcShown ? root.calcShown.name : ""
-                                    font.family: root.cfg.font.family
+                                    font.family: Appearance.font.family
                                     font.pixelSize: root.lcfg.itemTitleSize + 6
                                     font.weight: Font.DemiBold
                                     fontSizeMode: Text.HorizontalFit
@@ -583,8 +585,8 @@ Item {
                                         property: "scale"
                                         from: 0.97
                                         to: 1
-                                        duration: ComponentMaterial3Anim.duration.normal
-                                        easing.type: ComponentMaterial3Anim.easing.outBack
+                                        duration: ComponentMaterial3Anim.presets.standard.duration
+                                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                                     }
                                 }
 
@@ -592,7 +594,7 @@ Item {
                                     Layout.fillWidth: true
 
                                     text: root.calcShown ? root.calcShown.comment : ""
-                                    font.family: root.cfg.font.family
+                                    font.family: Appearance.font.family
                                     font.pixelSize: root.lcfg.itemSubtitleSize
                                     color: colors.surfaceVariantContent
                                     elide: Text.ElideLeft
@@ -605,28 +607,27 @@ Item {
                                 Layout.preferredHeight: 24
                                 Layout.preferredWidth: copyHint.implicitWidth + 16
 
-                                radius: 7
+                                radius: Appearance.shape.keycap
                                 color: "transparent"
-                                border.width: 1
-                                border.color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.border)
+                                border.width: Appearance.border.standard
+                                border.color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.border)
                                 visible: !root.calcStale
 
                                 RowLayout {
                                     id: copyHint
 
                                     anchors.centerIn: parent
-                                    spacing: 4
-
+                                    spacing: Appearance.space.tiny
                                     Text {
                                         text: "󰌑"
-                                        font.family: root.cfg.appearance.materialIconFont
+                                        font.family: Appearance.materialIconFont
                                         font.pixelSize: root.lcfg.itemSubtitleSize + 1
                                         color: colors.surfaceVariantContent
                                     }
 
                                     Text {
                                         text: "Copy"
-                                        font.family: root.cfg.font.family
+                                        font.family: Appearance.font.family
                                         font.pixelSize: root.lcfg.itemSubtitleSize - 1
                                         color: colors.surfaceVariantContent
                                     }
@@ -700,9 +701,9 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
 
                             text: root.mode === "calc" ? "󰃬" : "󰦀"
-                            font.family: root.cfg.appearance.materialIconFont
-                            font.pixelSize: root.cfg.font.huge + 6
-                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.border)
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.font.huge + 6
+                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.border)
                         }
 
                         Text {
@@ -710,7 +711,7 @@ Item {
 
                             horizontalAlignment: Text.AlignHCenter
                             text: root.mode === "calc" ? "Can\u2019t calculate that" : "No files found"
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemTitleSize
                             font.weight: Font.Medium
                             color: colors.surfaceContent
@@ -721,7 +722,7 @@ Item {
 
                             horizontalAlignment: Text.AlignHCenter
                             text: root.mode === "calc" ? "Try something like 2+2*3" : "Nothing matches \u201c" + root.query.trim() + "\u201d"
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemSubtitleSize
                             color: colors.surfaceVariantContent
                             elide: Text.ElideMiddle
@@ -738,7 +739,7 @@ Item {
                 text: "No applications matched."
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.lcfg.emptyMessageSize
                 color: colors.surfaceVariantContent
             }

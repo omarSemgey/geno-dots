@@ -9,7 +9,7 @@ PanelWindow {
     screen: ServiceScreens.screenUnderCursor()
 
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
 
     readonly property bool showing: ServiceOsd.isShowing("brightness")
 

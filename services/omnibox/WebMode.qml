@@ -58,6 +58,8 @@ ServiceOmniboxMode {
     function reverseSearchClipboard() {
         if (root.reverseSearching || root.checkingClipboard)
             return;
+        if (!root.cfg.omnibox.imageSearchUpload || root.cfg.omnibox.imageSearchHosts.length === 0)
+            return;
         root.checkingClipboard = true;
         clipboardTypes.exec(["wl-paste", "--list-types"]);
     }
@@ -89,10 +91,10 @@ ServiceOmniboxMode {
         'else cp "$raw" "$jpg"; fi',
         '[ -s "$jpg" ] || exit 0',
         'upload=""',
-        'upload=$(curl -fsS --max-time 20 -F "reqtype=fileupload" -F "fileToUpload=@$jpg" https://catbox.moe/user/api.php 2>/dev/null | tr -d "\\n") || upload=""',
-        'if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "file=@$jpg" https://tmpfiles.org/api/v1/upload 2>/dev/null | jq -r ".data.url // empty" 2>/dev/null | sed "s#https://tmpfiles.org/#https://tmpfiles.org/dl/#") || upload=""; fi',
-        'if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "files[]=@$jpg" https://uguu.se/upload 2>/dev/null | jq -r ".files[0].url // empty" 2>/dev/null) || upload=""; fi',
-        'if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "file=@$jpg" -F "expires=1" https://0x0.st 2>/dev/null | tr -d "\\n") || upload=""; fi',
+        ...(root.cfg.omnibox.imageSearchHosts.includes("catbox") ? ['upload=$(curl -fsS --max-time 20 -F "reqtype=fileupload" -F "fileToUpload=@$jpg" https://catbox.moe/user/api.php 2>/dev/null | tr -d "\\n") || upload=""'] : []),
+        ...(root.cfg.omnibox.imageSearchHosts.includes("tmpfiles") ? ['if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "file=@$jpg" https://tmpfiles.org/api/v1/upload 2>/dev/null | jq -r ".data.url // empty" 2>/dev/null | sed "s#https://tmpfiles.org/#https://tmpfiles.org/dl/#") || upload=""; fi'] : []),
+        ...(root.cfg.omnibox.imageSearchHosts.includes("uguu") ? ['if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "files[]=@$jpg" https://uguu.se/upload 2>/dev/null | jq -r ".files[0].url // empty" 2>/dev/null) || upload=""; fi'] : []),
+        ...(root.cfg.omnibox.imageSearchHosts.includes("0x0") ? ['if [ -z "$upload" ] || [ "$upload" = "null" ]; then upload=$(curl -fsS --max-time 20 -F "file=@$jpg" -F "expires=1" https://0x0.st 2>/dev/null | tr -d "\\n") || upload=""; fi'] : []),
         '[ -n "$upload" ] && [ "$upload" != "null" ] || { echo "image upload failed (no working host)" >&2; exit 1; }',
         'encoded=$(python3 -c \'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))\' "$upload") || exit 0',
         'printf "https://lens.google.com/uploadbyurl?url=%s\\n" "$encoded"'

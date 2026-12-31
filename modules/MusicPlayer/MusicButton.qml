@@ -4,24 +4,24 @@ import "../.."
 Rectangle {
     id: btn
     property string label: ""
-    property color accent: Config.palette.accent
+    property color accent: Appearance.palette.accent
     property bool primary: false
     signal clicked
 
-    implicitWidth: caption.implicitWidth + 32
-    implicitHeight: 36
+    implicitWidth: caption.implicitWidth + Appearance.ui.musicPlayer.buttonPaddingX * 2
+    implicitHeight: Appearance.ui.musicPlayer.buttonHeight
     radius: height / 2
-    border.width: 1
-    border.color: Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, Config.stateOpacity.focus)
-    color: primary ? Qt.rgba(accent.r, accent.g, accent.b, area.containsMouse ? Config.stateOpacity.focusRing : Config.stateOpacity.hoverStrong) : Qt.rgba(Config.palette.cream.r, Config.palette.cream.g, Config.palette.cream.b, area.containsMouse ? Config.stateOpacity.hover : Config.stateOpacity.indicator)
+    border.width: Appearance.border.standard
+    border.color: Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, Appearance.stateOpacity.focus)
+    color: primary ? Qt.rgba(accent.r, accent.g, accent.b, area.containsMouse ? Appearance.stateOpacity.focusRing : Appearance.stateOpacity.hoverStrong) : Qt.rgba(Appearance.palette.cream.r, Appearance.palette.cream.g, Appearance.palette.cream.b, area.containsMouse ? Appearance.stateOpacity.hover : Appearance.stateOpacity.indicator)
 
     Text {
         id: caption
         anchors.centerIn: parent
         text: btn.label
-        color: Config.palette.cream
-        font.family: Config.musicPlayer.bodyFont
-        font.pixelSize: Config.typography.meta.size
+        color: Appearance.palette.cream
+        font.family: Appearance.ui.musicPlayer.bodyFont
+        font.pixelSize: Appearance.typography.meta.size
     }
     MouseArea {
         id: area

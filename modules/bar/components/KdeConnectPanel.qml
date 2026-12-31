@@ -8,7 +8,7 @@ FocusScope {
     signal closeRequested
 
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.panel
+    readonly property var pcfg: Appearance.ui.panel
     readonly property var kcfg: cfg.bar.kdeconnectPanel
     readonly property var kdc: ServiceKdeConnect
     property var colors: ServiceColors
@@ -116,14 +116,15 @@ FocusScope {
 
         Behavior on color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.quick
+                duration: ComponentMaterial3Anim.presets.micro.duration
+                easing.type: ComponentMaterial3Anim.presets.micro.easing
             }
         }
         Behavior on scale {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
             }
         }
 
@@ -131,10 +132,11 @@ FocusScope {
             anchors.fill: parent
             radius: parent.radius
             color: popupPanel.surfaceContent
-            opacity: btnArea.pressed ? popupPanel.cfg.stateOpacity.pressed : btnArea.containsMouse ? popupPanel.cfg.stateOpacity.hover : 0
+            opacity: btnArea.pressed ? Appearance.stateOpacity.pressed : btnArea.containsMouse ? Appearance.stateOpacity.hover : 0
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
         }
@@ -143,21 +145,23 @@ FocusScope {
             id: btnIcon
             anchors.centerIn: parent
             text: btn.icon
-            font.family: popupPanel.cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: popupPanel.pcfg.itemTitleSize
             color: btn.iconColor
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
             RotationAnimation on rotation {
-                running: btn.spinning
+                running: ComponentMaterial3Anim.enabled && btn.spinning
                 from: 0
                 to: 360
-                duration: ComponentMaterial3Anim.duration.epic + 100
+                duration: ComponentMaterial3Anim.presets.continuous.duration + 100
+                easing.type: ComponentMaterial3Anim.presets.continuous.easing
                 loops: Animation.Infinite
                 onRunningChanged: if (!running)
                     btnIcon.rotation = 0
@@ -194,12 +198,12 @@ FocusScope {
                     Layout.preferredHeight: pcfg.headerIconBox
                     Layout.alignment: Qt.AlignVCenter
                     radius: pcfg.itemRadius
-                    color: Qt.rgba(primary.r, primary.g, primary.b, cfg.stateOpacity.accentContainer)
+                    color: Qt.rgba(primary.r, primary.g, primary.b, Appearance.stateOpacity.accentContainer)
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰄡"
-                        font.family: cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: pcfg.headerIconSize
                         color: primary
                     }
@@ -213,7 +217,7 @@ FocusScope {
                     Text {
                         Layout.fillWidth: true
                         text: "KDE Connect"
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.headerTitleSize + 1
                         font.weight: Font.Bold
                         color: surfaceVariantContent
@@ -229,7 +233,7 @@ FocusScope {
                                 return device.name;
                             return nearby.length > 0 ? "New device nearby" : "No device paired";
                         }
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.itemSubtitleSize
                         color: canAct ? primary : surfaceVariantContent
                         elide: Text.ElideRight
@@ -241,7 +245,7 @@ FocusScope {
             RowLayout {
                 visible: paired.length > 1
                 Layout.fillWidth: true
-                spacing: cfg.spacing.small
+                spacing: Appearance.space.compact
 
                 Repeater {
                     model: popupPanel.paired
@@ -256,10 +260,11 @@ FocusScope {
                         Layout.preferredWidth: 1
                         Layout.preferredHeight: kcfg.chipHeight
                         radius: height / 2
-                        color: current ? popupPanel.alpha(primary, cfg.stateOpacity.accentContainer) : surfaceContainer
+                        color: current ? popupPanel.alpha(primary, Appearance.stateOpacity.accentContainer) : surfaceContainer
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
 
@@ -267,10 +272,11 @@ FocusScope {
                             anchors.fill: parent
                             radius: parent.radius
                             color: surfaceContent
-                            opacity: chipArea.pressed ? cfg.stateOpacity.pressed : chipArea.containsMouse ? cfg.stateOpacity.hover : 0
+                            opacity: chipArea.pressed ? Appearance.stateOpacity.pressed : chipArea.containsMouse ? Appearance.stateOpacity.hover : 0
                             Behavior on opacity {
                                 NumberAnimation {
-                                    duration: ComponentMaterial3Anim.duration.fast
+                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                 }
                             }
                         }
@@ -282,16 +288,17 @@ FocusScope {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             text: chip.modelData.name
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: pcfg.actionButtonFontSize
                             font.weight: Font.Medium
                             color: chip.current ? primary : surfaceVariantContent
-                            opacity: chip.modelData.reachable ? 1.0 : cfg.stateOpacity.soft
+                            opacity: chip.modelData.reachable ? 1.0 : Appearance.stateOpacity.soft
                             elide: Text.ElideRight
 
                             Behavior on color {
                                 ColorAnimation {
-                                    duration: ComponentMaterial3Anim.duration.fast
+                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                 }
                             }
                         }
@@ -315,11 +322,11 @@ FocusScope {
                 Layout.preferredHeight: hasDevice ? deviceColumn.implicitHeight + kcfg.cardPadding * 2 : kcfg.emptyStateHeight
                 Behavior on Layout.preferredHeight {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
-                radius: cfg.radius.l
+                radius: Appearance.shape.panel
                 color: surfaceContainerHigh
                 clip: true
 
@@ -341,22 +348,24 @@ FocusScope {
                             Layout.preferredHeight: kcfg.deviceIconBox
                             Layout.alignment: Qt.AlignVCenter
                             radius: pcfg.itemRadius
-                            color: canAct ? Qt.rgba(primary.r, primary.g, primary.b, cfg.stateOpacity.accentContainer) : popupPanel.alpha(surfaceContent, cfg.stateOpacity.focus)
+                            color: canAct ? Qt.rgba(primary.r, primary.g, primary.b, Appearance.stateOpacity.accentContainer) : popupPanel.alpha(surfaceContent, Appearance.stateOpacity.focus)
                             Behavior on color {
                                 ColorAnimation {
-                                    duration: ComponentMaterial3Anim.duration.fast
+                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                 }
                             }
 
                             Text {
                                 anchors.centerIn: parent
                                 text: hasDevice ? kdc.typeIcon(device.type) : ""
-                                font.family: cfg.appearance.materialIconFont
+                                font.family: Appearance.materialIconFont
                                 font.pixelSize: kcfg.deviceIconSize
                                 color: canAct ? primary : surfaceVariantContent
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: ComponentMaterial3Anim.duration.fast
+                                        duration: ComponentMaterial3Anim.presets.quick.duration
+                                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                                     }
                                 }
                             }
@@ -370,7 +379,7 @@ FocusScope {
                             Text {
                                 Layout.fillWidth: true
                                 text: hasDevice ? device.name : ""
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
                                 font.pixelSize: pcfg.actionButtonFontSize + 2
                                 font.weight: Font.Medium
                                 color: surfaceVariantContent
@@ -380,13 +389,14 @@ FocusScope {
                             Text {
                                 Layout.fillWidth: true
                                 text: popupPanel.feedback !== "" ? popupPanel.feedback : (hasDevice ? kdc.statusOf(device) : "")
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
                                 font.pixelSize: pcfg.itemSubtitleSize - 1
                                 color: popupPanel.feedback !== "" || canAct ? primary : surfaceVariantContent
                                 elide: Text.ElideRight
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: ComponentMaterial3Anim.duration.fast
+                                        duration: ComponentMaterial3Anim.presets.quick.duration
+                                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                                     }
                                 }
                             }
@@ -395,7 +405,7 @@ FocusScope {
                         IconButton {
                             icon: "󰌸"
                             iconColor: confirmUnpair ? error : surfaceVariantContent
-                            fillColor: confirmUnpair ? popupPanel.alpha(error, cfg.stateOpacity.accentContainer) : popupPanel.alpha(error, 0)
+                            fillColor: confirmUnpair ? popupPanel.alpha(error, Appearance.stateOpacity.accentContainer) : popupPanel.alpha(error, 0)
                             onClicked: popupPanel.unpairClicked()
                         }
                     }
@@ -404,12 +414,12 @@ FocusScope {
                     RowLayout {
                         visible: hasStats
                         Layout.fillWidth: true
-                        spacing: cfg.spacing.tiny
+                        spacing: Appearance.space.tiny
 
                         Text {
                             visible: battery >= 0
                             text: kdc.batteryIcon(battery, charging)
-                            font.family: cfg.appearance.materialIconFont
+                            font.family: Appearance.materialIconFont
                             font.pixelSize: kcfg.statIconSize
                             color: lowBattery ? error : charging ? primary : surfaceVariantContent
                         }
@@ -417,7 +427,7 @@ FocusScope {
                         Text {
                             visible: battery >= 0
                             text: charging ? battery + "% · Charging" : battery + "%"
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: kcfg.statTextSize
                             font.weight: Font.Medium
                             color: lowBattery ? error : surfaceVariantContent
@@ -430,7 +440,7 @@ FocusScope {
                         Text {
                             visible: netType !== ""
                             text: kdc.signalIcon(netStrength)
-                            font.family: cfg.appearance.materialIconFont
+                            font.family: Appearance.materialIconFont
                             font.pixelSize: kcfg.statIconSize
                             color: surfaceVariantContent
                         }
@@ -438,7 +448,7 @@ FocusScope {
                         Text {
                             visible: netType !== ""
                             text: netType
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: kcfg.statTextSize
                             font.weight: Font.Medium
                             color: surfaceVariantContent
@@ -450,7 +460,7 @@ FocusScope {
                         Layout.fillWidth: true
                         Layout.preferredHeight: kcfg.batteryBarHeight
                         radius: height / 2
-                        color: popupPanel.alpha(surfaceContent, cfg.stateOpacity.focus)
+                        color: popupPanel.alpha(surfaceContent, Appearance.stateOpacity.focus)
 
                         Rectangle {
                             height: parent.height
@@ -459,13 +469,14 @@ FocusScope {
                             color: lowBattery ? error : primary
                             Behavior on width {
                                 NumberAnimation {
-                                    duration: ComponentMaterial3Anim.duration.slow
-                                    easing.type: ComponentMaterial3Anim.easing.standard
+                                    duration: ComponentMaterial3Anim.presets.emphasized.duration
+                                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                                 }
                             }
                             Behavior on color {
                                 ColorAnimation {
-                                    duration: ComponentMaterial3Anim.duration.fast
+                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                 }
                             }
                         }
@@ -474,7 +485,7 @@ FocusScope {
                     // Ring and Browse live inside the card, so it reads as one device container
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: cfg.spacing.small
+                        spacing: Appearance.space.compact
 
                         Repeater {
                             model: popupPanel.actions
@@ -489,18 +500,19 @@ FocusScope {
                                 Layout.preferredHeight: kcfg.actionHeight
                                 radius: pcfg.itemRadius
                                 color: surfaceContainer
-                                opacity: canAct ? 1.0 : cfg.stateOpacity.disabled
+                                opacity: canAct ? 1.0 : Appearance.stateOpacity.disabled
                                 Behavior on opacity {
                                     NumberAnimation {
-                                        duration: ComponentMaterial3Anim.duration.fast
+                                        duration: ComponentMaterial3Anim.presets.quick.duration
+                                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                                     }
                                 }
                                 scale: actionArea.pressed ? 0.97 : 1.0
                                 Behavior on scale {
                                     NumberAnimation {
-                                        duration: ComponentMaterial3Anim.duration.standard
+                                        duration: ComponentMaterial3Anim.presets.standard.duration
                                         easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                        easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                                     }
                                 }
 
@@ -508,33 +520,35 @@ FocusScope {
                                     anchors.fill: parent
                                     radius: parent.radius
                                     color: surfaceContent
-                                    opacity: actionArea.pressed ? cfg.stateOpacity.pressed : actionArea.containsMouse ? cfg.stateOpacity.hover : 0
+                                    opacity: actionArea.pressed ? Appearance.stateOpacity.pressed : actionArea.containsMouse ? Appearance.stateOpacity.hover : 0
                                     Behavior on opacity {
                                         NumberAnimation {
-                                            duration: ComponentMaterial3Anim.duration.fast
+                                            duration: ComponentMaterial3Anim.presets.quick.duration
+                                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                                         }
                                     }
                                 }
 
                                 RowLayout {
                                     anchors.centerIn: parent
-                                    spacing: cfg.spacing.small
+                                    spacing: Appearance.space.compact
 
                                     Text {
                                         text: actionButton.modelData.icon
-                                        font.family: cfg.appearance.materialIconFont
-                                        font.pixelSize: cfg.typography.bodyLarge.size
+                                        font.family: Appearance.materialIconFont
+                                        font.pixelSize: Appearance.typography.bodyLarge.size
                                         color: actionArea.containsMouse ? primary : surfaceVariantContent
                                         Behavior on color {
                                             ColorAnimation {
-                                                duration: ComponentMaterial3Anim.duration.fast
+                                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                                             }
                                         }
                                     }
 
                                     Text {
                                         text: actionButton.modelData.label
-                                        font.family: cfg.fontFamily
+                                        font.family: Appearance.fontFamily
                                         font.pixelSize: pcfg.actionButtonFontSize
                                         font.weight: Font.Medium
                                         color: surfaceVariantContent
@@ -557,20 +571,20 @@ FocusScope {
                 ColumnLayout {
                     visible: !hasDevice
                     anchors.centerIn: parent
-                    spacing: cfg.spacing.small
+                    spacing: Appearance.space.compact
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: "󰥐"
-                        font.family: cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: pcfg.emptyIconSize - 4
-                        color: Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.border)
+                        color: Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.border)
                     }
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: kdc.daemonUp ? "No devices found" : "KDE Connect isn't running"
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.emptySubtitleSize + 1
                         color: surfaceVariantContent
                     }
@@ -579,9 +593,9 @@ FocusScope {
                         visible: kdc.daemonUp
                         Layout.alignment: Qt.AlignHCenter
                         text: "Open KDE Connect on your phone"
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.itemSubtitleSize - 1
-                        color: Qt.rgba(surfaceVariantContent.r, surfaceVariantContent.g, surfaceVariantContent.b, cfg.stateOpacity.soft)
+                        color: Qt.rgba(surfaceVariantContent.r, surfaceVariantContent.g, surfaceVariantContent.b, Appearance.stateOpacity.soft)
                     }
                 }
             }
@@ -594,11 +608,11 @@ FocusScope {
                 Layout.preferredHeight: Math.min(nearbyList.contentHeight + cfg.bar.bluetoothPanel.listExtra, kcfg.nearbyMaxHeight)
                 Behavior on Layout.preferredHeight {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
-                radius: cfg.radius.l
+                radius: Appearance.shape.panel
                 color: surfaceContainerHigh
                 clip: true
 
@@ -622,7 +636,8 @@ FocusScope {
                         color: popupPanel.alpha(surfaceContent, 0)
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
 
@@ -630,10 +645,11 @@ FocusScope {
                             anchors.fill: parent
                             radius: parent.radius
                             color: surfaceContent
-                            opacity: itemArea.pressed ? cfg.stateOpacity.pressed : itemArea.containsMouse ? cfg.stateOpacity.hover : 0
+                            opacity: itemArea.pressed ? Appearance.stateOpacity.pressed : itemArea.containsMouse ? Appearance.stateOpacity.hover : 0
                             Behavior on opacity {
                                 NumberAnimation {
-                                    duration: ComponentMaterial3Anim.duration.fast
+                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                 }
                             }
                         }
@@ -646,7 +662,7 @@ FocusScope {
 
                             Text {
                                 text: kdc.typeIcon(nearbyItem.modelData.type)
-                                font.family: cfg.appearance.materialIconFont
+                                font.family: Appearance.materialIconFont
                                 font.pixelSize: pcfg.itemIconSize
                                 color: nearbyItem.requested ? primary : surfaceVariantContent
                             }
@@ -658,7 +674,7 @@ FocusScope {
                                 Text {
                                     Layout.fillWidth: true
                                     text: nearbyItem.modelData.name
-                                    font.family: cfg.fontFamily
+                                    font.family: Appearance.fontFamily
                                     font.pixelSize: pcfg.actionButtonFontSize
                                     font.weight: Font.Medium
                                     color: surfaceVariantContent
@@ -668,7 +684,7 @@ FocusScope {
                                 Text {
                                     Layout.fillWidth: true
                                     text: kdc.feedbackFor(nearbyItem.modelData.id) !== "" ? kdc.feedbackFor(nearbyItem.modelData.id) : kdc.statusOf(nearbyItem.modelData)
-                                    font.family: cfg.fontFamily
+                                    font.family: Appearance.fontFamily
                                     font.pixelSize: pcfg.itemSubtitleSize - 1
                                     color: nearbyItem.requested ? primary : surfaceVariantContent
                                     elide: Text.ElideRight
@@ -685,7 +701,7 @@ FocusScope {
                                 visible: nearbyItem.requested
                                 icon: "󰄬"
                                 iconColor: primary
-                                fillColor: popupPanel.alpha(primary, cfg.stateOpacity.accentContainer)
+                                fillColor: popupPanel.alpha(primary, Appearance.stateOpacity.accentContainer)
                                 onClicked: kdc.acceptPairing(nearbyItem.modelData)
                             }
 
@@ -724,9 +740,9 @@ FocusScope {
                 scale: scanArea.pressed ? 0.97 : 1.0
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                     }
                 }
 
@@ -734,35 +750,38 @@ FocusScope {
                     anchors.fill: parent
                     radius: parent.radius
                     color: surfaceContent
-                    opacity: scanArea.pressed ? cfg.stateOpacity.pressed : scanArea.containsMouse ? cfg.stateOpacity.hover : 0
+                    opacity: scanArea.pressed ? Appearance.stateOpacity.pressed : scanArea.containsMouse ? Appearance.stateOpacity.hover : 0
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                 }
 
                 RowLayout {
                     anchors.centerIn: parent
-                    spacing: cfg.spacing.small
+                    spacing: Appearance.space.compact
 
                     Text {
                         id: scanIcon
                         text: kdc.refreshing ? "󰑐" : "󰑓"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.bodyLarge.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.bodyLarge.size
                         color: kdc.refreshing ? primary : surfaceVariantContent
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
 
                         RotationAnimation on rotation {
-                            running: kdc.refreshing
+                            running: ComponentMaterial3Anim.enabled && kdc.refreshing
                             from: 0
                             to: 360
-                            duration: ComponentMaterial3Anim.duration.epic + 100
+                            duration: ComponentMaterial3Anim.presets.continuous.duration + 100
+                            easing.type: ComponentMaterial3Anim.presets.continuous.easing
                             loops: Animation.Infinite
                             onRunningChanged: if (!running)
                                 scanIcon.rotation = 0
@@ -771,7 +790,7 @@ FocusScope {
 
                     Text {
                         text: kdc.refreshing ? "Scanning..." : "Scan for devices"
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.actionButtonFontSize
                         font.weight: Font.Medium
                         color: surfaceVariantContent

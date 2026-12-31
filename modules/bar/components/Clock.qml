@@ -74,7 +74,7 @@ Item {
             if (mouse.button === Qt.RightButton)
                 ServiceShellState.toggle("omnibox");
             else
-                ServiceShellState.toggle("calendar");
+                ServiceSettings.toggle();
         }
     }
 }

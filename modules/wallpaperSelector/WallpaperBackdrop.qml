@@ -52,7 +52,8 @@ Item {
             opacity: index === root.shownIndex ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
-                    duration: Config.wallpaperSelector.previewTransitionMs
+                    duration: ComponentMaterial3Anim.feature.wallpaperPreview
+                    easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                 }
             }
 

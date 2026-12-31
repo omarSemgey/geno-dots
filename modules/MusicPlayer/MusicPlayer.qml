@@ -9,6 +9,7 @@ ModulePlayerWindow {
     backend: ServiceMusic
     shown: ServiceMusic.windowVisible
     screenName: ServiceMusic.windowScreen
+    keyboardExclusive: false
 
     onAboutToShow: ServiceMusic.activate()
     onCloseRequested: ServiceMusic.hideWindow()

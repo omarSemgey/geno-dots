@@ -27,7 +27,7 @@ Scope {
             // Constant height: resizing a layer-shell window makes the compositor
             // reposition it, which shows up as the bar jumping. The input region
             // below is updated instead.
-            implicitHeight: config.bar.height + Math.max(config.ui.panel.networkImplicitHeight, config.ui.panel.bluetoothImplicitHeight) + config.bar.popup.hostPadding
+            implicitHeight: config.bar.height + Math.max(Appearance.ui.panel.networkImplicitHeight, Appearance.ui.panel.bluetoothImplicitHeight) + config.bar.popup.hostPadding
             color: "transparent"
 
             mask: Region {

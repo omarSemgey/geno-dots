@@ -37,24 +37,25 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
         Text {
             text: "󰎇"
-            font.family: cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: cfg.bar.indicators.iconSize
-            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.dim)
+            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.dim)
             Layout.alignment: Qt.AlignVCenter
         }
 
         Text {
             text: "No media"
-            font.family: cfg.fontFamily
+            font.family: Appearance.fontFamily
             font.pixelSize: cfg.bar.indicators.valueSize
             font.weight: Font.Medium
-            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.dim)
+            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.dim)
             Layout.alignment: Qt.AlignVCenter
         }
     }
@@ -70,13 +71,14 @@ Item {
     RowLayout {
         id: contentRow
         anchors.centerIn: parent
-        spacing: cfg.spacing.small
+        spacing: Appearance.space.compact
         visible: hasMedia
         opacity: hasMedia ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -92,8 +94,8 @@ Item {
                 height: mcfg.artSize + 2
                 radius: (mcfg.artSize + 2) / 2
                 color: "transparent"
-                border.width: 1
-                border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.accentBorder)
+                border.width: Appearance.border.standard
+                border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.accentBorder)
             }
 
             Rectangle {
@@ -113,7 +115,7 @@ Item {
                         radius: width / 2
                         color: "transparent"
                         border.width: 0.5
-                        border.color: Qt.rgba(1, 1, 1, cfg.stateOpacity.hover)
+                        border.color: Qt.rgba(root.colors.surfaceContent.r, root.colors.surfaceContent.g, root.colors.surfaceContent.b, Appearance.stateOpacity.hover)
                     }
                 }
 
@@ -129,7 +131,7 @@ Item {
                         width: mcfg.visualizerDotSize
                         height: mcfg.visualizerDotSize
                         radius: mcfg.visualizerDotRadius
-                        color: Qt.rgba(0, 0, 0, cfg.stateOpacity.scrimStrong)
+                        color: Qt.rgba(root.colors.shadow.r, root.colors.shadow.g, root.colors.shadow.b, Appearance.stateOpacity.scrimStrong)
                     }
                 }
             }
@@ -150,7 +152,7 @@ Item {
                 color: colors.surfaceContent
                 font.pixelSize: cfg.bar.indicators.valueSize
                 font.weight: Font.Medium
-                font.family: cfg.fontFamily
+                font.family: Appearance.fontFamily
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
@@ -161,7 +163,7 @@ Item {
             Layout.preferredHeight: mcfg.separatorHeight
             Layout.alignment: Qt.AlignVCenter
             radius: 0.5
-            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.selected)
+            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.selected)
         }
 
         RowLayout {
@@ -172,30 +174,33 @@ Item {
                 Layout.preferredWidth: mcfg.artSize
                 Layout.preferredHeight: mcfg.artSize
                 radius: mcfg.artSize / 2
-                color: prevArea.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus) : "transparent"
+                color: prevArea.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus) : "transparent"
                 scale: prevArea.pressed ? 0.9 : 1.0
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.quick
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.ultraFast
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: "󰒮"
-                    font.family: cfg.appearance.materialIconFont
-                    font.pixelSize: cfg.typography.captionLarge.size
+                    font.family: Appearance.materialIconFont
+                    font.pixelSize: Appearance.typography.captionLarge.size
                     color: prevArea.containsMouse ? colors.primary : colors.surfaceContent
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
                 }
@@ -218,7 +223,8 @@ Item {
 
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.ultraFast
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
 
@@ -229,12 +235,13 @@ Item {
                     radius: width / 2
                     color: "transparent"
                     border.width: mcfg.visualizerDotSize
-                    border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, playArea.containsMouse ? cfg.stateOpacity.accentBorder : 0)
+                    border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, playArea.containsMouse ? Appearance.stateOpacity.accentBorder : 0)
                     z: -1
 
                     Behavior on border.color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                 }
@@ -243,7 +250,7 @@ Item {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: root.isPlaying ? 0 : 1
                     text: root.isPlaying ? "󰏤" : "󰐊"
-                    font.family: cfg.appearance.materialIconFont
+                    font.family: Appearance.materialIconFont
                     font.pixelSize: cfg.bar.indicators.iconSize
                     color: colors.primaryContent
                 }
@@ -261,30 +268,33 @@ Item {
                 Layout.preferredWidth: mcfg.artSize
                 Layout.preferredHeight: mcfg.artSize
                 radius: mcfg.artSize / 2
-                color: nextArea.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus) : "transparent"
+                color: nextArea.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus) : "transparent"
                 scale: nextArea.pressed ? 0.9 : 1.0
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.quick
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
                 Behavior on scale {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.ultraFast
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: "󰒭"
-                    font.family: cfg.appearance.materialIconFont
-                    font.pixelSize: cfg.typography.captionLarge.size
+                    font.family: Appearance.materialIconFont
+                    font.pixelSize: Appearance.typography.captionLarge.size
                     color: nextArea.containsMouse ? colors.primary : colors.surfaceContent
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
                 }
@@ -308,7 +318,7 @@ Item {
                 anchors.fill: parent
                 radius: mcfg.progressRadius
                 clip: true
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.tile)
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.tile)
 
                 Rectangle {
                     anchors.left: parent.left

@@ -69,7 +69,9 @@ fi
 
 step "Installing scripts to /usr/local/bin"
 for script in "$src"/scripts/*; do
-  [[ "$script" == *.sh ]] && continue
+  case "$script" in
+    *.sh|*/generate-user-schema.py|*/test-user-config.mjs) continue ;;
+  esac
   sudo install -Dm755 "$script" "/usr/local/bin/$(basename "$script")"
 done
 

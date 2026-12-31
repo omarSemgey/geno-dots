@@ -7,7 +7,7 @@ Keys listed here work while the panel is open. Escape closes popups. Global keyb
 | Item | Mouse actions |
 | --- | --- |
 | Workspaces | Click to switch, scroll to cycle |
-| Clock | Left click: calendar. Right click: omnibox |
+| Clock | Left click: settings. Right click: omnibox |
 | Volume | Scroll: change. Left click: mute. Right click: audio mixer |
 | Microphone | Click: mute |
 | Brightness | Scroll: change. Click: toggle lowest brightness |
@@ -17,6 +17,10 @@ Keys listed here work while the panel is open. Escape closes popups. Global keyb
 | Tray | Left click: activate. Right click: menu |
 
 The network panel lists and connects to Wi-Fi and can show a QR code for sharing the network. The Bluetooth panel toggles the adapter and scans for devices. The KDE Connect panel pairs devices and runs actions on them; pair the KDE Connect app on your phone first.
+
+## Settings
+
+Left-click the clock. Change any supported setting from the UI: see [Settings and configuration](configuration.md). Escape or a click outside closes it.
 
 ## Omnibox
 
@@ -42,7 +46,7 @@ Uses the `ffu` script to search your home folder.
 Converts data sizes, with 1024-based units: `1.5 gb to mb`, `800 mbit in mb`. You can use `to`, `in`, `as`, `->` or `=`.
 
 ### Web
-An address opens directly and anything else is searched. Change the engine with `webSearchUrl` in `config/modules.json`; `{}` is replaced by your query. With an image copied, press **Ctrl+V** for a reverse image search. This uploads the image to a public host.
+An address opens directly and anything else is searched. Change the engine with `modules.omnibox.webSearchUrl` in `config/user.json`; `{}` is replaced by your query. With an image copied, press **Ctrl+V** for a reverse image search. This uploads the image to a public host; Settings can turn it off.
 
 ### Terminal
 Runs the command in kitty with your zsh setup and leaves the shell open.
@@ -54,7 +58,8 @@ Copy an image of a QR code, then press **Ctrl+V** or Enter to read it and act on
 
 `SUPER + Space`.
 
-- **Translate:** type and press Enter. Arabic is translated to English and everything else to Arabic. The popup closes and the result appears on screen. Long results are cut after two lines.
+- **Translate:** type and press Enter. The source language is detected automatically. The popup closes and the result appears on screen. Long results are cut after two lines.
+- **Languages:** set them in Settings → Popups → Translator, using language codes such as `en`, `ar`, `fr`, `de`, `es` or `tr`. **Arabic translates to** (default `en`) applies when the text is in Arabic script; **Other text translates to** (default `ar`) applies to everything else.
 - **Spelling:** press Tab and type your best guess. Suggestions appear as you type and work offline. Pick with ↑↓ and press Enter to copy.
 
 Translation needs internet and uses an unofficial Google endpoint, which can rate-limit you. Only English spelling is installed.
@@ -86,7 +91,8 @@ The shell is the notification daemon, so don't run another one (mako, dunst). Po
 Type to search, pick with ↑↓ and press Enter to play. Escape goes back or closes the list.
 
 - **Refresh** (button in the search bar): rescans the library without stopping playback.
-- **Reorder:** drag the handle at the left of a song. The handle is hidden while searching, and your order lasts until you shuffle or restart the shell.
+- **Order:** shuffle, name or date modified, ascending or descending (Settings → Modules → Music). Refresh re-lists in that order.
+- **Reorder:** drag the handle at the left of a song. The handle is hidden while searching, and your order lasts until you shuffle, refresh or restart the shell.
 - **Three dots:** opens **Edit tags** or **Lyrics** for that song.
 
 ### Edit tags
@@ -103,7 +109,7 @@ Synced lyrics are looked up on lrclib.net automatically for songs up to 6 minute
 | Add my own | Paste lyrics or load a file. Text without timestamps is spread evenly over the song, so it won't be in time |
 | Timing | Shows the lyrics earlier or later, in seconds or milliseconds, for that song only |
 
-**Remove saved lyrics** deletes the `.lrc` and goes back to the online result. Timing offsets are kept between restarts in `~/.local/state/quickshell-player/offsets.json`.
+**Remove saved lyrics** deletes the `.lrc` and goes back to the online result. **Remove auto lyrics** hides the online result for that song, and **Allow auto lyrics** brings it back. Timing offsets are kept between restarts in `~/.local/state/quickshell-player/offsets.json`.
 
 ## Clipboard history
 
@@ -127,7 +133,7 @@ Synced lyrics are looked up on lrclib.net automatically for songs up to 6 minute
 
 ## Screen recorder
 
-`SUPER + R` starts and stops. It records the focused monitor with your output audio (not the microphone), scaled to 1280 px wide, into `~/Videos/wf-recorder`. The finished file is copied to the clipboard.
+`SUPER + R` starts and stops. It records the focused monitor with your output audio (not the microphone), scaled to 1280 px wide by default (width, quality and speed are settings), into `~/Videos/wf-recorder`. The finished file is copied to the clipboard.
 
 ## Systemd manager
 
@@ -146,7 +152,6 @@ Synced lyrics are looked up on lrclib.net automatically for songs up to 6 minute
 
 - **Keybind viewer** (`SUPER + H`): search your binds and press Enter to run one. It reads `hl.bind(...)` lines that have a `description`.
 - **Audio mixer** (`SUPER + Y`): volume and mute per application.
-- **Calendar:** click the clock. ←→ changes month.
 - **Power menu** (`SUPER + `` ` ``): sleep, shut down or restart. Arrows and Enter.
 - **OSDs:** volume, brightness, mic, keyboard layout, media, translation and recording.
 

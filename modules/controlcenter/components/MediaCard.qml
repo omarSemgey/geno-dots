@@ -23,9 +23,9 @@ Item {
 
     Behavior on Layout.preferredHeight {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.smooth
+            duration: ComponentMaterial3Anim.presets.crossfade.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+            easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
         }
     }
 
@@ -69,36 +69,36 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.mediaCardRadiusOffset
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.mediaCardRadiusOffset
         color: colors.surfaceContainerHigh
         clip: true
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: cfg.ui.controlCenter.mediaCardMargin
-            spacing: cfg.spacing.small
+            anchors.margins: Appearance.ui.controlCenter.mediaCardMargin
+            spacing: Appearance.space.compact
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: cfg.ui.controlCenter.mediaArtSize
-                spacing: cfg.ui.controlCenter.mediaControlSpacing
+                Layout.preferredHeight: Appearance.ui.controlCenter.mediaArtSize
+                spacing: Appearance.ui.controlCenter.mediaControlSpacing
 
                 Item {
-                    Layout.preferredWidth: cfg.ui.controlCenter.mediaArtSize
-                    Layout.preferredHeight: cfg.ui.controlCenter.mediaArtSize
+                    Layout.preferredWidth: Appearance.ui.controlCenter.mediaArtSize
+                    Layout.preferredHeight: Appearance.ui.controlCenter.mediaArtSize
 
                     Rectangle {
                         anchors.fill: parent
                         radius: width / 2
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.indicator)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.indicator)
 
                         Text {
                             anchors.centerIn: parent
                             visible: albumArt.status !== Image.Ready
                             text: "󰝚"
-                            font.family: cfg.appearance.materialIconFont
-                            font.pixelSize: cfg.ui.controlCenter.mediaArtTitleSize
-                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.accentBorder)
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.ui.controlCenter.mediaArtTitleSize
+                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.accentBorder)
                         }
                     }
 
@@ -119,7 +119,8 @@ Item {
 
                             Behavior on opacity {
                                 NumberAnimation {
-                                    duration: ComponentMaterial3Anim.duration.standard
+                                    duration: ComponentMaterial3Anim.presets.standard.duration
+                                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                                 }
                             }
                         }
@@ -128,13 +129,13 @@ Item {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: cfg.ui.controlCenter.statsSpacing
+                    spacing: Appearance.ui.controlCenter.statsSpacing
 
                     Text {
                         Layout.fillWidth: true
                         text: players.hasMedia ? players.title : "No Media"
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.ui.controlCenter.mediaSubSize
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.ui.controlCenter.mediaSubSize
                         font.weight: Font.Bold
                         color: colors.surfaceContent
                         elide: Text.ElideRight
@@ -144,24 +145,24 @@ Item {
                         Layout.fillWidth: true
                         text: players.artist
                         visible: text !== ""
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.typography.bodySmall.size - 1
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.typography.bodySmall.size - 1
                         color: colors.surfaceVariantContent
                         elide: Text.ElideRight
                     }
                 }
 
                 Rectangle {
-                    Layout.preferredWidth: cfg.ui.controlCenter.mediaButtonSmall
-                    Layout.preferredHeight: cfg.ui.controlCenter.mediaButtonSmall
-                    radius: cfg.ui.controlCenter.mediaButtonSmallRadius
-                    color: prevMouse.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.pressed) : "transparent"
+                    Layout.preferredWidth: Appearance.ui.controlCenter.mediaButtonSmall
+                    Layout.preferredHeight: Appearance.ui.controlCenter.mediaButtonSmall
+                    radius: Appearance.ui.controlCenter.mediaButtonSmallRadius
+                    color: prevMouse.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.pressed) : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰒮"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.cardTitle.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.cardTitle.size
                         color: colors.surfaceContent
                     }
 
@@ -175,23 +176,24 @@ Item {
                 }
 
                 Rectangle {
-                    Layout.preferredWidth: cfg.ui.controlCenter.mediaButtonLarge
-                    Layout.preferredHeight: cfg.ui.controlCenter.mediaButtonLarge
-                    radius: cfg.ui.controlCenter.mediaButtonLargeRadius
+                    Layout.preferredWidth: Appearance.ui.controlCenter.mediaButtonLarge
+                    Layout.preferredHeight: Appearance.ui.controlCenter.mediaButtonLarge
+                    radius: Appearance.ui.controlCenter.mediaButtonLargeRadius
                     color: colors.primary
                     scale: playMouse.pressed ? 0.9 : 1
 
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: players.isPlaying ? "󰏤" : "󰐊"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.display.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.display.size
                         color: colors.primaryContent
                     }
 
@@ -204,16 +206,16 @@ Item {
                 }
 
                 Rectangle {
-                    Layout.preferredWidth: cfg.ui.controlCenter.mediaButtonSmall
-                    Layout.preferredHeight: cfg.ui.controlCenter.mediaButtonSmall
-                    radius: cfg.ui.controlCenter.mediaButtonSmallRadius
-                    color: nextMouse.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.pressed) : "transparent"
+                    Layout.preferredWidth: Appearance.ui.controlCenter.mediaButtonSmall
+                    Layout.preferredHeight: Appearance.ui.controlCenter.mediaButtonSmall
+                    radius: Appearance.ui.controlCenter.mediaButtonSmallRadius
+                    color: nextMouse.containsMouse ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.pressed) : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰒭"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.cardTitle.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.cardTitle.size
                         color: colors.surfaceContent
                     }
 
@@ -235,7 +237,8 @@ Item {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
 
@@ -248,7 +251,7 @@ Item {
                     highlightRangeMode: ListView.StrictlyEnforceRange
                     preferredHighlightBegin: height / 2 - 20
                     preferredHighlightEnd: height / 2 + 20
-                    highlightMoveDuration: ComponentMaterial3Anim.duration.slow + 100
+                    highlightMoveDuration: ComponentMaterial3Anim.presets.spatial.duration + 70
 
                     delegate: Text {
                         required property var modelData
@@ -256,27 +259,29 @@ Item {
                         readonly property bool current: index === root.lineIndex
 
                         width: lyricsView.width
-                        height: cfg.ui.controlCenter.mediaListItemHeight
+                        height: Appearance.ui.controlCenter.mediaListItemHeight
                         text: modelData.text || "♪"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.ui.controlCenter.mediaSubSize
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.ui.controlCenter.mediaSubSize
                         font.weight: current ? Font.Bold : Font.Medium
                         color: current ? root.colors.primary : root.colors.surfaceVariantContent
                         opacity: current ? 1 : 0.45
 
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.slow
+                                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                                easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                             }
                         }
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.slow
+                                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                                easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                             }
                         }
                     }
@@ -288,7 +293,7 @@ Item {
                         left: parent.left
                         right: parent.right
                     }
-                    height: cfg.ui.controlCenter.mediaRowHeight
+                    height: Appearance.ui.controlCenter.mediaRowHeight
                     gradient: Gradient {
                         GradientStop {
                             position: 0
@@ -307,7 +312,7 @@ Item {
                         left: parent.left
                         right: parent.right
                     }
-                    height: cfg.ui.controlCenter.mediaRowHeight
+                    height: Appearance.ui.controlCenter.mediaRowHeight
                     gradient: Gradient {
                         GradientStop {
                             position: 0

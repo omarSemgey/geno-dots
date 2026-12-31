@@ -15,16 +15,16 @@ Item {
     readonly property color surfaceVariantContent: colors.surfaceVariantContent
 
     Layout.fillWidth: true
-    Layout.preferredHeight: cfg.ui.controlCenter.statsHeight
+    Layout.preferredHeight: Appearance.ui.controlCenter.statsHeight
 
     Rectangle {
         anchors.fill: parent
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.cardRadiusOffset
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.cardRadiusOffset
         color: root.surfaceContainerHigh
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: cfg.spacing.md
+            anchors.margins: Appearance.space.normal
             spacing: 0
 
             Item {
@@ -44,8 +44,8 @@ Item {
 
             Rectangle {
                 width: 1
-                height: cfg.ui.controlCenter.statsDividerHeight
-                color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.divider)
+                height: Appearance.ui.controlCenter.statsDividerHeight
+                color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.divider)
             }
 
             Item {
@@ -65,8 +65,8 @@ Item {
 
             Rectangle {
                 width: 1
-                height: cfg.ui.controlCenter.statsDividerHeight
-                color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.divider)
+                height: Appearance.ui.controlCenter.statsDividerHeight
+                color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.divider)
             }
 
             Item {
@@ -92,13 +92,13 @@ Item {
         property string displayText
         property color accentColor
 
-        spacing: cfg.ui.controlCenter.statsSpacing
+        spacing: Appearance.ui.controlCenter.statsSpacing
 
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: label
-            font.family: root.cfg.fontFamily
-            font.pixelSize: root.cfg.typography.workspace.size
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.workspace.size
             font.weight: Font.Medium
             font.letterSpacing: 1.0
             color: root.surfaceVariantContent
@@ -107,43 +107,45 @@ Item {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: displayText
-            font.family: root.cfg.fontFamily
-            font.pixelSize: root.cfg.typography.titleMedium.size
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.titleMedium.size
             font.weight: Font.Black
             color: root.surfaceContent
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
         }
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: cfg.ui.controlCenter.statsIconSize
-            Layout.preferredHeight: cfg.ui.controlCenter.statsTrackHeight
-            radius: cfg.ui.controlCenter.statsTrackRadius
+            Layout.preferredWidth: Appearance.ui.controlCenter.statsIconSize
+            Layout.preferredHeight: Appearance.ui.controlCenter.statsTrackHeight
+            radius: Appearance.ui.controlCenter.statsTrackRadius
 
-            color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.divider)
+            color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.divider)
 
             Rectangle {
                 width: parent.width * Math.min(value / 100, 1.0)
                 height: parent.height
-                radius: cfg.ui.controlCenter.statsTrackRadius
+                radius: Appearance.ui.controlCenter.statsTrackRadius
                 color: accentColor
 
                 Behavior on width {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.extended
+                        duration: ComponentMaterial3Anim.presets.spatial.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedDecel
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.curve
                     }
                 }
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
             }

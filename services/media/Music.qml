@@ -10,7 +10,7 @@ import "../.."
 Singleton {
     id: root
 
-    readonly property string musicDir: Quickshell.env("HOME") + "/Music"
+    readonly property string musicDir: Config.paths.musicDir
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/quickshell-player"
     readonly property string sockPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/qs-music.sock"
     readonly property string workerDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quickshell/workers"
@@ -27,10 +27,17 @@ Singleton {
     // the old index can otherwise point the UI at the wrong song.
     property string currentPath: ""
     property bool shuffle: false // short highlight after a shuffle action
-    property bool shuffleEnabled: Config.musicPlayer.shuffleOnStart
+    readonly property string listOrder: Config.musicPlayer.listOrder
+    readonly property string sortDirection: Config.musicPlayer.sortDirection
+    readonly property bool shuffleEnabled: listOrder === "shuffle"
+    // path -> modification time, read after each scan.
+    property var mtimes: ({})
     property bool repeat: false
     property bool scanning: false
     property bool scanned: false
+    property string scanError: ""
+    property string scannedDir: ""
+    property string scanErrorOutput: ""
     property bool engine: false
     property bool wantEngine: false
     // A previous shell instance can leave an mpv behind with no parent to stop
@@ -82,7 +89,7 @@ Singleton {
     readonly property string cover: current ? current.cover : ""
     // Fall back to the live theme; extraction only overrides it once a cover
     // accent has actually been sampled.
-    readonly property color accent: current ? ServiceArtAccent.accentFor(current.cover, current.title, Config.colors.primary ?? Config.palette.accent) : (Config.colors.primary ?? Config.palette.accent)
+    readonly property color accent: current ? ServiceArtAccent.accentFor(current.cover, current.title, ServiceColors.primary ?? Config.palette.accent) : (ServiceColors.primary ?? Config.palette.accent)
     readonly property bool playing: hasTrack && !paused
     readonly property string nextTitle: current && order.length > 1 ? (tracks[order[(pos + 1) % order.length]] || {
             title: ""
@@ -92,7 +99,7 @@ Singleton {
     readonly property var listTracks: order.map(i => tracks[i])
     readonly property int listIndex: pos >= 0 && pos < order.length ? pos : -1
     readonly property bool canRepeat: true
-    readonly property string emptyText: scanning ? "Reading ~/Music" : "No audio files found in ~/Music"
+    readonly property string emptyText: scanning ? `Reading ${root.musicDir}` : (scanError || `No audio files found in ${root.musicDir}`)
 
     // The unfiltered list follows the actual playback order, so shuffling is
     // visible immediately. Search results keep the worker's ranked order.
@@ -140,11 +147,22 @@ Singleton {
         connectToken = -1;
         paused = true;
         scanning = true;
-        scanned = true;
+        scanned = false;
+        scanError = "";
+        scanErrorOutput = "";
         scanDone = 0;
         scanTotal = 0;
         scanCancelled = false;
+        scannedDir = musicDir;
         scanner.running = true;
+    }
+
+    // Config loads asynchronously, so the configured folder can arrive after the first scan has started.
+    onMusicDirChanged: {
+        if (scanner.running)
+            scanner.signal(15);
+        else if (scannedDir !== "")
+            rescan();
     }
 
 // Re-reads the library without touching playback or the current order.
@@ -158,9 +176,12 @@ Singleton {
         staged = [];
         refreshing = true;
         scanning = true;
+        scanError = "";
+        scanErrorOutput = "";
         scanDone = 0;
         scanTotal = 0;
         scanCancelled = false;
+        scannedDir = musicDir;
         scanner.running = true;
     }
 
@@ -380,9 +401,10 @@ Singleton {
                 cleanup.running = true;
             return;
         }
-        const first = shuffleEnabled ? Math.floor(Math.random() * tracks.length) : 0;
+        const sorted = shuffleEnabled ? [] : root.sortedIds();
+        const first = shuffleEnabled ? Math.floor(Math.random() * tracks.length) : sorted[0];
         firstPath = tracks[first].path;
-        order = shuffleEnabled ? root.shuffledOrder(first) : tracks.map((_, i) => i);
+        order = shuffleEnabled ? root.shuffledOrder(first) : sorted;
 
         pos = 0;
         currentPath = firstPath;
@@ -563,7 +585,7 @@ Singleton {
     // bracket keeps pkill's own command line from matching its pattern.
     Process {
         id: cleanup
-        command: ["sh", "-c", "pkill -f '[i]nput-ipc-server=" + root.sockPath + "' 2>/dev/null || true; for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -f '[i]nput-ipc-server=" + root.sockPath + "' >/dev/null 2>&1 || break; sleep 0.1; done"]
+        command: ["sh", "-c", "pkill -f -- \"$1\" 2>/dev/null || true; for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -f -- \"$1\" >/dev/null 2>&1 || break; sleep 0.1; done", "music-cleanup", "[i]nput-ipc-server=" + root.sockPath]
         onExited: code => {
             root.staleKilled = true;
             if (root.wantEngine && !root.engine)
@@ -637,6 +659,9 @@ Singleton {
     Process {
         id: scanner
         command: ["music-scan", root.musicDir, root.cacheDir]
+        stderr: StdioCollector {
+            onStreamFinished: root.scanErrorOutput = text.trim()
+        }
         stdout: SplitParser {
             onRead: line => {
                 const f = line.split("\t");
@@ -677,7 +702,8 @@ Singleton {
                     root.send(["loadfile", t.path, "append"]);
                     root.queuePlaylistSync();
                 }
-                else if (root.wantEngine && i === 0) {
+                // A sorted list only starts once it is complete, so playback begins at its first track.
+                else if (root.wantEngine && i === 0 && root.shuffleEnabled) {
                     root.firstPath = t.path;
                     root.currentPath = t.path;
                     root.pos = 0;
@@ -688,16 +714,76 @@ Singleton {
         }
         onExited: code => {
             root.scanning = false;
+            if (root.scannedDir !== root.musicDir) {
+                root.refreshing = false;
+                root.staged = [];
+                Qt.callLater(root.rescan);
+                return;
+            }
+            if (code === 0 && !root.scanCancelled) {
+                root.scanned = true;
+                root.scanError = "";
+                if (root.refreshing)
+                    root.applyRefresh(root.staged);
+            } else if (!root.scanCancelled) {
+                root.scanError = "Music scan failed. Check the configured music directory and its permissions.";
+                if (root.scanErrorOutput.length > 0)
+                    console.warn("Music: scanner failed:", root.scanErrorOutput);
+            }
             if (root.refreshing) {
                 root.refreshing = false;
-                if (code === 0 && !root.scanCancelled)
-                    root.applyRefresh(root.staged);
                 root.staged = [];
             }
             filterTimer.stop();
             root.filter();
+            if (code === 0 && !root.scanCancelled)
+                mtimeProc.exec(["find", "-L", root.musicDir, "-type", "f", "-printf", "%T@\t%p\n"]);
         }
     }
+
+    Process {
+        id: mtimeProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const times = {};
+                for (const line of text.split("\n")) {
+                    const tab = line.indexOf("\t");
+                    if (tab > 0)
+                        times[line.slice(tab + 1)] = Number(line.slice(0, tab));
+                }
+                root.mtimes = times;
+                root.applyListing();
+                if (root.wantEngine && !root.engine)
+                    root.ensureEngine();
+            }
+        }
+    }
+
+    // ---------------- ordering ----------------
+    function sortedIds() {
+        const byName = (a, b) => tracks[a].title.localeCompare(tracks[b].title);
+        const byTime = (a, b) => (mtimes[tracks[a].path] ?? 0) - (mtimes[tracks[b].path] ?? 0) || byName(a, b);
+        const ids = tracks.map((_, i) => i).sort(listOrder === "modified" ? byTime : byName);
+        return sortDirection === "descending" ? ids.reverse() : ids;
+    }
+
+    // Rebuilds the list in the configured order. The current track keeps playing.
+    function applyListing() {
+        if (tracks.length === 0)
+            return;
+        const current = byPath[currentPath];
+        const first = current ?? Math.floor(Math.random() * tracks.length);
+        order = shuffleEnabled ? shuffledOrder(first) : sortedIds();
+        pos = current === undefined ? -1 : order.indexOf(current);
+        rebuildPlaylist(false);
+        filter();
+    }
+
+    onListOrderChanged: if (scanned && !scanning)
+        applyListing()
+    onSortDirectionChanged: if (scanned && !scanning && !shuffleEnabled)
+        applyListing()
 
     // ---------------- IPC ----------------
     IpcHandler {

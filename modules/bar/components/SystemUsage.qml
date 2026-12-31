@@ -23,28 +23,28 @@ Item {
     RowLayout {
         id: systemRow
         anchors.centerIn: parent
-        spacing: cfg.spacing.lg
+        spacing: Appearance.space.relaxed
 
         RowLayout {
-            spacing: cfg.spacing.tiny
+            spacing: Appearance.space.tiny
 
             Text {
                 text: "󰘚"
-                font.family: cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: cfg.bar.indicators.iconSize
                 color: colors.surfaceContent
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
             }
 
             Text {
                 text: system.cpuLabel
-                font.family: cfg.fontFamily
+                font.family: Appearance.fontFamily
                 font.pixelSize: cfg.bar.indicators.smallValueSize
                 font.weight: Font.Medium
                 color: colors.surfaceContent
@@ -54,29 +54,29 @@ Item {
         Rectangle {
             width: 1
             height: cfg.bar.indicators.separatorHeight
-            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.border)
+            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.border)
         }
 
         RowLayout {
-            spacing: cfg.spacing.tiny
+            spacing: Appearance.space.tiny
 
             Text {
                 text: "󰍛"
-                font.family: cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: cfg.bar.indicators.iconSize
                 color: colors.surfaceContent
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
             }
 
             Text {
                 text: system.memLabel
-                font.family: cfg.fontFamily
+                font.family: Appearance.fontFamily
                 font.pixelSize: cfg.bar.indicators.smallValueSize
                 font.weight: Font.Medium
                 color: colors.surfaceContent

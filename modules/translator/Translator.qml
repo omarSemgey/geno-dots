@@ -13,7 +13,7 @@ PanelWindow {
     property var colors: ServiceColors
     readonly property var cfg: Config
     readonly property var lcfg: cfg.omnibox
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
     readonly property int focusToken: ServiceTranslator.focusToken
 
     visible: ServiceTranslator.visible
@@ -51,7 +51,7 @@ PanelWindow {
 
     readonly property real rowHeight: lcfg.itemHeight + 4
     readonly property int rows: Math.min(root.entries.length, 5)
-    readonly property real bodyHeight: (root.rows > 0 ? root.rows * root.rowHeight + (root.rows - 1) * cfg.spacing.small : lcfg.itemHeight + 36) + cfg.spacing.small * 2
+    readonly property real bodyHeight: (root.rows > 0 ? root.rows * root.rowHeight + (root.rows - 1) * Appearance.space.compact : lcfg.itemHeight + 36) + Appearance.space.compact * 2
 
     function a(c, x) {
         return Qt.rgba(c.r, c.g, c.b, x);
@@ -119,8 +119,8 @@ PanelWindow {
             enabled: root.visible
 
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -172,8 +172,8 @@ PanelWindow {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -182,10 +182,10 @@ PanelWindow {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.bottomMargin: root.cfg.spacing.small
+                Layout.bottomMargin: Appearance.space.compact
                 visible: root.entries.length > 0
                 clip: true
-                spacing: root.cfg.spacing.small
+                spacing: Appearance.space.compact
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.entries
                 currentIndex: root.selected
@@ -202,13 +202,14 @@ PanelWindow {
                     width: list.width
                     height: root.rowHeight
                     radius: root.lcfg.itemRadius
-                    color: selected ? root.a(root.colors.primary, root.cfg.stateOpacity.selected) : root.colors.surfaceContainerHigh
-                    border.width: 1
-                    border.color: selected ? root.a(root.colors.primary, root.cfg.stateOpacity.selectedBorder) : root.a(root.colors.surfaceContent, root.cfg.stateOpacity.hover)
+                    color: selected ? root.a(root.colors.primary, Appearance.stateOpacity.selected) : root.colors.surfaceContainerHigh
+                    border.width: Appearance.border.standard
+                    border.color: selected ? root.a(root.colors.primary, Appearance.stateOpacity.selectedBorder) : root.a(root.colors.surfaceContent, Appearance.stateOpacity.hover)
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -221,13 +222,13 @@ PanelWindow {
                             Layout.preferredWidth: root.lcfg.itemIconSize + 4
                             Layout.preferredHeight: root.lcfg.itemIconSize + 4
                             radius: root.lcfg.itemIconRadius + 6
-                            color: root.a(root.colors.primary, root.cfg.stateOpacity.focus)
+                            color: root.a(root.colors.primary, Appearance.stateOpacity.focus)
 
                             Text {
                                 anchors.centerIn: parent
                                 text: ServiceTranslator.correct ? "󰄬" : "󰓆"
-                                font.family: root.cfg.appearance.materialIconFont
-                                font.pixelSize: root.cfg.font.title
+                                font.family: Appearance.materialIconFont
+                                font.pixelSize: Appearance.font.title
                                 color: root.colors.primary
                             }
                         }
@@ -235,7 +236,7 @@ PanelWindow {
                         Text {
                             Layout.fillWidth: true
                             text: row.modelData
-                            font.family: root.cfg.font.family
+                            font.family: Appearance.font.family
                             font.pixelSize: root.lcfg.itemTitleSize
                             font.weight: Font.Medium
                             color: root.colors.surfaceContent
@@ -245,8 +246,8 @@ PanelWindow {
                         Text {
                             visible: row.selected
                             text: "󰆏"
-                            font.family: root.cfg.appearance.materialIconFont
-                            font.pixelSize: root.cfg.font.huge
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.font.huge
                             color: root.colors.primary
                         }
                     }
@@ -267,7 +268,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: "No similar words found"
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.lcfg.itemSubtitleSize
                 color: root.colors.surfaceVariantContent
             }

@@ -36,7 +36,7 @@ Item {
         if (battery.isPluggedIn)
             return colors.tertiary;
 
-        return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, battery.batteryLevel >= battery.mediumThreshold ? cfg.stateOpacity.subtle : cfg.stateOpacity.soft);
+        return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, battery.batteryLevel >= battery.mediumThreshold ? Appearance.stateOpacity.subtle : Appearance.stateOpacity.soft);
     }
 
     Item {
@@ -47,8 +47,8 @@ Item {
 
         Behavior on width {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.long
-                easing.type: ComponentMaterial3Anim.easing.outBack
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                 easing.overshoot: 1.1
             }
         }
@@ -56,13 +56,14 @@ Item {
         Row {
             id: normalBattery
             anchors.centerIn: parent
-            spacing: cfg.spacing.tiny
+            spacing: Appearance.space.tiny
             visible: !battery.showExpandedMode
             opacity: battery.showExpandedMode ? 0 : 1
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -84,7 +85,8 @@ Item {
 
                     Behavior on border.color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.smooth
+                            duration: ComponentMaterial3Anim.presets.crossfade.duration
+                            easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                         }
                     }
 
@@ -100,8 +102,8 @@ Item {
 
                         Behavior on width {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.extended
-                                easing.type: ComponentMaterial3Anim.easing.standard
+                                duration: ComponentMaterial3Anim.presets.spatial.duration
+                                easing.type: ComponentMaterial3Anim.presets.standard.easing
                             }
                         }
 
@@ -110,40 +112,40 @@ Item {
                             visible: battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
                             anchors.fill: parent
                             radius: parent.radius
-                            color: Qt.rgba(1, 1, 1, cfg.stateOpacity.tile)
+                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.tile)
                             opacity: 0
 
                             property real shimmerPos: 0
                             x: (parent.width + width) * shimmerPos - width
 
                             SequentialAnimation on shimmerPos {
-                                running: battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
+                                running: ComponentMaterial3Anim.enabled && battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
                                 loops: Animation.Infinite
                                 NumberAnimation {
                                     from: -0.3
                                     to: 1.3
-                                    duration: ComponentMaterial3Anim.duration.epic + 300
-                                    easing.type: ComponentMaterial3Anim.easing.inOutSine
+                                    duration: ComponentMaterial3Anim.presets.continuous.duration * 1.2
+                                    easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                 }
                                 PauseAnimation {
-                                    duration: ComponentMaterial3Anim.duration.extended
+                                    duration: ComponentMaterial3Anim.presets.spatial.duration
                                 }
                             }
 
                             SequentialAnimation on opacity {
-                                running: battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
+                                running: ComponentMaterial3Anim.enabled && battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
                                 loops: Animation.Infinite
                                 NumberAnimation {
                                     from: 0.04
                                     to: 0.16
-                                    duration: ComponentMaterial3Anim.duration.xxl
-                                    easing.type: ComponentMaterial3Anim.easing.inOutSine
+                                    duration: ComponentMaterial3Anim.presets.continuous.duration * 0.6
+                                    easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                 }
                                 NumberAnimation {
                                     from: 0.16
                                     to: 0.04
-                                    duration: ComponentMaterial3Anim.duration.xxl
-                                    easing.type: ComponentMaterial3Anim.easing.inOutSine
+                                    duration: ComponentMaterial3Anim.presets.continuous.duration * 0.6
+                                    easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                 }
                             }
                         }
@@ -161,7 +163,8 @@ Item {
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.smooth
+                            duration: ComponentMaterial3Anim.presets.crossfade.duration
+                            easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                         }
                     }
                 }
@@ -170,23 +173,23 @@ Item {
                     visible: battery.isPluggedIn && !battery.showExpandedMode
                     anchors.centerIn: batteryBody
                     text: "󱐋"
-                    font.family: cfg.appearance.materialIconFont
+                    font.family: Appearance.materialIconFont
                     font.pixelSize: bcfg.plugIconSize
                     color: colors.primaryContent
-                    opacity: cfg.stateOpacity.onSurfaceStrong
+                    opacity: Appearance.stateOpacity.onSurfaceStrong
 
                     SequentialAnimation on scale {
-                        running: battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
+                        running: ComponentMaterial3Anim.enabled && battery.isCharging && !battery.isFullyCharged && !battery.showExpandedMode
                         loops: Animation.Infinite
                         NumberAnimation {
                             to: 1.2
-                            duration: ComponentMaterial3Anim.duration.extended
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.spatial.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                         NumberAnimation {
                             to: 1.0
-                            duration: ComponentMaterial3Anim.duration.extended
-                            easing.type: ComponentMaterial3Anim.easing.inCubic
+                            duration: ComponentMaterial3Anim.presets.spatial.duration
+                            easing.type: ComponentMaterial3Anim.presets.spatial.exitEasing
                         }
                     }
                 }
@@ -196,27 +199,30 @@ Item {
                 visible: !battery.hidePercentage
                 anchors.verticalCenter: parent.verticalCenter
                 text: battery.batteryLevel + "%"
-                font.family: cfg.fontFamily
+                font.family: Appearance.fontFamily
                 font.pixelSize: cfg.bar.indicators.smallValueSize
                 font.weight: (battery.isWarning || battery.isLow) ? Font.Bold : Font.Medium
                 color: compactBatteryColor
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.smooth
+                        duration: ComponentMaterial3Anim.presets.crossfade.duration
+                        easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                     }
                 }
 
                 SequentialAnimation on opacity {
-                    running: battery.isCritical
+                    running: ComponentMaterial3Anim.enabled && battery.isCritical
                     loops: Animation.Infinite
                     NumberAnimation {
                         to: 1.0
-                        duration: bcfg.lowPulseDuration / 3
+                        duration: ComponentMaterial3Anim.feature.batteryLowPulse / 3
+                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                     }
                     NumberAnimation {
                         to: 0.3
-                        duration: bcfg.lowPulseDuration / 3
+                        duration: ComponentMaterial3Anim.feature.batteryLowPulse / 3
+                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                     }
                 }
             }
@@ -236,7 +242,8 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.slow
+                    duration: ComponentMaterial3Anim.presets.emphasized.duration
+                    easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                 }
             }
 
@@ -258,8 +265,8 @@ Item {
                         property: "width"
                         from: 0
                         to: (expandedPill.width - 4) * battery.percentage
-                        duration: bcfg.chargingPulseDuration - 500
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: Math.max(0, ComponentMaterial3Anim.feature.batteryChargingPulse - 500)
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -267,39 +274,40 @@ Item {
                     id: liquidShimmer
                     anchors.fill: parent
                     radius: parent.radius
-                    color: Qt.rgba(1, 1, 1, cfg.stateOpacity.divider)
+                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.divider)
                     opacity: 0
 
                     property real shimmerX: 0
                     x: (parent.width + width) * shimmerX - width
 
                     SequentialAnimation on shimmerX {
-                        running: battery.showExpandedMode
+                        running: ComponentMaterial3Anim.enabled && battery.showExpandedMode
                         loops: Animation.Infinite
                         NumberAnimation {
                             from: -0.2
                             to: 1.2
-                            duration: ComponentMaterial3Anim.duration.epic + 100
+                            duration: ComponentMaterial3Anim.presets.ambient.duration + 100
+                            easing.type: ComponentMaterial3Anim.presets.ambient.easing
                         }
                         PauseAnimation {
-                            duration: ComponentMaterial3Anim.duration.xxl - 100
+                            duration: ComponentMaterial3Anim.presets.continuous.duration * 0.5
                         }
                     }
 
                     SequentialAnimation on opacity {
-                        running: battery.showExpandedMode
+                        running: ComponentMaterial3Anim.enabled && battery.showExpandedMode
                         loops: Animation.Infinite
                         NumberAnimation {
                             from: 0.03
                             to: 0.14
-                            duration: ComponentMaterial3Anim.duration.xxl - 100
-                            easing.type: ComponentMaterial3Anim.easing.inOutSine
+                            duration: ComponentMaterial3Anim.presets.continuous.duration * 0.5
+                            easing.type: ComponentMaterial3Anim.presets.continuous.easing
                         }
                         NumberAnimation {
                             from: 0.14
                             to: 0.03
-                            duration: ComponentMaterial3Anim.duration.xxl - 100
-                            easing.type: ComponentMaterial3Anim.easing.inOutSine
+                            duration: ComponentMaterial3Anim.presets.continuous.duration * 0.5
+                            easing.type: ComponentMaterial3Anim.presets.continuous.easing
                         }
                     }
                 }
@@ -308,7 +316,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: battery.batteryLevel + "%"
-                font.family: cfg.fontFamily
+                font.family: Appearance.fontFamily
                 font.pixelSize: cfg.bar.indicators.smallValueSize
                 font.weight: Font.Bold
                 color: colors.surfaceContent

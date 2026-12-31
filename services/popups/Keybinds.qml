@@ -28,6 +28,7 @@ Singleton {
     readonly property bool noResults: filteredCount === 0
 
     function show() {
+        root.reload();
         ServiceShellState.show("keybinds");
         ServicePopupController.reset("keybinds");
         ServicePopupController.requestFocus("keybinds");
@@ -50,8 +51,6 @@ Singleton {
     }
 
     function filter() {
-        if (root.parsedCount === 0 && !root.query)
-            return;
         keybindWorker.sendMessage({
             type: "filter",
             query: root.query,
@@ -107,10 +106,21 @@ Singleton {
         }
     }
 
+    // The configured path arrives after startup, so read again whenever it changes.
+    readonly property string configPath: root.cfg.paths.keybindsConfig
+    onConfigPathChanged: root.reload()
+
+    function reload() {
+        reader.exec(["cat", root.configPath]);
+    }
+
     Process {
         id: reader
 
-        command: ["cat", root.cfg.paths.keybindsConfig]
+        onExited: code => {
+            if (code !== 0)
+                console.warn(`Keybinds: could not read ${root.configPath}`);
+        }
 
         stdout: StdioCollector {
             onStreamFinished: keybindWorker.sendMessage({
@@ -121,7 +131,7 @@ Singleton {
         }
     }
 
-    Component.onCompleted: reader.running = true
+    Component.onCompleted: root.reload()
 
     IpcHandler {
         target: "keybinds"

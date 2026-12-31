@@ -9,7 +9,7 @@ Item {
 
     property int level: 1
 
-    property color shadowColor: Qt.rgba(0, 0, 0, cfg.stateOpacity.scrim)
+    property color shadowColor: ServiceColors.shadow
 
     property Item target: parent
 
@@ -37,7 +37,7 @@ Item {
         layer.enabled: root.enabled && root.level > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.shadowColor.a * cfg.stateOpacity.shadowNear)
+            shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.shadowColor.a * Appearance.stateOpacity.shadowNear)
             shadowBlur: root.blur * 0.6
             shadowVerticalOffset: root.offsetY
             shadowHorizontalOffset: 0
@@ -55,7 +55,7 @@ Item {
         layer.enabled: root.enabled && root.level > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
-            shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.shadowColor.a * cfg.stateOpacity.shadowFar)
+            shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.shadowColor.a * Appearance.stateOpacity.shadowFar)
             shadowBlur: root.blur
             shadowVerticalOffset: root.dp * 0.25
             shadowHorizontalOffset: 0
@@ -65,8 +65,8 @@ Item {
 
     Behavior on level {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.fast
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.presets.quick.duration
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 }

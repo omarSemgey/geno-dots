@@ -10,7 +10,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
     readonly property var keyboard: ServiceKeyboard
 
     readonly property bool showing: ServiceOsd.isShowing("keyboard")
@@ -60,7 +60,7 @@ PanelWindow {
         radius: root.ocfg.cornerRadius
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
 
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
 
         opacity: root.showing ? 1.0 : 0.0
@@ -70,17 +70,17 @@ PanelWindow {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -96,7 +96,7 @@ PanelWindow {
             Text {
                 text: "󰌌"
 
-                font.family: root.cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: root.ocfg.keyboard.iconSize
 
                 color: colors.primary
@@ -107,7 +107,7 @@ PanelWindow {
 
                 color: colors.surfaceContent
 
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.ocfg.keyboard.titleSize
                 font.weight: Font.DemiBold
 

@@ -13,7 +13,7 @@ PanelWindow {
 
     screen: ServiceWallpaperSelector.targetScreen
     visible: ServiceWallpaperSelector.visible
-    color: Config.palette.background
+    color: Appearance.palette.background
     anchors {
         top: true
         bottom: true

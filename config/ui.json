@@ -54,7 +54,8 @@
     "buttonRightMargin": 14,
     "flickableRightMargin": 2,
     "listItemX": 5,
-    "scrollbarHitInset": -4
+    "scrollbarHitInset": -4,
+    "headerIconBox": 40
   },
   "osd": {
     "width": 286,
@@ -200,8 +201,8 @@
     "toggleMarginH": 20,
     "notificationItemMargin": 14,
     "mediaCardMargin": 10,
-    "profileQuote": "Suicidal Thoughts...",
-    "profileName": "Genocide",
+    "profileQuote": "Your quote",
+    "profileName": "Your name",
     "menuSelectorSize": 48,
     "menuSelectorActiveRadius": 14,
     "menuSelectorIconSize": 26,

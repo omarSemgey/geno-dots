@@ -9,7 +9,7 @@ ListView {
 
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
 
     function a(c, x) {
         return Qt.rgba(c.r, c.g, c.b, x);
@@ -28,17 +28,17 @@ ListView {
         height: ListView.view && ListView.view.currentItem ? ListView.view.currentItem.height : 0
         Behavior on height {
             NumberAnimation {
-                duration: list.pcfg.listHighlightMoveDuration
-                easing.type: ComponentMaterial3Anim.easing.outCubic
+                duration: ComponentMaterial3Anim.feature.listHighlight
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
 
         Rectangle {
             anchors.fill: parent
             radius: list.pcfg.listHighlightRadius
-            color: list.a(colors.primary, cfg.stateOpacity.accentContainer)
-            border.width: 1
-            border.color: list.a(colors.primary, cfg.stateOpacity.borderHover)
+            color: list.a(colors.primary, Appearance.stateOpacity.accentContainer)
+            border.width: Appearance.border.standard
+            border.color: list.a(colors.primary, Appearance.stateOpacity.borderHover)
         }
 
         Rectangle {
@@ -54,16 +54,17 @@ ListView {
     ScrollBar.vertical: ScrollBar {
         id: bar
         policy: ScrollBar.AsNeeded
-        implicitWidth: cfg.ui.popup.listIndicatorWidth
+        implicitWidth: Appearance.ui.popup.listIndicatorWidth
         background: Item {}
         contentItem: Rectangle {
-            implicitWidth: cfg.ui.popup.listIndicatorInactiveWidth
-            radius: cfg.ui.popup.scrollBarRadius
+            implicitWidth: Appearance.ui.popup.listIndicatorInactiveWidth
+            radius: Appearance.ui.popup.scrollBarRadius
             color: list.a(colors.surfaceContent, bar.pressed ? 0.5 : 0.28)
             opacity: bar.active ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
         }

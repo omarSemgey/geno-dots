@@ -7,7 +7,7 @@ Item {
     id: root
 
     property var cfg: Config
-    property var ccfg: cfg.ui.controlCenter
+    property var ccfg: Appearance.ui.controlCenter
     property var colors: ServiceColors
     property var network: ServiceNetwork
     property var brightness: ServiceBrightness
@@ -49,16 +49,16 @@ Item {
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ccfg.animationDuration + 70
+                duration: ComponentMaterial3Anim.feature.controlCenter + 70
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
             }
         }
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
             }
         }
 
@@ -67,8 +67,8 @@ Item {
             anchors.fill: parent
             radius: root.ccfg.cornerRadius + root.ccfg.cardRadiusOffsetMedium
             color: root.surface
-            strokeColor: Qt.rgba(colors.outlineVariant.r, colors.outlineVariant.g, colors.outlineVariant.b, cfg.stateOpacity.onSurfaceStrong)
-            borderWidth: cfg.ui.popup.borderWidth
+            strokeColor: Qt.rgba(colors.outlineVariant.r, colors.outlineVariant.g, colors.outlineVariant.b, Appearance.stateOpacity.onSurfaceStrong)
+            borderWidth: Appearance.ui.popup.borderWidth
             clipContent: true
             elevation: 1
 
@@ -79,21 +79,21 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: root.cfg.spacing.lg
+                    spacing: Appearance.space.relaxed
 
                     ComponentAuroraSurface {
                         Layout.fillWidth: true
                         Layout.preferredHeight: root.ccfg.headerCardHeight
                         radius: root.ccfg.cardRadius + root.ccfg.cardRadiusOffsetMedium
-                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, cfg.stateOpacity.divider)
-                        strokeColor: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, cfg.stateOpacity.accentContainer)
+                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, Appearance.stateOpacity.divider)
+                        strokeColor: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, Appearance.stateOpacity.accentContainer)
                         borderWidth: 1
                         elevation: 1
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: root.cfg.spacing.lg
-                            spacing: root.cfg.spacing.lg
+                            anchors.margins: Appearance.space.relaxed
+                            spacing: Appearance.space.relaxed
 
                             ClippingWrapperRectangle {
                                 Layout.preferredWidth: root.ccfg.headerAvatarLarge
@@ -111,7 +111,7 @@ Item {
 
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: root.cfg.spacing.tiny
+                                spacing: Appearance.space.tiny
 
                                 RowLayout {
                                     Layout.fillWidth: true
@@ -119,7 +119,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: root.ccfg.profileName
-                                        font.family: root.cfg.fontFamily
+                                        font.family: Appearance.fontFamily
                                         font.pixelSize: root.ccfg.headerTimeSize
                                         font.weight: Font.DemiBold
                                         color: root.primary
@@ -130,7 +130,7 @@ Item {
 
                                         Text {
                                             text: clock.format("h")
-                                            font.family: root.cfg.fontFamily
+                                            font.family: Appearance.fontFamily
                                             font.pixelSize: root.ccfg.headerSubNameSize
                                             font.weight: Font.Black
                                             color: root.primary
@@ -139,16 +139,16 @@ Item {
                                         Text {
                                             id: profileColon
                                             text: ":"
-                                            font.family: root.cfg.fontFamily
+                                            font.family: Appearance.fontFamily
                                             font.pixelSize: root.ccfg.headerSubNameSize
                                             font.weight: Font.Black
                                             color: root.primary
-                                            opacity: clock.colonVisible ? 1.0 : cfg.stateOpacity.dim
+                                            opacity: clock.colonVisible ? 1.0 : Appearance.stateOpacity.dim
                                         }
 
                                         Text {
                                             text: clock.format("mm")
-                                            font.family: root.cfg.fontFamily
+                                            font.family: Appearance.fontFamily
                                             font.pixelSize: root.ccfg.headerSubNameSize
                                             font.weight: Font.Black
                                             color: root.primary
@@ -158,15 +158,15 @@ Item {
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: root.cfg.spacing.small
+                                    spacing: Appearance.space.compact
 
                                     Text {
                                         Layout.fillWidth: true
                                         text: root.ccfg.profileQuote
-                                        font.family: root.cfg.fontFamily
+                                        font.family: Appearance.fontFamily
                                         font.pixelSize: root.ccfg.headerDateSize + root.ccfg.headerDateExtra
                                         color: root.surfaceVariantContent
-                                        opacity: cfg.stateOpacity.borderFocus
+                                        opacity: Appearance.stateOpacity.borderFocus
                                         wrapMode: Text.WordWrap
                                     }
 
@@ -174,11 +174,12 @@ Item {
                                         Layout.preferredWidth: root.ccfg.sleepButtonSize
                                         Layout.preferredHeight: root.ccfg.sleepButtonSize
                                         radius: root.ccfg.sleepButtonRadius
-                                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, sleepMouse.containsMouse ? cfg.stateOpacity.shadowStrong : cfg.stateOpacity.tile)
+                                        color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, sleepMouse.containsMouse ? Appearance.stateOpacity.shadowStrong : Appearance.stateOpacity.tile)
 
                                         Behavior on color {
                                             ColorAnimation {
-                                                duration: ComponentMaterial3Anim.duration.fast
+                                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                                             }
                                         }
 
@@ -186,7 +187,7 @@ Item {
                                             anchors.centerIn: parent
                                             anchors.horizontalCenterOffset: root.ccfg.sleepButtonIconHorizontalOffset
                                             text: "󰐥"
-                                            font.family: root.cfg.appearance.materialIconFont
+                                            font.family: Appearance.materialIconFont
                                             font.pixelSize: root.ccfg.sleepButtonIconSize
                                             color: root.primary
                                         }

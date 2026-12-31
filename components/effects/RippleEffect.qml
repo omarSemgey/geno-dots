@@ -6,8 +6,8 @@ Item {
 
     readonly property var cfg: Config
 
-    property color rippleColor: Qt.rgba(1, 1, 1, root.cfg.stateOpacity.border)
-    property int rippleDuration: ComponentMaterial3Anim.duration.extended
+    property color rippleColor: Qt.rgba(ServiceColors.surfaceContent.r, ServiceColors.surfaceContent.g, ServiceColors.surfaceContent.b, Appearance.stateOpacity.border)
+    property int rippleDuration: ComponentMaterial3Anim.feature.ripple
     property bool centered: false
 
     clip: true
@@ -58,7 +58,7 @@ Item {
                             to: ripple.maxRadius
                             duration: root.rippleDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: ComponentMaterial3Anim.curve.standardDecel
+                            easing.bezierCurve: ComponentMaterial3Anim.presets.quick.curve
                         }
 
                         SequentialAnimation {
@@ -66,10 +66,10 @@ Item {
                                 target: circle
                                 property: "opacity"
                                 from: 0
-                                to: root.cfg.stateOpacity.pressed + 0.04
+                                to: Appearance.stateOpacity.pressed + 0.04
                                 duration: root.rippleDuration * 0.3
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.standardDecel
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.quick.curve
                             }
                             NumberAnimation {
                                 target: circle
@@ -77,7 +77,7 @@ Item {
                                 to: 0
                                 duration: root.rippleDuration * 0.7
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.standardAccel
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.quick.curve
                             }
                         }
                     }

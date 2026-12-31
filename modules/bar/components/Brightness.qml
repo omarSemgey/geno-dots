@@ -38,12 +38,12 @@ Item {
                 return "󰃝";
             }
 
-            font.family: cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: cfg.bar.indicators.iconSize
 
             color: {
                 if (!root.available)
-                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.muted);
+                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted);
                 if (isHovered)
                     return colors.primary;
                 return colors.surfaceContent;
@@ -51,14 +51,16 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
             scale: isHovered ? 1.05 : 1.0
             Behavior on scale {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.quick
+                    duration: ComponentMaterial3Anim.presets.micro.duration
+                    easing.type: ComponentMaterial3Anim.presets.micro.easing
                 }
             }
         }
@@ -67,15 +69,16 @@ Item {
             id: brightnessText
 
             text: root.available ? percentage : "—"
-            font.family: cfg.fontFamily
+            font.family: Appearance.fontFamily
             font.pixelSize: cfg.bar.indicators.valueSize
             font.weight: Font.Medium
 
-            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.available ? cfg.stateOpacity.subtle : cfg.stateOpacity.muted)
+            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.available ? Appearance.stateOpacity.subtle : Appearance.stateOpacity.muted)
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
@@ -85,13 +88,15 @@ Item {
                         target: brightnessText
                         property: "scale"
                         to: 1.15
-                        duration: ComponentMaterial3Anim.duration.ultraFast
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                     NumberAnimation {
                         target: brightnessText
                         property: "scale"
                         to: 1.0
-                        duration: ComponentMaterial3Anim.duration.quick
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
             }
@@ -101,7 +106,7 @@ Item {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
-        anchors.margins: -cfg.spacing.tiny
+        anchors.margins: -Appearance.space.tiny
         hoverEnabled: true
         cursorShape: root.available ? Qt.PointingHandCursor : Qt.ArrowCursor
 
@@ -134,13 +139,15 @@ Item {
             target: brightnessIcon
             property: "scale"
             to: 1.2
-            duration: ComponentMaterial3Anim.duration.ultraFast
+            duration: ComponentMaterial3Anim.presets.micro.duration
+            easing.type: ComponentMaterial3Anim.presets.micro.easing
         }
         NumberAnimation {
             target: brightnessIcon
             property: "scale"
             to: isHovered ? 1.05 : 1.0
-            duration: ComponentMaterial3Anim.duration.fast
+            duration: ComponentMaterial3Anim.presets.quick.duration
+            easing.type: ComponentMaterial3Anim.presets.quick.easing
         }
     }
 }

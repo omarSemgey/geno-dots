@@ -14,7 +14,7 @@ Item {
     // The live window binds these to the real services; the preview injects a candidate palette.
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
 
     property bool showing: false
     property int value: 0
@@ -40,7 +40,7 @@ Item {
         anchors.fill: parent
         radius: root.ocfg.cornerRadius
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
 
         opacity: root.showing ? 1.0 : 0.0
@@ -50,7 +50,7 @@ Item {
         MouseArea {
             id: mouseArea
             anchors.fill: parent
-            anchors.margins: cfg.ui.osd.iconInset
+            anchors.margins: Appearance.ui.osd.iconInset
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
 
@@ -73,17 +73,17 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -97,8 +97,8 @@ Item {
 
             Text {
                 text: root.currentMuted ? "󰖁" : (root.currentVolume > 66 ? "󰕾" : (root.currentVolume > 33 ? "󰖀" : "󰕿"))
-                font.family: root.cfg.appearance.materialIconFont
-                color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.muted) : root.levelColor
+                font.family: Appearance.materialIconFont
+                color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted) : root.levelColor
                 font.pixelSize: root.ocfg.iconSize
             }
 
@@ -106,24 +106,25 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.ocfg.sliderHeight
                 radius: root.ocfg.sliderRadius
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.focus)
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
 
                 Rectangle {
-                    width: parent.width * (Math.min(root.currentVolume, cfg.ui.osd.volumeMax) / cfg.ui.osd.volumeMax)
+                    width: parent.width * (Math.min(root.currentVolume, Appearance.ui.osd.volumeMax) / Appearance.ui.osd.volumeMax)
                     height: parent.height
                     radius: root.ocfg.sliderRadius
-                    color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.dim) : root.levelColor
+                    color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.dim) : root.levelColor
 
                     Behavior on width {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
 
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
                 }
@@ -132,10 +133,10 @@ Item {
                     width: root.ocfg.sliderDotSize * 2 + 2
                     height: root.ocfg.sliderDotSize * 2 + 2
                     radius: root.ocfg.sliderDotRadius * 2
-                    x: Math.max(0, Math.min(parent.width - width, parent.width * (Math.min(root.currentVolume, cfg.ui.osd.volumeMax) / cfg.ui.osd.volumeMax) - width / 2))
+                    x: Math.max(0, Math.min(parent.width - width, parent.width * (Math.min(root.currentVolume, Appearance.ui.osd.volumeMax) / Appearance.ui.osd.volumeMax) - width / 2))
                     y: (parent.height - height) / 2
-                    color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.muted) : root.levelColor
-                    border.width: cfg.ui.osd.sliderActiveBorderWidth
+                    color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted) : root.levelColor
+                    border.width: Appearance.ui.osd.sliderActiveBorderWidth
                     border.color: colors.surfaceContainerHigh
                 }
             }
@@ -143,7 +144,7 @@ Item {
             Text {
                 text: root.currentVolume + "%"
                 color: colors.surfaceContent
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.ocfg.titleSize
                 font.weight: Font.DemiBold
                 Layout.preferredWidth: root.ocfg.valueLabelWidth

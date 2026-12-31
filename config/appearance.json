@@ -26,9 +26,11 @@
     "m": 16,
     "l": 22,
     "xl": 32,
-    "full": 9999
+    "full": 9999,
+    "keycap": 7
   },
   "spacing": {
+    "micro": 2,
     "tiny": 4,
     "small": 8,
     "medium": 12,
@@ -222,156 +224,145 @@
     "low": 0.42
   },
   "anim": {
-    "duration": {
-      "instant": 0,
-      "tiny": 60,
-      "quick": 100,
-      "fast": 120,
-      "normal": 180,
-      "standard": 200,
-      "smooth": 220,
-      "medium": 240,
-      "slow": 250,
-      "slower": 280,
-      "gentle": 300,
-      "long": 380,
-      "extended": 400,
-      "xl": 460,
-      "xxl": 600,
-      "epic": 900,
-      "ultraFast": 60,
-      "subtle": 160,
-      "shortest": 50,
-      "short3": 150,
-      "medium3": 350,
-      "long1": 450,
-      "long2": 500,
-      "long3": 550,
-      "extraLong1": 700,
-      "extraLong2": 800,
-      "extraLong4": 1000,
-      "colorFade": 500
-    },
-    "curve": {
-      "standard": [
-        0.2,
-        0.0,
-        0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "standardDecel": [
-        0.0,
-        0.0,
-        0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "standardAccel": [
-        0.3,
-        0.0,
-        1,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "emphasizedDecel": [
-        0.05,
-        0.7,
-        0.1,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "emphasizedAccel": [
-        0.3,
-        0.0,
-        0.8,
-        0.15,
-        1.0,
-        1.0
-      ],
-      "springGentle": [
-        0.22,
-        1.0,
-        0.36,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "springExpressive": [
-        0.34,
-        1.56,
-        0.64,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "emphasized": [
-        0.2,
-        0.0,
-        0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "expressiveDecelerate": [
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "expressiveAccelerate": [
-        0.4,
-        0.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "expressiveSpatial": [
-        0.3,
-        0.0,
-        0.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "colorFade": [
-        0.25,
-        0.1,
-        0.25,
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    "easing": {
-      "standard": "OutCubic",
-      "emphasized": "OutCubic",
-      "sharp": "InOutQuad",
-      "smooth": "InOutCubic",
-      "spring": "OutBack",
-      "linear": "Linear",
-      "quad": "OutQuad",
-      "inQuad": "InQuad",
-      "inCubic": "InCubic",
-      "outCubic": "OutCubic",
-      "inOutSine": "InOutSine",
-      "outBack": "OutBack",
-      "exit": "InCubic",
-      "fade": "InOutSine"
-    },
     "scale": {
       "pressed": 0.96,
       "hover": 1.02,
       "bouncePeak": 1.08,
       "popupOpen": 0.86,
       "full": 1.0
+    },
+    "presets": {
+      "instant": {
+        "duration": 0,
+        "easing": "Linear",
+        "curve": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "micro": {
+        "duration": 100,
+        "easing": "OutCubic",
+        "curve": [
+          0.0,
+          0.0,
+          0.2,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exitEasing": "InQuad"
+      },
+      "quick": {
+        "duration": 120,
+        "easing": "OutCubic",
+        "curve": [
+          0.0,
+          0.0,
+          0.2,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "standard": {
+        "duration": 200,
+        "easing": "OutCubic",
+        "curve": [
+          0.2,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "emphasized": {
+        "duration": 300,
+        "easing": "OutCubic",
+        "exitEasing": "InCubic",
+        "curve": [
+          0.05,
+          0.7,
+          0.1,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exitCurve": [
+          0.3,
+          0.0,
+          0.8,
+          0.15,
+          1.0,
+          1.0
+        ]
+      },
+      "spatial": {
+        "duration": 280,
+        "easing": "OutCubic",
+        "exitEasing": "InCubic",
+        "curve": [
+          0.05,
+          0.7,
+          0.1,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "exitCurve": [
+          0.3,
+          0.0,
+          0.8,
+          0.15,
+          1.0,
+          1.0
+        ]
+      },
+      "crossfade": {
+        "duration": 500,
+        "easing": "InOutCubic",
+        "curve": [
+          0.25,
+          0.1,
+          0.25,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ambient": {
+        "duration": 900,
+        "easing": "InOutSine",
+        "curve": [
+          0.4,
+          0.0,
+          0.2,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "continuous": {
+        "duration": 1000,
+        "easing": "Linear",
+        "curve": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "enabled": true,
+    "feature": {
+      "ripple": 400
     }
   },
   "colors": {
@@ -381,5 +372,9 @@
     "accent": "#6b4f8a",
     "success": "#a6e3a1",
     "background": "#0d0c10"
+  },
+  "border": {
+    "standard": 1,
+    "emphasis": 2
   }
 }

@@ -1,5 +1,7 @@
 {
   "omnibox": {
+    "imageSearchUpload": true,
+    "imageSearchHosts": ["catbox", "tmpfiles", "uguu", "0x0"],
     "enabled": true,
     "width": 500,
     "height": 600,
@@ -32,7 +34,16 @@
     ]
   },
   "osd": {
-    "defaultTimeoutMs": 2000
+    "volumeStep": 5,
+    "brightnessStep": 5,
+    "defaultTimeoutMs": 2000,
+    "volumeTimeoutMs": 2000,
+    "brightnessTimeoutMs": 1500,
+    "micTimeoutMs": 2000,
+    "keyboardTimeoutMs": 2000,
+    "playerctlTimeoutMs": 3000,
+    "translatorTimeoutMs": 4000,
+    "screenRecorderTimeoutMs": 3000
   },
   "clipboard": {
     "itemHeight": 64,
@@ -46,25 +57,10 @@
     "deleteAreaMargin": 14,
     "iconMargin": 10
   },
-  "calendar": {
-    "anchorGap": 2,
-    "openScaleX": 0.42,
-    "openCollapsedHeight": 0,
-    "width": 340,
-    "columns": 7,
-    "rows": 6,
-    "cellSize": 44,
-    "cellRadius": 20,
-    "headerHeight": 40,
-    "headerSize": 15,
-    "weekdaySize": 11,
-    "daySize": 13,
-    "navIconSize": 18,
-    "todayRingWidth": 1.5,
-    "footerHeight": 48,
-    "gridSpacing": 4
-  },
   "screenRecorder": {
+    "width": 1280,
+    "crf": 35,
+    "preset": "veryfast",
     "copyToClipboard": true
   },
   "audioMixer": {
@@ -122,7 +118,8 @@
     "previewHeaderY": 56,
     "previewInfoLeftMargin": 84,
     "previewInfoBottomMargin": 30,
-    "previewBottomMargin": 54
+    "previewBottomMargin": 54,
+    "carouselMoveDurationMs": 320
   },
   "keybinds": {
     "width": 1000,
@@ -150,6 +147,9 @@
     "warningColor": "#e5c07b"
   },
   "powermenu": {
+    "suspendCommand": ["systemctl", "suspend"],
+    "poweroffCommand": ["systemctl", "poweroff"],
+    "rebootCommand": ["systemctl", "reboot"],
     "buttonSize": 120,
     "buttonRadius": 24,
     "buttonIconSize": 36,
@@ -166,7 +166,8 @@
     "rebootHueOffset": 120
   },
   "musicPlayer": {
-    "shuffleOnStart": true,
+    "listOrder": "shuffle",
+    "sortDirection": "ascending",
     "ambientGlowOpacity": 0.14,
     "artRadius": 12,
     "progressHeight": 4,
@@ -216,9 +217,15 @@
     "listMargin": 18,
     "listLeftMargin": 4,
     "rowLeftMargin": 10,
-    "rowRightMargin": 14
+    "rowRightMargin": 14,
+    "buttonHeight": 36,
+    "buttonPaddingX": 16,
+    "fieldHeight": 40,
+    "fieldPaddingX": 12
   },
   "translator": {
+    "arabicTarget": "en",
+    "defaultTarget": "ar",
     "opacity": 1.0
   },
   "kdeconnect": {

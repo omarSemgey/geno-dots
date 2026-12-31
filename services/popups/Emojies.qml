@@ -113,10 +113,9 @@ Singleton {
     function copyItem(item) {
         if (!item)
             return;
-        const glyph = ServiceExternalApps.shellQuote(item.emoji);
         // Close immediately so the popup doesn't feel laggy; copy runs in background.
         root.close();
-        Quickshell.execDetached(["sh", "-c", `printf '%s' ${glyph} | wl-copy`]);
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "emoji-copy", item.emoji]);
         Qt.callLater(() => root.saveRecent(item));
     }
 
@@ -137,7 +136,7 @@ Singleton {
     Timer {
         id: filterTimer
 
-        interval: ComponentMaterial3Anim.duration.fast
+        interval: Config.timing.fastDebounce
         repeat: false
         onTriggered: root.applyFilter(root.query)
     }

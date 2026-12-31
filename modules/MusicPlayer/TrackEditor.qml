@@ -14,7 +14,7 @@ ColumnLayout {
     property var values: ({})
     signal done
 
-    spacing: Config.spacing.medium
+    spacing: Appearance.space.normal
 
     function save() {
         if (tool.running)
@@ -66,18 +66,18 @@ ColumnLayout {
 
     Text {
         text: "Edit tags"
-        color: Config.palette.cream
-        font.family: Config.musicPlayer.bodyFont
+        color: Appearance.palette.cream
+        font.family: Appearance.ui.musicPlayer.bodyFont
         font.weight: Font.Medium
-        font.pixelSize: 22
+        font.pixelSize: Appearance.font.title
     }
     RowLayout {
         Text {
             Layout.preferredWidth: 110
             text: "filename"
-            color: Config.palette.cream
-            opacity: Config.stateOpacity.muted
-            font.family: Config.musicPlayer.bodyFont
+            color: Appearance.palette.cream
+            opacity: Appearance.stateOpacity.muted
+            font.family: Appearance.ui.musicPlayer.bodyFont
         }
         MusicField {
             id: nameField
@@ -87,9 +87,9 @@ ColumnLayout {
         }
         Text {
             text: root.extension
-            color: Config.palette.cream
-            opacity: Config.stateOpacity.muted
-            font.family: Config.musicPlayer.bodyFont
+            color: Appearance.palette.cream
+            opacity: Appearance.stateOpacity.muted
+            font.family: Appearance.ui.musicPlayer.bodyFont
         }
     }
     ListView {
@@ -97,7 +97,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        spacing: 6
+        spacing: Appearance.space.tight
         boundsBehavior: Flickable.StopAtBounds
         // Keeps every field alive so Tab and typed text survive scrolling.
         cacheBuffer: 4000
@@ -110,9 +110,9 @@ ColumnLayout {
                 Layout.preferredWidth: 110
                 elide: Text.ElideRight
                 text: row.modelData
-                color: Config.palette.cream
-                opacity: Config.stateOpacity.muted
-                font.family: Config.musicPlayer.bodyFont
+                color: Appearance.palette.cream
+                opacity: Appearance.stateOpacity.muted
+                font.family: Appearance.ui.musicPlayer.bodyFont
             }
             MusicField {
                 Layout.fillWidth: true
@@ -144,7 +144,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             text: root.error
             color: ServiceColors.error
-            font.family: Config.musicPlayer.bodyFont
+            font.family: Appearance.ui.musicPlayer.bodyFont
         }
         MusicButton {
             label: "Cancel"

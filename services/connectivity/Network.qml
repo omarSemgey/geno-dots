@@ -66,6 +66,9 @@ Singleton {
     }
 
     function closeWifiQr() {
+        // The image encodes the password, so don't leave it in /tmp.
+        if (wifiQrText !== "")
+            Quickshell.execDetached(["rm", "-f", Config.paths.wifiQrCacheFile]);
         qrOpen = false;
         qrImageSource = "";
         wifiQrText = "";
@@ -117,7 +120,8 @@ Singleton {
         if (!ssid || wifiPskProc.running || wifiQrProc.running)
             return;
         root.qrSsid = ssid;
-        wifiPskProc.command = ["nmcli", "--show-secrets", "-g", "802-11-wireless-security.psk", "connection", "show", ssid];
+        // The "ok" line is printed only if nmcli succeeded; an open network succeeds with an empty password.
+        wifiPskProc.command = ["sh", "-c", "out=$(nmcli --show-secrets -g 802-11-wireless-security.psk connection show \"$1\") && printf 'ok\\n%s' \"$out\"", "sh", ssid];
         wifiPskProc.running = true;
     }
 
@@ -214,7 +218,7 @@ Singleton {
 
     Timer {
         id: savedRefresh
-        interval: ComponentMaterial3Anim.duration.fast
+        interval: Config.timing.fastDebounce
         repeat: false
         onTriggered: refreshSavedNetworks()
     }
@@ -299,8 +303,13 @@ Singleton {
             onStreamFinished: {
                 if (!root.qrOpen)
                     return;
-                root.wifiQrText = root.buildWifiPayload(root.qrSsid, text);
-                wifiQrProc.command = ["qrencode", "-t", "PNG", "-s", String(Config.bar.networkPanel.qrModuleSize), "-o", Config.paths.wifiQrCacheFile, root.wifiQrText];
+                if (!text.startsWith("ok\n")) {
+                    console.warn("Network: could not read the Wi-Fi password, no QR code generated");
+                    root.closeWifiQr();
+                    return;
+                }
+                root.wifiQrText = root.buildWifiPayload(root.qrSsid, text.slice(3));
+                wifiQrProc.command = ["qrencode", "-t", "PNG", "-s", String(Appearance.ui.bar.networkPanel.qrModuleSize), "-o", Config.paths.wifiQrCacheFile, root.wifiQrText];
                 wifiQrProc.running = true;
             }
         }

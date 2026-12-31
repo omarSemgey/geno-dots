@@ -50,7 +50,8 @@ Item {
     focus: true
     Behavior on accent {
         ColorAnimation {
-            duration: ComponentMaterial3Anim.duration.epic
+            duration: ComponentMaterial3Anim.presets.ambient.duration
+            easing.type: ComponentMaterial3Anim.presets.ambient.easing
         }
     }
 
@@ -275,7 +276,8 @@ Item {
             target: stage
             property: "infoOpacity"
             to: 0
-            duration: ComponentMaterial3Anim.duration.slow
+            duration: ComponentMaterial3Anim.presets.emphasized.duration
+            easing.type: ComponentMaterial3Anim.presets.emphasized.easing
         }
         ScriptAction {
             script: stage.shown = stage.snapshot()
@@ -284,7 +286,8 @@ Item {
             target: stage
             property: "infoOpacity"
             to: 1
-            duration: ComponentMaterial3Anim.duration.extended
+            duration: ComponentMaterial3Anim.presets.spatial.duration
+            easing.type: ComponentMaterial3Anim.presets.spatial.easing
         }
         ScriptAction {
             script: stage.bgOn = true
@@ -358,12 +361,13 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: cfg.musicPlayer.searchRadius
-            color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.indicator)
-            border.width: 1
-            border.color: input.activeFocus ? Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, cfg.stateOpacity.focusRing) : Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.focus)
+            color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.indicator)
+            border.width: Appearance.border.standard
+            border.color: input.activeFocus ? Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, Appearance.stateOpacity.focusRing) : Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.focus)
             Behavior on border.color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -372,18 +376,18 @@ Item {
                     fill: parent
                     margins: cfg.musicPlayer.searchMargin
                 }
-                spacing: cfg.spacing.medium
+                spacing: Appearance.space.normal
 
                 Rectangle {
                     Layout.preferredWidth: cfg.musicPlayer.searchIconBox
                     Layout.preferredHeight: cfg.musicPlayer.searchIconBox
                     radius: cfg.musicPlayer.searchIconRadius
-                    color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, cfg.stateOpacity.hoverStrong)
+                    color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, Appearance.stateOpacity.hoverStrong)
                     Text {
                         anchors.centerIn: parent
                         text: bar.icon
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.mediumTitle.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.mediumTitle.size
                         color: Qt.lighter(bar.accent, cfg.musicPlayer.accentLightenStrong)
                     }
                 }
@@ -394,9 +398,9 @@ Item {
                     focus: true
                     color: stage.bone
                     font.family: cfg.musicPlayer.bodyFont
-                    font.pixelSize: cfg.typography.meta.size
+                    font.pixelSize: Appearance.typography.meta.size
                     placeholderText: bar.placeholder
-                    placeholderTextColor: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.medium)
+                    placeholderTextColor: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.medium)
                     selectionColor: bar.accent
                     selectedTextColor: stage.bone
                     selectByMouse: true
@@ -426,20 +430,21 @@ Item {
                     Layout.preferredWidth: cfg.musicPlayer.searchIconBox
                     Layout.preferredHeight: cfg.musicPlayer.searchIconBox
                     radius: cfg.musicPlayer.searchIconRadius
-                    color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, actionArea.containsMouse ? cfg.stateOpacity.focusRing : cfg.stateOpacity.hoverStrong)
+                    color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, actionArea.containsMouse ? Appearance.stateOpacity.focusRing : Appearance.stateOpacity.hoverStrong)
                     Text {
                         id: actionGlyph
                         anchors.centerIn: parent
                         text: bar.actionIcon
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.mediumTitle.size
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.mediumTitle.size
                         color: Qt.lighter(bar.accent, cfg.musicPlayer.accentLightenStrong)
                         RotationAnimation on rotation {
-                            running: bar.busy
+                            running: ComponentMaterial3Anim.enabled && bar.busy
                             loops: Animation.Infinite
                             from: 0
                             to: 360
-                            duration: 900
+                            duration: ComponentMaterial3Anim.presets.continuous.duration
+                            easing.type: ComponentMaterial3Anim.presets.continuous.easing
                             onRunningChanged: if (!running)
                                 actionGlyph.rotation = 0
                         }
@@ -463,7 +468,8 @@ Item {
         opacity: stage.bgOn ? cfg.musicPlayer.ambientGlowOpacity : 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.epic
+                duration: ComponentMaterial3Anim.presets.ambient.duration
+                easing.type: ComponentMaterial3Anim.presets.ambient.easing
             }
         }
     }
@@ -488,7 +494,8 @@ Item {
         opacity: stage.bgOn && stage.shown && stage.shown.cover ? 0.55 : 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.epic
+                duration: ComponentMaterial3Anim.presets.ambient.duration
+                easing.type: ComponentMaterial3Anim.presets.ambient.easing
             }
         }
     }
@@ -497,11 +504,11 @@ Item {
         gradient: Gradient {
             GradientStop {
                 position: 0
-                color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, cfg.stateOpacity.scrim)
+                color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, Appearance.stateOpacity.scrim)
             }
             GradientStop {
                 position: 1
-                color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, cfg.stateOpacity.onSurfaceStrong)
+                color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, Appearance.stateOpacity.onSurfaceStrong)
             }
         }
     }
@@ -527,10 +534,11 @@ Item {
                     width: parent.width * 0.5
                     height: Math.max(2, (ServiceCava.bars[parent.index] || 0) / 100 * parent.height * 0.95)
                     color: stage.accent
-                    opacity: cfg.stateOpacity.muted
+                    opacity: Appearance.stateOpacity.muted
                     Behavior on height {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.tiny
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
                 }
@@ -606,7 +614,8 @@ Item {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.epic
+                    duration: ComponentMaterial3Anim.presets.ambient.duration
+                    easing.type: ComponentMaterial3Anim.presets.ambient.easing
                 }
             }
         }
@@ -621,8 +630,8 @@ Item {
             scale: stage.backend.playing ? 1 : 0.94
             Behavior on scale {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.epic
-                    easing.type: ComponentMaterial3Anim.easing.outCubic
+                    duration: ComponentMaterial3Anim.presets.ambient.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
         }
@@ -655,7 +664,7 @@ Item {
                 elide: Text.ElideRight
                 text: stage.shown ? stage.shown.artist : ""
                 color: stage.bone
-                opacity: cfg.stateOpacity.soft
+                opacity: Appearance.stateOpacity.soft
                 font.family: cfg.musicPlayer.bodyFont
                 font.weight: Font.Light
                 font.pixelSize: Math.max(16, stage.width * 0.017)
@@ -668,13 +677,14 @@ Item {
                 opacity: ServiceLyrics.hasLyrics ? 1 : 0
                 Behavior on height {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
-                        easing.type: ComponentMaterial3Anim.easing.outCubic
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                     }
                 }
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
 
@@ -710,12 +720,14 @@ Item {
                         font.pixelSize: Math.max(16, stage.width * (current ? 0.0165 : 0.0135))
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.slow
+                                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                                easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                             }
                         }
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.slow
+                                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                                easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                             }
                         }
                     }
@@ -727,7 +739,7 @@ Item {
                 elide: Text.ElideRight
                 text: stage.backend.nextTitle ? "Next: " + stage.backend.nextTitle : ""
                 color: stage.bone
-                opacity: cfg.stateOpacity.selectedBorder
+                opacity: Appearance.stateOpacity.selectedBorder
                 font.family: cfg.musicPlayer.bodyFont
                 font.weight: Font.Light
                 font.pixelSize: Math.max(13, stage.width * 0.01)
@@ -740,7 +752,7 @@ Item {
         visible: !stage.backend.hasTrack
         text: stage.backend.emptyText
         color: stage.bone
-        opacity: cfg.stateOpacity.subtle
+        opacity: Appearance.stateOpacity.subtle
         font.family: cfg.musicPlayer.titleFont
         font.pixelSize: Math.max(32, stage.width * 0.03)
     }
@@ -759,7 +771,8 @@ Item {
         opacity: stage.idle ? 0 : 1
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.tiny
+                duration: ComponentMaterial3Anim.presets.micro.duration
+                easing.type: ComponentMaterial3Anim.presets.micro.easing
             }
         }
 
@@ -772,9 +785,9 @@ Item {
             width: cfg.musicPlayer.controlButtonWidth
             text: stage.fmt(stage.shownPosition)
             color: stage.bone
-            opacity: cfg.stateOpacity.soft
+            opacity: Appearance.stateOpacity.soft
             font.family: cfg.musicPlayer.bodyFont
-            font.pixelSize: cfg.typography.meta.size
+            font.pixelSize: Appearance.typography.meta.size
         }
         Row {
             id: btns
@@ -869,12 +882,12 @@ Item {
             width: iconW + (revealed ? sliderW : 0)
             height: parent.height
             visible: !!stage.backend && stage.backend.hasTrack && (stage.backend.hasVolume === undefined || stage.backend.hasVolume || stage.backend.volume !== undefined)
-            opacity: stage.backend && stage.backend.hasVolume === false ? cfg.stateOpacity.disabled : 1
+            opacity: stage.backend && stage.backend.hasVolume === false ? Appearance.stateOpacity.disabled : 1
 
             Behavior on width {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
-                    easing.type: ComponentMaterial3Anim.easing.outCubic
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
@@ -907,7 +920,8 @@ Item {
                 opacity: volCtl.revealed ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.fast
+                        duration: ComponentMaterial3Anim.presets.quick.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                     }
                 }
 
@@ -916,7 +930,7 @@ Item {
                     width: volCtl.sliderW - volCtl.knob
                     height: cfg.musicPlayer.progressTrackHeight
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.hover)
+                    color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.hover)
 
                     Rectangle {
                         height: parent.height
@@ -978,7 +992,7 @@ Item {
             id: track
             anchors {
                 left: volCtl.right
-                leftMargin: cfg.spacing.medium
+                leftMargin: Appearance.space.normal
                 right: listBtn.left
                 rightMargin: cfg.musicPlayer.trackRightMargin
                 verticalCenter: parent.verticalCenter
@@ -988,7 +1002,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: cfg.musicPlayer.progressTrackHeight
-                color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.hover)
+                color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.hover)
                 Rectangle {
                     height: parent.height
                     color: stage.bone
@@ -1078,21 +1092,22 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: stage.fmt(stage.backend.duration)
             color: stage.bone
-            opacity: cfg.stateOpacity.soft
+            opacity: Appearance.stateOpacity.soft
             font.family: cfg.musicPlayer.bodyFont
-            font.pixelSize: cfg.typography.meta.size
+            font.pixelSize: Appearance.typography.meta.size
         }
     }
 
     Rectangle {
         id: scrim
         anchors.fill: parent
-        color: Qt.rgba(colors.shadow.r, colors.shadow.g, colors.shadow.b, cfg.stateOpacity.soft)
+        color: Qt.rgba(colors.shadow.r, colors.shadow.g, colors.shadow.b, Appearance.stateOpacity.soft)
         opacity: stage.listOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
         MouseArea {
@@ -1107,21 +1122,22 @@ Item {
         width: Math.min(stage.width * cfg.musicPlayer.listWidthRatio, cfg.musicPlayer.listMaxWidth)
         height: stage.height * 0.78
         radius: cfg.musicPlayer.cardInnerRadius
-        color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, stage.page === "list" ? cfg.opacity : 1)
-        border.width: 1
-        border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.focus)
+        color: Qt.rgba(colors.surface.r, colors.surface.g, colors.surface.b, stage.page === "list" ? Appearance.opacity : 1)
+        border.width: Appearance.border.standard
+        border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.focus)
         opacity: stage.listOpen ? 1 : 0
         scale: stage.listOpen ? 1 : 0.96
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
         Behavior on scale {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.slow
-                easing.type: ComponentMaterial3Anim.easing.outCubic
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
 
@@ -1160,7 +1176,7 @@ Item {
                 fill: parent
                 margins: cfg.musicPlayer.listMargin
             }
-            spacing: cfg.spacing.medium
+            spacing: Appearance.space.normal
 
             SongSearch {
                 id: search
@@ -1183,9 +1199,9 @@ Item {
                 Layout.leftMargin: cfg.musicPlayer.listLeftMargin
                 text: stage.results.length + (stage.results.length === 1 ? " song" : " songs")
                 color: stage.bone
-                opacity: cfg.stateOpacity.scrimStrong
+                opacity: Appearance.stateOpacity.scrimStrong
                 font.family: cfg.musicPlayer.bodyFont
-                font.pixelSize: cfg.typography.captionLarge.size
+                font.pixelSize: Appearance.typography.captionLarge.size
             }
 
             ListView {
@@ -1238,9 +1254,9 @@ Item {
                     }
                     height: cfg.musicPlayer.listRowHeight
                     radius: cfg.musicPlayer.listRowRadius
-                    color: current ? Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, cfg.stateOpacity.hoverStrong) : (selected ? Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.highlight) : "transparent")
+                    color: current ? Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, Appearance.stateOpacity.hoverStrong) : (selected ? Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.highlight) : "transparent")
                     border.width: selected ? 1 : 0
-                    border.color: Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, cfg.stateOpacity.focusRing)
+                    border.color: Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, Appearance.stateOpacity.focusRing)
 
                     RowLayout {
                         anchors {
@@ -1248,7 +1264,7 @@ Item {
                             leftMargin: cfg.musicPlayer.rowLeftMargin + 22
                             rightMargin: cfg.musicPlayer.rowRightMargin + 30
                         }
-                        spacing: cfg.spacing.medium
+                        spacing: Appearance.space.normal
 
                         ClippingRectangle {
                             Layout.preferredWidth: cfg.musicPlayer.controlIconBox
@@ -1265,14 +1281,14 @@ Item {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 2
+                            spacing: Appearance.space.micro
                             Text {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 text: row.modelData.title
                                 color: row.current ? Qt.lighter(stage.accent, cfg.musicPlayer.accentLightenStrong) : stage.bone
-                                font.family: cfg.musicPlayer.bodyFont
-                                font.pixelSize: cfg.typography.bodyLarge.size
+                                font.family: cfg.musicPlayer.titleFont
+                                font.pixelSize: Appearance.typography.bodyLarge.size
                                 font.weight: Font.Medium
                             }
                             Text {
@@ -1280,9 +1296,9 @@ Item {
                                 elide: Text.ElideRight
                                 text: row.modelData.artist
                                 color: stage.bone
-                                opacity: cfg.stateOpacity.muted
+                                opacity: Appearance.stateOpacity.muted
                                 font.family: cfg.musicPlayer.bodyFont
-                                font.pixelSize: cfg.typography.labelMedium.size
+                                font.pixelSize: Appearance.typography.labelMedium.size
                                 font.weight: Font.Light
                             }
                         }
@@ -1305,8 +1321,8 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "\uDB80\uDDDD"
-                            font.family: cfg.appearance.materialIconFont
-                            font.pixelSize: cfg.typography.mediumTitle.size
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.typography.mediumTitle.size
                             color: stage.bone
                             opacity: rowHover.hovered || row.selected ? 0.55 : 0
                         }
@@ -1335,12 +1351,12 @@ Item {
                         height: 32
                         radius: 16
                         visible: (rowHover.hovered || row.selected) && stage.dragFrom < 0
-                        color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, dotsArea.containsMouse ? cfg.stateOpacity.hover : 0)
+                        color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, dotsArea.containsMouse ? Appearance.stateOpacity.hover : 0)
                         Text {
                             anchors.centerIn: parent
                             text: "\uDB80\uDDD9"
-                            font.family: cfg.appearance.materialIconFont
-                            font.pixelSize: cfg.typography.mediumTitle.size
+                            font.family: Appearance.materialIconFont
+                            font.pixelSize: Appearance.typography.mediumTitle.size
                             color: stage.bone
                         }
                         MouseArea {
@@ -1372,8 +1388,8 @@ Item {
             height: menuColumn.height + 12
             radius: cfg.musicPlayer.listRowRadius
             color: colors.surface
-            border.width: 1
-            border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, cfg.stateOpacity.focus)
+            border.width: Appearance.border.standard
+            border.color: Qt.rgba(stage.bone.r, stage.bone.g, stage.bone.b, Appearance.stateOpacity.focus)
             Column {
                 id: menuColumn
                 x: 6
@@ -1386,14 +1402,14 @@ Item {
                         width: menuColumn.width
                         height: 40
                         radius: cfg.musicPlayer.controlIconRadius
-                        color: Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, entry.containsMouse ? cfg.stateOpacity.hoverStrong : 0)
+                        color: Qt.rgba(stage.accent.r, stage.accent.g, stage.accent.b, entry.containsMouse ? Appearance.stateOpacity.hoverStrong : 0)
                         Text {
                             x: 12
                             anchors.verticalCenter: parent.verticalCenter
                             text: parent.modelData.label
                             color: stage.bone
                             font.family: cfg.musicPlayer.bodyFont
-                            font.pixelSize: cfg.typography.bodyLarge.size
+                            font.pixelSize: Appearance.typography.bodyLarge.size
                         }
                         MouseArea {
                             id: entry

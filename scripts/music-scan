@@ -4,11 +4,24 @@ set -euo pipefail
 
 dir="$1"
 cache="$2"
+
+# Do not replace a valid index with an empty one when the configured library
+# is missing or inaccessible. `find` can also fail part-way through a scan, so
+# collect its output separately and check its exit status before touching the
+# cache index.
+if [[ ! -d "$dir" || ! -r "$dir" || ! -x "$dir" ]]; then
+  printf 'music-scan: music directory is missing or not readable: %s\n' "$dir" >&2
+  exit 2
+fi
+
 mkdir -p "$cache"
 index="$cache/music-index.tsv"
 tmp="$cache/.music-index.$$.tsv"
+files_tmp="$cache/.music-files.$$.list"
+cleanup() { rm -f "$tmp" "$files_tmp"; }
+trap cleanup EXIT
+trap 'exit 143' TERM INT
 : > "$tmp"
-trap 'rm -f "$tmp"; exit 143' TERM INT
 
 LOW=(nice -n 19)
 command -v ionice >/dev/null 2>&1 && LOW=(ionice -c 3 nice -n 19)
@@ -24,7 +37,11 @@ if [ -f "$index" ]; then
 fi
 
 files=()
-while IFS= read -r -d $'\0' f; do files+=("$f"); done < <("${LOW[@]}" find -L "$dir" -type f \( -iname '*.mp3' -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.aac' \) -print0 2>/dev/null)
+if ! "${LOW[@]}" find -L "$dir" -type f \( -iname '*.mp3' -o -iname '*.flac' -o -iname '*.wav' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.aac' \) -print0 > "$files_tmp"; then
+  printf 'music-scan: failed while reading the music directory; keeping the previous index\n' >&2
+  exit 3
+fi
+mapfile -d '' -t files < "$files_tmp"
 
 total=${#files[@]}
 done=0
@@ -74,5 +91,5 @@ for f in "${files[@]}"; do
   printf 'progress\t%d\t%d\n' "$done" "$total"
 done
 
-mv "$tmp" "$index"
+mv -f "$tmp" "$index"
 printf 'done\n'

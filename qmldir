@@ -54,6 +54,7 @@ singleton ServiceEmojies 1.0 services/popups/Emojies.qml
 singleton ServiceKeybinds 1.0 services/popups/Keybinds.qml
 singleton ServiceOsd 1.0 services/popups/Osd.qml
 singleton ServicePowerMenu 1.0 services/popups/PowerMenu.qml
+singleton ServiceSettings 1.0 services/popups/Settings.qml
 singleton ServiceTranslator 1.0 services/popups/Translator.qml
 singleton ServiceBattery 1.0 services/power/Battery.qml
 singleton ServiceBrightness 1.0 services/power/Brightness.qml
@@ -107,7 +108,6 @@ ModuleSystemUsage 1.0 modules/bar/components/SystemUsage.qml
 ModuleVolume 1.0 modules/bar/components/Volume.qml
 ModuleWorkspace 1.0 modules/bar/components/Workspace.qml
 ModuleWorkspaces 1.0 modules/bar/components/Workspaces.qml
-ModuleCalendar 1.0 modules/calendar/Calendar.qml
 ModuleClipboard 1.0 modules/clipboard/Clipboard.qml
 ModuleControlCenter 1.0 modules/controlcenter/ControlCenter.qml
 ModuleControlCenterView 1.0 modules/controlcenter/ControlCenterView.qml
@@ -133,6 +133,8 @@ ModuleVolumeOSD 1.0 modules/osd/VolumeOSD.qml
 ModuleVolumeOsdView 1.0 modules/osd/VolumeOsdView.qml
 ModulePowerMenu 1.0 modules/powermenu/PowerMenu.qml
 ModulePowerMenuView 1.0 modules/powermenu/PowerMenuView.qml
+ModuleSettings 1.0 modules/settings/Settings.qml
+ModuleSettingsView 1.0 modules/settings/SettingsView.qml
 ModuleTranslator 1.0 modules/translator/Translator.qml
 ModuleShellPreview 1.0 modules/wallpaperSelector/ShellPreview.qml
 ModuleWallpaperBackdrop 1.0 modules/wallpaperSelector/WallpaperBackdrop.qml

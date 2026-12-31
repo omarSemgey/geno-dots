@@ -89,17 +89,28 @@ Singleton {
         }
     }
 
-    function finish(job, text) {
-        let c = false;
+    function finish(job, text, exitCode, errorText) {
+        if (exitCode !== 0) {
+            delete pending[job.key];
+            console.warn("Wallpaper palette: generation failed (exit " + exitCode + ")" + (errorText ? ": " + errorText.trim().slice(0, 300) : ""));
+            pump();
+            return;
+        }
         try {
             const parsed = JSON.parse(text);
-            if (parsed && parsed.primary)
-                c = parsed;
-        } catch (e) {}
-        cache[job.key] = c;
-        delete pending[job.key];
-        version++;
-        pump();
+            if (!parsed || typeof parsed !== "object" || !parsed.primary)
+                throw new Error("Matugen returned an invalid palette");
+            cache[job.key] = parsed;
+            delete pending[job.key];
+            version++;
+            pump();
+        } catch (e) {
+            // Do not cache a transient/invalid response as `false`: that would
+            // make this wallpaper/variant permanently unrequestable this run.
+            delete pending[job.key];
+            console.warn("Wallpaper palette: " + e.message);
+            pump();
+        }
     }
 
     function currentItem() {
@@ -169,23 +180,31 @@ Singleton {
         property var job: null
         property string out: ""
         property bool gotOut: false
+        property bool gotError: false
         property bool gotExit: false
+        property int exitCode: -1
+        property string errorOutput: ""
         readonly property bool busy: job !== null
 
         function start(j) {
             job = j;
             out = "";
             gotOut = false;
+            gotError = false;
             gotExit = false;
+            exitCode = -1;
+            errorOutput = "";
             exec(["wallpaper-cache", "palette", j.path, String(j.index)]);
         }
 
         function maybeDone() {
-            if (!gotOut || !gotExit)
+            if (!gotOut || !gotError || !gotExit)
                 return;
             const j = job;
+            const code = exitCode;
+            const error = errorOutput;
             job = null;
-            root.finish(j, out);
+            root.finish(j, out, code, error);
         }
 
         stdout: StdioCollector {
@@ -195,7 +214,15 @@ Singleton {
                 w.maybeDone();
             }
         }
-        onExited: {
+        stderr: StdioCollector {
+            onStreamFinished: {
+                w.errorOutput = text;
+                w.gotError = true;
+                w.maybeDone();
+            }
+        }
+        onExited: code => {
+            w.exitCode = code;
             w.gotExit = true;
             w.maybeDone();
         }

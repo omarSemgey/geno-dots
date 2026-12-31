@@ -1,4 +1,5 @@
 {
+  "historyLimit": 100,
   "popupWidth": 340,
   "timeoutMs": 7000,
   "spacing": 8,

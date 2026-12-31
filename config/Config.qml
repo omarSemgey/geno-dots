@@ -3,11 +3,14 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "UserConfig.js" as UserConfig
+import "UserConfigOptions.js" as UserConfigOptions
 
 Singleton {
     id: root
 
-    // --- JSON data (full files + optional user.json overrides) ---
+    // Internal defaults, user overrides and generated Matugen output have separate owners.
+    // user.json is normalized/validated by UserConfig.js before it reaches consumers.
     property var rawAppearanceData: ({})
     property var rawBarData: ({})
     property var rawUiData: ({})
@@ -16,19 +19,36 @@ Singleton {
     property var rawPathsData: ({})
     property var rawServicesData: ({})
     property var rawColorsData: ({})
-    property var userData: ({})
+    property var userData: null
 
-    // user.json is grouped by purpose. _normalizeUserData maps those friendly
-    // groups onto the layout of the source JSON files before merging.
-    readonly property var effectiveUserData: _normalizeUserData(userData)
+    property var loadedDefaults: ({})
+    property var warnedConfigMessages: ({})
+    readonly property bool defaultsReady: ["appearance", "bar", "ui", "modules", "notifications", "paths", "services"].every(name => loadedDefaults[name] === true)
 
-    readonly property var appearanceData: _deepMerge(rawAppearanceData, effectiveUserData.appearance)
-    readonly property var barData: _deepMerge(rawBarData, effectiveUserData.bar)
-    readonly property var uiData: _deepMerge(rawUiData, effectiveUserData.ui)
-    readonly property var modulesData: _deepMerge(rawModulesData, effectiveUserData.modules)
-    readonly property var notificationsData: _deepMerge(rawNotificationsData, effectiveUserData.notifications)
-    readonly property var pathsData: _deepMerge(rawPathsData, effectiveUserData.paths)
-    readonly property var servicesData: _deepMerge(rawServicesData, effectiveUserData.services)
+    function _warnConfig(message) {
+        if (warnedConfigMessages[message])
+            return;
+        const next = Object.assign({}, warnedConfigMessages);
+        next[message] = true;
+        warnedConfigMessages = next;
+        console.warn("Config", message);
+    }
+
+    readonly property var normalizedUserData: UserConfig.normalize(userData, message => root._warnConfig(message))
+    // Validate against the intentionally curated public surface, not every
+    // private implementation value in the internal defaults. The generator
+    // keeps this allowlist and the editor schema in sync.
+    readonly property var effectiveUserData: defaultsReady
+        ? UserConfig.validate(normalizedUserData, UserConfigOptions.publicDefaults, message => root._warnConfig(message))
+        : ({})
+
+    readonly property var appearanceData: UserConfig.deepMerge(rawAppearanceData, effectiveUserData.appearance)
+    readonly property var barData: UserConfig.deepMerge(rawBarData, effectiveUserData.bar)
+    readonly property var uiData: UserConfig.deepMerge(rawUiData, effectiveUserData.ui)
+    readonly property var modulesData: UserConfig.deepMerge(rawModulesData, effectiveUserData.modules)
+    readonly property var notificationsData: UserConfig.deepMerge(rawNotificationsData, effectiveUserData.notifications)
+    readonly property var pathsData: UserConfig.deepMerge(rawPathsData, effectiveUserData.paths)
+    readonly property var servicesData: UserConfig.deepMerge(rawServicesData, effectiveUserData.services)
 
     // The live matugen theme. ServiceColors applies this to the singleton
     // palette; it is plain JSON under config/ like every other config file.
@@ -39,6 +59,10 @@ Singleton {
             return p;
         if (p.startsWith("~/"))
             return `${Quickshell.env("HOME")}/${p.slice(2)}`;
+        if (p === "$XDG_CONFIG_HOME")
+            return root._cfgHome();
+        if (p.startsWith("$XDG_CONFIG_HOME/"))
+            return `${root._cfgHome()}/${p.slice("$XDG_CONFIG_HOME/".length)}`;
         return p;
     }
 
@@ -46,333 +70,6 @@ Singleton {
         const home = Quickshell.env("HOME");
         const xdg = Quickshell.env("XDG_CONFIG_HOME");
         return (xdg && xdg.length > 0) ? xdg : `${home}/.config`;
-    }
-
-    // Recursively overlay user.json onto a full config file. Arrays are replaced
-    // wholesale, and _comment keys are documentation only.
-    function _deepMerge(base, override) {
-        if (!override || typeof override !== "object" || Array.isArray(override))
-            return base ?? {};
-        const out = Object.assign({}, base ?? {});
-        for (const key of Object.keys(override)) {
-            if (key.startsWith("_"))
-                continue;
-            const ov = override[key];
-            const bv = out[key];
-            if (ov && typeof ov === "object" && !Array.isArray(ov) && bv && typeof bv === "object" && !Array.isArray(bv))
-                out[key] = _deepMerge(bv, ov);
-            else if (ov !== undefined)
-                out[key] = ov;
-        }
-        return out;
-    }
-
-    function _mergeSection(out, section, value) {
-        if (value && typeof value === "object" && !Array.isArray(value))
-            out[section] = _deepMerge(out[section] ?? {}, value);
-    }
-
-    function _mapKeys(source, mapping, target) {
-        if (!source || typeof source !== "object" || Array.isArray(source))
-            return;
-        for (const key of Object.keys(source)) {
-            if (key.startsWith("_"))
-                continue;
-            const dest = mapping[key] ?? key;
-            if (dest && source[key] !== undefined)
-                target[dest] = source[key];
-        }
-    }
-
-    // Return a copy with friendly user.json names translated back to the
-    // canonical names the config files and views use.
-    function _renameKeys(source, mapping) {
-        if (!source || typeof source !== "object" || Array.isArray(source))
-            return source;
-        const out = {};
-        for (const key of Object.keys(source)) {
-            if (key.startsWith("_"))
-                continue;
-            out[mapping[key] ?? key] = source[key];
-        }
-        return out;
-    }
-
-    // Translate the semantic user.json layout into the source-file layout.
-    // Old group names remain accepted so hand-added live keys keep working.
-    function _normalizeUserData(d) {
-        const src = d && typeof d === "object" ? d : {};
-        const out = {};
-
-        const appearance = Object.assign({}, src.appearance ?? {});
-        if (appearance.musicListBackgroundOpacity !== undefined) {
-            appearance.opacity = appearance.musicListBackgroundOpacity;
-            delete appearance.musicListBackgroundOpacity;
-        }
-        if (appearance.animation) {
-            const animation = Object.assign({}, appearance.animation);
-            if (animation.durations) {
-                animation.duration = animation.durations;
-                delete animation.durations;
-            }
-            appearance.anim = animation;
-            delete appearance.animation;
-        }
-        if (appearance.radius)
-            appearance.radius = _renameKeys(appearance.radius, {
-                extraSmall: "xs",
-                medium: "m",
-                large: "l",
-                extraLarge: "xl"
-            });
-        _mergeSection(out, "appearance", appearance);
-        _mergeSection(out, "bar", src.bar);
-        _mergeSection(out, "notifications", src.notifications);
-        _mergeSection(out, "paths", src.paths);
-        _mergeSection(out, "services", src.services);
-        _mergeSection(out, "modules", src.modules);
-        _mergeSection(out, "ui", src.ui);
-
-        // Control center widget names -> flat ui.json controlCenter keys.
-        if (src.controlCenter && typeof src.controlCenter === "object") {
-            const cc = {};
-            for (const key of Object.keys(src.controlCenter)) {
-                if (key === "_comment" || key === "widgets")
-                    continue;
-                cc[key] = src.controlCenter[key];
-            }
-            const widgetMaps = {
-                header: {
-                    cardHeight: "headerCardHeight",
-                    headerCardHeight: "headerCardHeight",
-                    avatarSize: "headerAvatarLarge",
-                    profileAvatarSize: "headerAvatarLarge",
-                    avatarRadius: "headerAvatarLargeRadius",
-                    profileAvatarRadius: "headerAvatarLargeRadius",
-                    timeSize: "headerTimeSize",
-                    timeFontSize: "headerTimeSize",
-                    dateSize: "headerDateSize",
-                    dateFontSize: "headerDateSize",
-                    subNameSize: "headerSubNameSize",
-                    quoteFontSize: "headerSubNameSize",
-                    sleepButtonSize: "sleepButtonSize",
-                    sleepButtonRadius: "sleepButtonRadius",
-                    sleepButtonIconSize: "sleepButtonIconSize",
-                    sleepButtonIconHorizontalOffset: "sleepButtonIconHorizontalOffset"
-                },
-                quickSettings: {
-                    toggleSize: "toggleSize",
-                    buttonSize: "toggleSize",
-                    toggleRadius: "toggleRadius",
-                    buttonRadius: "toggleRadius",
-                    toggleIconSize: "toggleIconSize",
-                    buttonIconSize: "toggleIconSize",
-                    sliderHeight: "sliderHeight",
-                    sliderTrackHeight: "sliderHeight",
-                    sliderRadius: "sliderRadius",
-                    sliderTrackRadius: "sliderRadius",
-                    cardHeight: "toggleCardHeight",
-                    iconExtra: "toggleIconExtra",
-                    buttonIconExtra: "toggleIconExtra",
-                    statusSize: "toggleStatusSize",
-                    statusFontSize: "toggleStatusSize"
-                },
-                stats: {
-                    height: "statsHeight",
-                    cardHeight: "statsHeight",
-                    iconSize: "statsIconSize",
-                    trackHeight: "statsTrackHeight",
-                    progressTrackHeight: "statsTrackHeight",
-                    trackRadius: "statsTrackRadius",
-                    progressTrackRadius: "statsTrackRadius",
-                    spacing: "statsSpacing",
-                    contentSpacing: "statsSpacing",
-                    dividerHeight: "statsDividerHeight"
-                },
-                media: {
-                    artSize: "mediaArtSize",
-                    albumArtSize: "mediaArtSize",
-                    artTitleSize: "mediaArtTitleSize",
-                    albumArtTitleSize: "mediaArtTitleSize",
-                    controlSpacing: "mediaControlSpacing",
-                    buttonSpacing: "mediaControlSpacing",
-                    subSize: "mediaSubSize",
-                    subtitleFontSize: "mediaSubSize",
-                    buttonSmall: "mediaButtonSmall",
-                    smallButtonSize: "mediaButtonSmall",
-                    buttonLarge: "mediaButtonLarge",
-                    largeButtonSize: "mediaButtonLarge",
-                    listItemHeight: "mediaListItemHeight",
-                    listRowHeight: "mediaListItemHeight",
-                    rowHeight: "mediaRowHeight",
-                    infoRowHeight: "mediaRowHeight",
-                    cardMargin: "mediaCardMargin"
-                },
-                notifications: {
-                    cardPadding: "notificationCardPadding",
-                    maxHeight: "notificationMaxHeight",
-                    maxCardHeight: "notificationMaxHeight",
-                    itemMargin: "notificationItemMargin",
-                    rowMargin: "notificationItemMargin",
-                    emptySize: "notificationEmptySize",
-                    emptyStateIconSize: "notificationEmptySize"
-                },
-                menus: {
-                    // Short names are kept for compatibility; the long names
-                    // below are the ones documented in user.json.
-                    spacing: "menuSpacing",
-                    optionHeight: "menuOptionHeight",
-                    marginH: "menuMarginH",
-                    marginV: "menuMarginV",
-                    rowMarginH: "menuRowMarginH",
-                    sectionSpacing: "menuSpacing",
-                    optionRowHeight: "menuOptionHeight",
-                    outerHorizontalMargin: "menuMarginH",
-                    outerVerticalMargin: "menuMarginV",
-                    optionHorizontalMargin: "menuRowMarginH",
-                    selectorSize: "menuSelectorSize",
-                    selectorActiveRadius: "menuSelectorActiveRadius",
-                    selectorIconSize: "menuSelectorIconSize",
-                    selectorTitleSize: "menuSelectorTitleSize",
-                    selectorSubtitleSize: "menuSelectorSubtitleSize",
-                    selectorChevronSize: "menuSelectorChevronSize",
-                    selectorSpacing: "menuSelectorSpacing",
-                    selectorTextSpacing: "menuSelectorTextSpacing",
-                    selectorHeight: "menuSelectorHeight",
-                    expandedHeight: "menuExpandedHeight",
-                    optionIconSize: "menuOptionIconSize",
-                    optionTextSize: "menuOptionTextSize",
-                    optionSpacing: "menuOptionSpacing"
-                }
-            };
-            const widgets = src.controlCenter.widgets ?? {};
-            for (const group of Object.keys(widgetMaps))
-                _mapKeys(widgets[group], widgetMaps[group], cc);
-            _mergeSection(out, "ui", {
-                controlCenter: cc
-            });
-        }
-
-        // One popups group: shared popup styling + each popup widget.
-        if (src.popups && typeof src.popups === "object") {
-            const popupNames = ["omnibox", "clipboard", "emojies", "keybinds", "translator", "wallpaperSelector", "powermenu"];
-            const popupWindowMap = {
-                omniboxWidth: "omniboxWidth",
-                keybindsHeight: "keybindsHeight",
-                width: "omniboxWidth",
-                height: "keybindsHeight"
-            };
-            const uiPopup = {};
-            const uiWindow = {};
-            const uiPanel = {};
-            const modules = {};
-            const applyPopupValue = function (key, value) {
-                if (key.startsWith("_") || value === undefined)
-                    return;
-                if (popupNames.indexOf(key) >= 0)
-                    _mergeSection(modules, key, value);
-                else if (popupWindowMap[key])
-                    uiWindow[popupWindowMap[key]] = value;
-                else if ((key === "panels" || key === "dropdownPanels") && value && typeof value === "object")
-                    _mapKeys(value, {
-                        networkDropdownWidth: "networkWidth",
-                        networkDropdownHeight: "networkImplicitHeight",
-                        bluetoothDropdownHeight: "bluetoothImplicitHeight"
-                    }, uiPanel);
-                else
-                    uiPopup[key] = value;
-            };
-
-            for (const key of Object.keys(src.popups)) {
-                if (key === "general" || key === "window")
-                    continue;
-                applyPopupValue(key, src.popups[key]);
-            }
-            if (src.popups.general && typeof src.popups.general === "object")
-                for (const key of Object.keys(src.popups.general))
-                    applyPopupValue(key, src.popups.general[key]);
-            if (src.popups.window && typeof src.popups.window === "object")
-                for (const key of Object.keys(src.popups.window))
-                    applyPopupValue(key, src.popups.window[key]);
-
-            _mergeSection(out, "ui", {
-                popup: uiPopup,
-                window: uiWindow,
-                panel: uiPanel
-            });
-            for (const name of popupNames) {
-                if (!modules[name])
-                    continue;
-                const section = {};
-                section[name] = modules[name];
-                _mergeSection(out, "modules", section);
-            }
-        }
-
-        // OSD group: shared visuals/behavior plus one object per OSD.
-        if (src.osd && typeof src.osd === "object") {
-            const osdUi = {};
-            const osdModules = {};
-            for (const key of Object.keys(src.osd)) {
-                if (key.startsWith("_"))
-                    continue;
-                const value = src.osd[key];
-                if (key === "defaultTimeoutMs" || /TimeoutMs$/.test(key)) {
-                    osdModules[key] = value;
-                    continue;
-                }
-                if (value && typeof value === "object" && !Array.isArray(value)) {
-                    const group = {};
-                    for (const inner of Object.keys(value)) {
-                        if (inner.startsWith("_"))
-                            continue;
-                        if (inner === "timeoutMs" || inner === "displayDurationMs")
-                            osdModules[key + "TimeoutMs"] = value[inner];
-                        else if (key === "volume" && inner === "max")
-                            osdUi.volumeMax = value[inner];
-                        else if (key === "brightness" && inner === "max")
-                            osdUi.brightnessMax = value[inner];
-                        else
-                            group[inner] = value[inner];
-                    }
-                    if (Object.keys(group).length > 0)
-                        osdUi[key] = _deepMerge(osdUi[key] ?? {}, group);
-                } else {
-                    osdUi[key] = value;
-                }
-            }
-            _mergeSection(out, "ui", {
-                osd: osdUi
-            });
-            _mergeSection(out, "modules", {
-                osd: osdModules
-            });
-        }
-
-        // Now Playing and the music library are one player group.
-        if (src.player && typeof src.player === "object") {
-            const music = {};
-            const playerAliases = {
-                albumArtAccentLighten: "accentLighten",
-                albumArtAccentLightenStrong: "accentLightenStrong",
-                shadowDarkenAmount: "shadowDarken",
-                accentDarkenAmount: "accentDarken",
-                seekStepMilliseconds: "seekStepMs",
-                idleTimeoutMilliseconds: "idleTimeoutMs"
-            };
-            for (const key of Object.keys(src.player)) {
-                if (key.startsWith("_"))
-                    continue;
-                const value = src.player[key];
-                if (value && typeof value === "object" && !Array.isArray(value))
-                    _mergeSection(music, "musicPlayer", _renameKeys(value, playerAliases));
-                else
-                    music[key] = value;
-            }
-            _mergeSection(out, "modules", music);
-        }
-
-        return out;
     }
 
     function _weight(w) {
@@ -408,8 +105,6 @@ Singleton {
             return Easing.InQuad;
         if (e === "OutCubic")
             return Easing.OutCubic;
-        if (e === "OutQuad")
-            return Easing.OutQuad;
         if (e === "Linear")
             return Easing.Linear;
         return Easing.OutCubic;
@@ -452,6 +147,7 @@ Singleton {
 
     readonly property var radius: ({
             xs: appearanceData.radius?.xs ?? 6,
+            keycap: appearanceData.radius?.keycap ?? 7,
             s: appearanceData.radius?.s ?? 10,
             m: appearanceData.radius?.m ?? 16,
             l: appearanceData.radius?.l ?? 22,
@@ -460,6 +156,7 @@ Singleton {
         })
 
     readonly property var spacing: ({
+            micro: appearanceData.spacing?.micro ?? 2,
             tiny: appearanceData.spacing?.tiny ?? 4,
             small: appearanceData.spacing?.small ?? 8,
             medium: appearanceData.spacing?.medium ?? 12,
@@ -658,73 +355,81 @@ Singleton {
             low: appearanceData.transparency?.low ?? 0.42
         })
 
+    readonly property var border: ({
+        standard: appearanceData.border?.standard ?? 1,
+        emphasis: appearanceData.border?.emphasis ?? 2
+    })
+
+    // Non-visual timer intervals are behavior policy, not animation presets.
+    readonly property var timing: ({
+        fastDebounce: 120,
+        gestureSettle: 300,
+        flickableFadeHold: 600
+    })
+
     readonly property var anim: ({
-            duration: {
-                instant: appearanceData.anim?.duration?.instant ?? 0,
-                subtle: appearanceData.anim?.duration?.subtle ?? 160,
-                tiny: appearanceData.anim?.duration?.tiny ?? 60,
-                ultraFast: appearanceData.anim?.duration?.ultraFast ?? 60,
-                quick: appearanceData.anim?.duration?.quick ?? 100,
-                fast: appearanceData.anim?.duration?.fast ?? 120,
-                normal: appearanceData.anim?.duration?.normal ?? 180,
-                standard: appearanceData.anim?.duration?.standard ?? 200,
-                smooth: appearanceData.anim?.duration?.smooth ?? 220,
-                medium: appearanceData.anim?.duration?.medium ?? 240,
-                slow: appearanceData.anim?.duration?.slow ?? 250,
-                slower: appearanceData.anim?.duration?.slower ?? 280,
-                gentle: appearanceData.anim?.duration?.gentle ?? 300,
-                long: appearanceData.anim?.duration?.long ?? 380,
-                extended: appearanceData.anim?.duration?.extended ?? 400,
-                xl: appearanceData.anim?.duration?.xl ?? 460,
-                xxl: appearanceData.anim?.duration?.xxl ?? 600,
-                epic: appearanceData.anim?.duration?.epic ?? 900,
-                shortest: appearanceData.anim?.duration?.shortest ?? 50,
-                short3: appearanceData.anim?.duration?.short3 ?? 150,
-                medium3: appearanceData.anim?.duration?.medium3 ?? 350,
-                long1: appearanceData.anim?.duration?.long1 ?? 450,
-                long2: appearanceData.anim?.duration?.long2 ?? 500,
-                long3: appearanceData.anim?.duration?.long3 ?? 550,
-                extraLong1: appearanceData.anim?.duration?.extraLong1 ?? 700,
-                extraLong2: appearanceData.anim?.duration?.extraLong2 ?? 800,
-                extraLong4: appearanceData.anim?.duration?.extraLong4 ?? 1000,
-                colorFade: appearanceData.anim?.duration?.colorFade ?? 500
-            },
-            curve: {
-                standard: appearanceData.anim?.curve?.standard ?? [0.2, 0.0, 0, 1.0, 1.0, 1.0],
-                standardDecel: appearanceData.anim?.curve?.standardDecel ?? [0.0, 0.0, 0, 1.0, 1.0, 1.0],
-                standardAccel: appearanceData.anim?.curve?.standardAccel ?? [0.3, 0.0, 1, 1.0, 1.0, 1.0],
-                emphasizedDecel: appearanceData.anim?.curve?.emphasizedDecel ?? [0.05, 0.7, 0.1, 1.0, 1.0, 1.0],
-                emphasizedAccel: appearanceData.anim?.curve?.emphasizedAccel ?? [0.3, 0.0, 0.8, 0.15, 1.0, 1.0],
-                springGentle: appearanceData.anim?.curve?.springGentle ?? [0.22, 1.0, 0.36, 1.0, 1.0, 1.0],
-                springExpressive: appearanceData.anim?.curve?.springExpressive ?? [0.34, 1.56, 0.64, 1.0, 1.0, 1.0],
-                emphasized: appearanceData.anim?.curve?.emphasized ?? [0.2, 0.0, 0, 1.0, 1.0, 1.0],
-                expressiveDecelerate: appearanceData.anim?.curve?.expressiveDecelerate ?? [0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
-                expressiveAccelerate: appearanceData.anim?.curve?.expressiveAccelerate ?? [0.4, 0.0, 1.0, 1.0, 1.0, 1.0],
-                expressiveSpatial: appearanceData.anim?.curve?.expressiveSpatial ?? [0.3, 0.0, 0.0, 1.0, 1.0, 1.0],
-                colorFade: appearanceData.anim?.curve?.colorFade ?? [0.25, 0.1, 0.25, 1.0, 1.0, 1.0]
-            },
-            easing: {
-                standard: _easing(appearanceData.anim?.easing?.standard ?? "OutCubic"),
-                emphasized: _easing(appearanceData.anim?.easing?.emphasized ?? "OutCubic"),
-                sharp: _easing(appearanceData.anim?.easing?.sharp ?? "InOutQuad"),
-                smooth: _easing(appearanceData.anim?.easing?.smooth ?? "InOutCubic"),
-                spring: _easing(appearanceData.anim?.easing?.spring ?? "OutBack"),
-                linear: _easing(appearanceData.anim?.easing?.linear ?? "Linear"),
-                quad: _easing(appearanceData.anim?.easing?.quad ?? "OutQuad"),
-                inQuad: _easing(appearanceData.anim?.easing?.inQuad ?? "InQuad"),
-                inCubic: _easing(appearanceData.anim?.easing?.inCubic ?? "InCubic"),
-                outCubic: _easing(appearanceData.anim?.easing?.outCubic ?? "OutCubic"),
-                inOutSine: _easing(appearanceData.anim?.easing?.inOutSine ?? "InOutSine"),
-                outBack: _easing(appearanceData.anim?.easing?.outBack ?? "OutBack"),
-                exit: _easing(appearanceData.anim?.easing?.exit ?? "InCubic"),
-                fade: _easing(appearanceData.anim?.easing?.fade ?? "InOutSine")
-            },
+            enabled: appearanceData.anim?.enabled ?? true,
             scale: {
                 pressed: appearanceData.anim?.scale?.pressed ?? 0.96,
                 hover: appearanceData.anim?.scale?.hover ?? 1.02,
                 bouncePeak: appearanceData.anim?.scale?.bouncePeak ?? 1.08,
                 popupOpen: appearanceData.anim?.scale?.popupOpen ?? 0.86,
                 full: appearanceData.anim?.scale?.full ?? 1.0
+            },
+            feature: {
+                ripple: appearanceData.anim?.feature?.ripple ?? 400
+            },
+            presets: {
+                instant: {
+                    duration: appearanceData.anim?.presets?.instant?.duration ?? 0,
+                    easing: _easing(appearanceData.anim?.presets?.instant?.easing ?? "Linear"),
+                    curve: appearanceData.anim?.presets?.instant?.curve ?? [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+                },
+                micro: {
+                    duration: appearanceData.anim?.presets?.micro?.duration ?? 100,
+                    easing: _easing(appearanceData.anim?.presets?.micro?.easing ?? "OutCubic"),
+                    exitEasing: _easing(appearanceData.anim?.presets?.micro?.exitEasing ?? "InQuad"),
+                    curve: appearanceData.anim?.presets?.micro?.curve ?? [0.0, 0.0, 0.2, 1.0, 1.0, 1.0]
+                },
+                quick: {
+                    duration: appearanceData.anim?.presets?.quick?.duration ?? 120,
+                    easing: _easing(appearanceData.anim?.presets?.quick?.easing ?? "OutCubic"),
+                    curve: appearanceData.anim?.presets?.quick?.curve ?? [0.0, 0.0, 0.2, 1.0, 1.0, 1.0]
+                },
+                standard: {
+                    duration: appearanceData.anim?.presets?.standard?.duration ?? 200,
+                    easing: _easing(appearanceData.anim?.presets?.standard?.easing ?? "OutCubic"),
+                    curve: appearanceData.anim?.presets?.standard?.curve ?? [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
+                },
+                emphasized: {
+                    duration: appearanceData.anim?.presets?.emphasized?.duration ?? 300,
+                    easing: _easing(appearanceData.anim?.presets?.emphasized?.easing ?? "OutCubic"),
+                    exitEasing: _easing(appearanceData.anim?.presets?.emphasized?.exitEasing ?? "InCubic"),
+                    curve: appearanceData.anim?.presets?.emphasized?.curve ?? [0.05, 0.7, 0.1, 1.0, 1.0, 1.0],
+                    exitCurve: appearanceData.anim?.presets?.emphasized?.exitCurve ?? [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
+                },
+                spatial: {
+                    duration: appearanceData.anim?.presets?.spatial?.duration ?? 280,
+                    easing: _easing(appearanceData.anim?.presets?.spatial?.easing ?? "OutCubic"),
+                    exitEasing: _easing(appearanceData.anim?.presets?.spatial?.exitEasing ?? "InCubic"),
+                    curve: appearanceData.anim?.presets?.spatial?.curve ?? [0.05, 0.7, 0.1, 1.0, 1.0, 1.0],
+                    exitCurve: appearanceData.anim?.presets?.spatial?.exitCurve ?? [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
+                },
+                crossfade: {
+                    duration: appearanceData.anim?.presets?.crossfade?.duration ?? 500,
+                    easing: _easing(appearanceData.anim?.presets?.crossfade?.easing ?? "InOutCubic"),
+                    curve: appearanceData.anim?.presets?.crossfade?.curve ?? [0.25, 0.1, 0.25, 1.0, 1.0, 1.0]
+                },
+                ambient: {
+                    duration: appearanceData.anim?.presets?.ambient?.duration ?? 900,
+                    easing: _easing(appearanceData.anim?.presets?.ambient?.easing ?? "InOutSine"),
+                    curve: appearanceData.anim?.presets?.ambient?.curve ?? [0.4, 0.0, 0.2, 1.0, 1.0, 1.0]
+                },
+                continuous: {
+                    duration: appearanceData.anim?.presets?.continuous?.duration ?? 1000,
+                    easing: _easing(appearanceData.anim?.presets?.continuous?.easing ?? "Linear"),
+                    curve: appearanceData.anim?.presets?.continuous?.curve ?? [0.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+                }
             }
         })
 
@@ -751,7 +456,7 @@ Singleton {
     readonly property var paths: ({
             recordingsDir: _expandHome(pathsData.recordingsDir ?? "~/Videos/wf-recorder"),
             profileImage: _expandHome(pathsData.profileImage ?? "~/.config/quickshell/assets/profile/profile.png"),
-            keybindsConfig: pathsData.keybindsConfig ?? "/etc/nixos/home/hyprland/config/keybinds.lua",
+            keybindsConfig: _expandHome(pathsData.keybindsConfig ?? "$XDG_CONFIG_HOME/hypr/geno-dots.lua"),
             backlightRoot: pathsData.backlightRoot ?? "/sys/class/backlight",
             monitorBacklights: pathsData.monitorBacklights ?? ({}),
             clipboardCacheDir: pathsData.clipboardCacheDir ?? "/tmp/quickshell-clipboard",
@@ -989,6 +694,7 @@ Singleton {
                 buttonLabelSize: uiData.popup?.buttonLabelSize ?? 14,
                 contentSeparatorHeight: uiData.popup?.contentSeparatorHeight ?? 1,
                 contentInnerSpacing: uiData.popup?.contentInnerSpacing ?? 12,
+                headerIconBox: uiData.popup?.headerIconBox ?? 40,
                 animationDuration: uiData.popup?.animationDuration ?? 170,
                 scaleDuration: uiData.popup?.scaleDuration ?? 240,
                 slideDuration: uiData.popup?.slideDuration ?? 260,
@@ -1184,6 +890,7 @@ Singleton {
     // ============================================================
 
     readonly property var notifications: ({
+            historyLimit: notificationsData?.historyLimit ?? 100,
             opacity: notificationsData.opacity ?? 1.0,
             popupWidth: notificationsData.popupWidth ?? 340,
             popupWindowHeight: notificationsData.popupWindowHeight ?? 800,
@@ -1226,6 +933,8 @@ Singleton {
     // ============================================================
 
     readonly property var omnibox: ({
+            imageSearchUpload: modulesData.omnibox?.imageSearchUpload ?? true,
+            imageSearchHosts: modulesData.omnibox?.imageSearchHosts ?? ["catbox", "tmpfiles", "uguu", "0x0"],
             enabled: modulesData.omnibox?.enabled ?? true,
             width: modulesData.omnibox?.width ?? 500,
             height: modulesData.omnibox?.height ?? 600,
@@ -1257,6 +966,8 @@ Singleton {
     readonly property int defaultOsdTimeoutMs: modulesData.osd?.defaultTimeoutMs ?? 2000
 
     readonly property var osd: ({
+            volumeStep: modulesData.osd?.volumeStep ?? 5,
+            brightnessStep: modulesData.osd?.brightnessStep ?? 5,
             defaultTimeoutMs: root.defaultOsdTimeoutMs,
             volumeTimeoutMs: modulesData.osd?.volumeTimeoutMs ?? root.defaultOsdTimeoutMs,
             brightnessTimeoutMs: modulesData.osd?.brightnessTimeoutMs ?? root.defaultOsdTimeoutMs,
@@ -1280,26 +991,10 @@ Singleton {
             iconMargin: modulesData.clipboard?.iconMargin ?? 10
         })
 
-    readonly property var calendar: ({
-            anchorGap: modulesData.calendar?.anchorGap ?? 2,
-            openScaleX: modulesData.calendar?.openScaleX ?? 0.42,
-            openCollapsedHeight: modulesData.calendar?.openCollapsedHeight ?? 0,
-            width: modulesData.calendar?.width ?? 340,
-            columns: modulesData.calendar?.columns ?? 7,
-            rows: modulesData.calendar?.rows ?? 6,
-            cellSize: modulesData.calendar?.cellSize ?? 44,
-            cellRadius: modulesData.calendar?.cellRadius ?? 20,
-            headerHeight: modulesData.calendar?.headerHeight ?? 40,
-            headerSize: modulesData.calendar?.headerSize ?? 15,
-            weekdaySize: modulesData.calendar?.weekdaySize ?? 11,
-            daySize: modulesData.calendar?.daySize ?? 13,
-            navIconSize: modulesData.calendar?.navIconSize ?? 18,
-            todayRingWidth: modulesData.calendar?.todayRingWidth ?? 1.5,
-            footerHeight: modulesData.calendar?.footerHeight ?? 48,
-            gridSpacing: modulesData.calendar?.gridSpacing ?? 4
-        })
-
     readonly property var screenRecorder: ({
+            width: modulesData.screenRecorder?.width ?? 1280,
+            crf: modulesData.screenRecorder?.crf ?? 35,
+            preset: modulesData.screenRecorder?.preset ?? "veryfast",
             copyToClipboard: modulesData.screenRecorder?.copyToClipboard ?? true
         })
 
@@ -1331,6 +1026,8 @@ Singleton {
         })
 
     readonly property var translator: ({
+            arabicTarget: modulesData.translator?.arabicTarget ?? "en",
+            defaultTarget: modulesData.translator?.defaultTarget ?? "ar",
             opacity: modulesData.translator?.opacity ?? 1.0
         })
 
@@ -1402,6 +1099,9 @@ Singleton {
         })
 
     readonly property var powermenu: ({
+            suspendCommand: modulesData.powermenu?.suspendCommand ?? ["systemctl", "suspend"],
+            poweroffCommand: modulesData.powermenu?.poweroffCommand ?? ["systemctl", "poweroff"],
+            rebootCommand: modulesData.powermenu?.rebootCommand ?? ["systemctl", "reboot"],
             buttonSize: modulesData.powermenu?.buttonSize ?? 120,
             buttonRadius: modulesData.powermenu?.buttonRadius ?? 24,
             buttonIconSize: modulesData.powermenu?.buttonIconSize ?? 36,
@@ -1419,7 +1119,8 @@ Singleton {
         })
 
     readonly property var musicPlayer: ({
-            shuffleOnStart: modulesData.musicPlayer?.shuffleOnStart ?? true,
+            listOrder: modulesData.musicPlayer?.listOrder ?? "shuffle",
+            sortDirection: modulesData.musicPlayer?.sortDirection ?? "ascending",
             ambientGlowOpacity: modulesData.musicPlayer?.ambientGlowOpacity ?? 0.14,
             artRadius: modulesData.musicPlayer?.artRadius ?? 12,
             progressHeight: modulesData.musicPlayer?.progressHeight ?? 4,
@@ -1429,6 +1130,10 @@ Singleton {
             cornerRadius: modulesData.musicPlayer?.cornerRadius ?? 24,
             titleFont: modulesData.musicPlayer?.titleFont ?? "Instrument Serif",
             bodyFont: modulesData.musicPlayer?.bodyFont ?? "Hanken Grotesk",
+            buttonHeight: modulesData.musicPlayer?.buttonHeight ?? 36,
+            buttonPaddingX: modulesData.musicPlayer?.buttonPaddingX ?? 16,
+            fieldHeight: modulesData.musicPlayer?.fieldHeight ?? 40,
+            fieldPaddingX: modulesData.musicPlayer?.fieldPaddingX ?? 12,
             idleTimeoutMs: modulesData.musicPlayer?.idleTimeoutMs ?? 3000,
             seekStepMs: modulesData.musicPlayer?.seekStepMs ?? 5000,
             volumeStep: modulesData.musicPlayer?.volumeStep ?? 0.05,
@@ -1503,20 +1208,39 @@ Singleton {
     //  FILE WATCHERS
     // ============================================================
 
+    function _markDefaultLoaded(name) {
+        const next = Object.assign({}, loadedDefaults);
+        next[name] = true;
+        loadedDefaults = next;
+    }
+
     function _loadFile(fv, setter, name) {
         try {
-            const parsed = JSON.parse(fv.text());
-            setter(parsed);
+            const parsed = UserConfig.parse(fv.text());
+            if (!parsed.ok)
+                throw new Error(parsed.error);
+            setter(parsed.value);
         } catch (e) {
-            console.warn("Config", `Failed to parse ${name}: ${e?.message ?? e}`);
-            setter({});
+            // Keep the last known-good snapshot if an editor writes in stages.
+            _warnConfig(`Failed to parse ${name}; keeping the last valid value: ${e?.message ?? e}`);
         }
+        if (name === "user.json")
+            return;
+        _markDefaultLoaded(name.replace(/\.json$/, ""));
     }
 
     function _loadFailed(setter, name, err) {
-        if (err !== FileViewError.FileNotFound)
-            console.warn("Config", `Failed to read ${name}: ${FileViewError.toString(err)}`);
-        setter({});
+        if (err === FileViewError.FileNotFound) {
+            setter({});
+            if (name !== "user.json")
+                _markDefaultLoaded(name.replace(/\.json$/, ""));
+            return;
+        }
+        // A transient permission/read error must not erase the last valid
+        // settings snapshot. The watcher can recover on the next change.
+        _warnConfig(`Failed to read ${name}; keeping the last valid value: ${FileViewError.toString(err)}`);
+        if (name !== "user.json")
+            _markDefaultLoaded(name.replace(/\.json$/, ""));
     }
 
     FileView {
@@ -1598,9 +1322,12 @@ Singleton {
         onLoaded: root._loadFile(userFile, v => root.userData = v, "user.json")
         onFileChanged: reload()
         onLoadFailed: err => {
-            if (err !== FileViewError.FileNotFound)
-                console.warn("Config", `Failed to read user.json: ${FileViewError.toString(err)}`);
-            root.userData = {};
+            if (err === FileViewError.FileNotFound) {
+                root.userData = null;
+                return;
+            }
+            // Do not wipe a previously valid user configuration on transient read errors.
+            root._warnConfig(`Failed to read user.json; keeping the last valid overrides: ${FileViewError.toString(err)}`);
         }
     }
 }

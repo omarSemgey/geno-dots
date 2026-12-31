@@ -10,7 +10,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
     readonly property var audio: ServiceAudio
 
     readonly property bool showing: ServiceOsd.isShowing("mic")
@@ -72,7 +72,7 @@ PanelWindow {
 
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
 
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
 
         opacity: root.showing ? 1 : 0
@@ -82,17 +82,17 @@ PanelWindow {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -108,23 +108,23 @@ PanelWindow {
             Text {
                 text: root.currentMuted ? "󰍭" : "󰍬"
 
-                font.family: root.cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: root.ocfg.iconSize
 
-                color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.muted) : colors.primary
+                color: root.currentMuted ? Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted) : colors.primary
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
 
-                spacing: cfg.ui.osd.tightSpacing
+                spacing: Appearance.ui.osd.tightSpacing
 
                 Text {
                     text: root.currentMuted ? "Microphone muted" : "Microphone unmuted"
 
                     color: colors.surfaceContent
 
-                    font.family: root.cfg.font.family
+                    font.family: Appearance.font.family
                     font.pixelSize: root.ocfg.titleSize
                     font.weight: Font.DemiBold
                 }
@@ -132,9 +132,9 @@ PanelWindow {
                 Text {
                     text: root.currentMuted ? "Input is disabled" : "Input is enabled"
 
-                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.subtle)
+                    color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.subtle)
 
-                    font.family: root.cfg.font.family
+                    font.family: Appearance.font.family
                     font.pixelSize: root.ocfg.bodySize
                 }
             }

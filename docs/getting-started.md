@@ -46,7 +46,8 @@ The file starts `awww-daemon`, the shell, `playerctld` and the clipboard watcher
 2. [Add wallpapers](personalization.md#wallpapers-and-colors) and apply one with `SUPER + J`.
 3. Put music in `~/Music` if you want the player.
 4. Check the [monitor backlight and browser settings](configuration.md#settings-worth-checking).
-5. Press `SUPER + F` for the omnibox and `SUPER + H` to see every keybind.
+5. Left-click the clock to open Settings.
+6. Press `SUPER + F` for the omnibox and `SUPER + H` to see every keybind.
 
 ## Updating
 

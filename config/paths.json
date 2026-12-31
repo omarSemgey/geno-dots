@@ -1,7 +1,7 @@
 {
   "recordingsDir": "~/Videos/wf-recorder",
   "profileImage": "~/.config/quickshell/assets/profile/profile.png",
-  "keybindsConfig": "/etc/nixos/home/hyprland/config/keybinds.lua",
+  "keybindsConfig": "$XDG_CONFIG_HOME/hypr/geno-dots.lua",
   "backlightRoot": "/sys/class/backlight",
   "monitorBacklights": {
     "eDP-1": "nvidia_wmi_ec_backlight"

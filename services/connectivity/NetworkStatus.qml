@@ -21,7 +21,7 @@ Singleton {
             poor: 60,
             bad: 25
         })[quality] ?? 0
-    readonly property string speedLabel: Math.round(downloadKBps) + "KB"
+    readonly property string speedLabel: downloadKBps >= 1024 ? (downloadKBps / 1024).toFixed(1) + "MB/s" : Math.round(downloadKBps) + "KB/s"
     readonly property real speedValue: Math.min(downloadKBps, 100)
 
     // Vpn.qml is authoritative for VPN state.
@@ -30,6 +30,7 @@ Singleton {
 
     property real downloadKBps: 0
     property real lastRxBytes: 0
+    property real lastRxTime: 0
     property string activeInterface: ""
 
     property int badStreak: 0
@@ -221,7 +222,11 @@ Singleton {
                 const values = parts[1].trim().split(/\s+/);
                 if (values.length > 0) {
                     const rxBytes = Number(values[0]);
-                    root.downloadKBps = root.lastRxBytes > 0 ? Math.max(0, (rxBytes - root.lastRxBytes) / 1024) : 0;
+                    // Divide by the real time between reads, so the value is per second whatever the polling interval is.
+                    const now = Date.now();
+                    const seconds = (now - root.lastRxTime) / 1000;
+                    root.downloadKBps = root.lastRxBytes > 0 && seconds > 0 ? Math.max(0, (rxBytes - root.lastRxBytes) / 1024 / seconds) : 0;
+                    root.lastRxTime = now;
                     root.lastRxBytes = rxBytes;
                 }
             }

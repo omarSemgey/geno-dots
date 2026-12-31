@@ -18,8 +18,8 @@ PanelWindow {
     readonly property int selectedIndex: ServicePopupController.selected("emojies")
     readonly property bool noResults: ServiceEmojies.noResults
 
-    implicitWidth: cfg.ui.window.omniboxWidth
-    implicitHeight: cfg.ui.window.keybindsHeight
+    implicitWidth: Appearance.ui.window.omniboxWidth
+    implicitHeight: Appearance.ui.window.keybindsHeight
 
     // No anchors, same as Keybinds: the compositor centers the window in the free area under
     // the bar, so every popup of this height has exactly the same top edge.
@@ -104,7 +104,7 @@ PanelWindow {
                     Layout.fillHeight: !root.noResults
                     visible: !root.noResults
                     clip: true
-                    spacing: cfg.spacing.small
+                    spacing: Appearance.space.compact
                     model: ServiceEmojies.items
                     currentIndex: root.selectedIndex
 
@@ -121,30 +121,30 @@ PanelWindow {
                         required property int index
 
                         width: emojiesList.width
-                        height: cfg.ui.popup.itemHeight
+                        height: Appearance.ui.popup.itemHeight
                         radius: ecfg.cardRadius
 
                         property bool hovered: false
 
-                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.selected) : colors.surfaceContainerHigh
-                        border.width: 1
-                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.hover)
+                        color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selected) : colors.surfaceContainerHigh
+                        border.width: Appearance.border.standard
+                        border.color: root.selectedIndex === index ? Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.selectedBorder) : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
                         RowLayout {
                             anchors.fill: parent
                             anchors.margins: ecfg.itemMargin
-                            spacing: cfg.spacing.medium
+                            spacing: Appearance.space.normal
 
                             Rectangle {
                                 Layout.preferredWidth: ecfg.iconTileSize
                                 Layout.preferredHeight: ecfg.iconTileSize
                                 radius: ecfg.iconTileRadius
-                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.tile)
+                                color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.tile)
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: itemRoot.emoji
-                                    font.pixelSize: cfg.typography.glyphLarge.size
+                                    font.pixelSize: Appearance.typography.glyphLarge.size
                                     color: colors.surfaceContent
                                 }
                             }
@@ -153,8 +153,8 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 text: itemRoot.keywords
                                 color: colors.surfaceContent
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.ui.popup.itemTitleSize - 1
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.ui.popup.itemTitleSize - 1
                                 elide: Text.ElideRight
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -186,7 +186,7 @@ PanelWindow {
                 text: "No emojis matched."
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.ecfg.emptyMessageSize
                 color: colors.surfaceVariantContent
             }

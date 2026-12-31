@@ -8,7 +8,7 @@ FocusScope {
 
     signal closeRequested
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.panel
+    readonly property var pcfg: Appearance.ui.panel
     property var colors: ServiceColors
     readonly property var network: ServiceNetwork
     readonly property var sortedNetworks: network.sortedNetworks
@@ -22,9 +22,9 @@ FocusScope {
 
     // Show/hide states are derived from config rather than hard-coded 0/1
     // opacity literals.
-    readonly property real shownOpacity: cfg.transparency.full
-    readonly property real hiddenOpacity: cfg.ui.popup.backgroundOpacity - cfg.ui.popup.backgroundOpacity
-    readonly property real neutralScale: cfg.transparency.full
+    readonly property real shownOpacity: Appearance.transparency.full
+    readonly property real hiddenOpacity: Appearance.ui.popup.backgroundOpacity - Appearance.ui.popup.backgroundOpacity
+    readonly property real neutralScale: Appearance.transparency.full
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
@@ -33,7 +33,7 @@ FocusScope {
     // QR state, payload and image URL live in ServiceNetwork; the panel just
     // renders the current state.
     readonly property bool qrOpen: network.qrOpen
-    readonly property int qrBodyMin: cfg.bar.networkPanel.qrImageSize + cfg.spacing.large + pcfg.contentSpacing * 2 + pcfg.padding * 2 + cfg.bar.networkPanel.qrTitleSize + cfg.bar.networkPanel.qrHintSize + pcfg.microSpacing * 2
+    readonly property int qrBodyMin: cfg.bar.networkPanel.qrImageSize + Appearance.space.relaxed + pcfg.contentSpacing * 2 + pcfg.padding * 2 + cfg.bar.networkPanel.qrTitleSize + cfg.bar.networkPanel.qrHintSize + pcfg.microSpacing * 2
 
     // The grow animation is driven from the click handler, before the PSK lookup
     // and qrencode start. Keeping it separate from qrOpen means the view reacts
@@ -42,9 +42,9 @@ FocusScope {
 
     Behavior on qrViewScale {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.standard
+            duration: ComponentMaterial3Anim.presets.standard.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+            easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
         }
     }
 
@@ -56,7 +56,7 @@ FocusScope {
                 popupPanel.qrViewScale = ComponentMaterial3Anim.scale.pressed;
         }
     }
-    readonly property int popupMaxHeight: cfg.ui.window.keybindsHeight
+    readonly property int popupMaxHeight: Appearance.ui.window.keybindsHeight
 
     implicitWidth: pcfg.networkWidth
     implicitHeight: Math.min(contentColumn.implicitHeight + pcfg.padding * 2, popupMaxHeight)
@@ -94,28 +94,31 @@ FocusScope {
                     Layout.alignment: Qt.AlignVCenter
                     radius: pcfg.itemRadius
                     scale: backArea.pressed ? ComponentMaterial3Anim.scale.pressed : neutralScale
-                    color: qrOpen && backArea.containsMouse ? alpha(primary, cfg.stateOpacity.accentBorder) : alpha(primary, cfg.stateOpacity.accentContainer)
+                    color: qrOpen && backArea.containsMouse ? alpha(primary, Appearance.stateOpacity.accentBorder) : alpha(primary, Appearance.stateOpacity.accentContainer)
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰖩"
-                        font.family: cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: pcfg.headerIconSize
                         color: primary
                         opacity: qrOpen ? hiddenOpacity : shownOpacity
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                     }
@@ -123,13 +126,14 @@ FocusScope {
                     Text {
                         anchors.centerIn: parent
                         text: "󰁍"
-                        font.family: cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: pcfg.headerIconSize
                         color: primary
                         opacity: qrOpen ? shownOpacity : hiddenOpacity
                         Behavior on opacity {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                     }
@@ -152,7 +156,7 @@ FocusScope {
                     Text {
                         Layout.fillWidth: true
                         text: qrOpen ? "Share network" : "WiFi Networks"
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.headerTitleSize + pcfg.microSpacing / 2
                         font.weight: Font.Bold
                         color: surfaceVariantContent
@@ -162,7 +166,7 @@ FocusScope {
                     Text {
                         Layout.fillWidth: true
                         text: qrOpen ? network.qrSsid : (network.active ? network.active.ssid : "Not connected")
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         font.pixelSize: pcfg.itemSubtitleSize
                         color: qrOpen ? primary : surfaceVariantContent
                         elide: Text.ElideRight
@@ -177,34 +181,38 @@ FocusScope {
                     Layout.alignment: Qt.AlignVCenter
                     radius: pcfg.itemRadius
                     scale: qrArea.pressed ? ComponentMaterial3Anim.scale.pressed : neutralScale
-                    color: qrOpen ? primary : qrArea.containsMouse ? alpha(primary, cfg.stateOpacity.accentContainer) : surfaceContainerHigh
-                    border.width: qrOpen ? 0 : cfg.ui.popup.borderWidth
-                    border.color: qrArea.containsMouse ? alpha(primary, cfg.stateOpacity.accentBorder) : alpha(surfaceContent, cfg.stateOpacity.divider)
+                    color: qrOpen ? primary : qrArea.containsMouse ? alpha(primary, Appearance.stateOpacity.accentContainer) : surfaceContainerHigh
+                    border.width: qrOpen ? 0 : Appearance.ui.popup.borderWidth
+                    border.color: qrArea.containsMouse ? alpha(primary, Appearance.stateOpacity.accentBorder) : alpha(surfaceContent, Appearance.stateOpacity.divider)
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                     Behavior on border.color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.micro.easing
                         }
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: "󰐲"
-                        font.family: cfg.appearance.materialIconFont
+                        font.family: Appearance.materialIconFont
                         font.pixelSize: cfg.bar.networkPanel.qrButtonSize
                         color: qrOpen ? colors.primaryContent : qrArea.containsMouse ? primary : surfaceVariantContent
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                     }
@@ -231,12 +239,13 @@ FocusScope {
                     Layout.preferredHeight: pcfg.toggleHeight
                     Layout.alignment: Qt.AlignVCenter
                     radius: pcfg.toggleRadius
-                    color: network.wifiEnabled ? primary : alpha(surfaceContent, cfg.stateOpacity.focus)
-                    border.width: network.wifiEnabled ? 0 : cfg.ui.popup.borderWidth
-                    border.color: alpha(surfaceContent, cfg.stateOpacity.border)
+                    color: network.wifiEnabled ? primary : alpha(surfaceContent, Appearance.stateOpacity.focus)
+                    border.width: network.wifiEnabled ? 0 : Appearance.ui.popup.borderWidth
+                    border.color: alpha(surfaceContent, Appearance.stateOpacity.border)
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -246,21 +255,39 @@ FocusScope {
                         radius: pcfg.toggleKnobRadius
                         anchors.verticalCenter: parent.verticalCenter
                         x: network.wifiEnabled ? parent.width - width - pcfg.microSpacing - pcfg.microSpacing / 2 : pcfg.microSpacing + pcfg.microSpacing / 2
-                        color: network.wifiEnabled ? colors.primaryContent : alpha(surfaceVariantContent, cfg.stateOpacity.soft)
+                        color: network.wifiEnabled ? colors.primaryContent : alpha(surfaceVariantContent, Appearance.stateOpacity.soft)
                         Behavior on x {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
-                                easing.type: ComponentMaterial3Anim.easing.standard
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.standard.easing
                             }
                         }
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
+                            }
+                        }
+                    }
+
+                    // Hover and press feedback for the switch, like the KDE Connect buttons.
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: surfaceContent
+                        opacity: switchArea.pressed ? Appearance.stateOpacity.pressed : switchArea.containsMouse ? Appearance.stateOpacity.hover : 0
+
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                     }
 
                     MouseArea {
+                        id: switchArea
+                        hoverEnabled: true
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: network.toggleWifi()
@@ -279,8 +306,8 @@ FocusScope {
                 Layout.preferredHeight: qrOpen ? qrBodyMin : listColumn.implicitHeight
                 Behavior on Layout.preferredHeight {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -292,7 +319,8 @@ FocusScope {
                     visible: opacity > hiddenOpacity
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -300,42 +328,45 @@ FocusScope {
                         Layout.fillWidth: true
                         Layout.preferredHeight: pcfg.actionButtonHeight
                         radius: pcfg.itemRadius
-                        color: !network.wifiEnabled ? popupPanel.alpha(surfaceContent, cfg.stateOpacity.disabledContainer) : scanArea.pressed ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.pressed) : scanArea.containsMouse ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.hover) : surfaceContainer
+                        color: !network.wifiEnabled ? popupPanel.alpha(surfaceContent, Appearance.stateOpacity.disabledContainer) : scanArea.pressed ? Qt.tint(surfaceContainer, Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.pressed)) : scanArea.containsMouse ? Qt.tint(surfaceContainer, Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.hover)) : surfaceContainer
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                         scale: scanArea.pressed ? ComponentMaterial3Anim.scale.pressed : neutralScale
                         Behavior on scale {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                             }
                         }
 
                         RowLayout {
                             anchors.centerIn: parent
-                            spacing: cfg.spacing.small
+                            spacing: Appearance.space.compact
 
                             Text {
                                 id: scanIcon
                                 text: network.scanning ? "󰑐" : "󰑓"
-                                font.family: cfg.appearance.materialIconFont
-                                font.pixelSize: cfg.typography.bodyLarge.size
-                                color: !network.wifiEnabled ? popupPanel.alpha(surfaceVariantContent, cfg.stateOpacity.disabled) : network.scanning ? primary : surfaceVariantContent
+                                font.family: Appearance.materialIconFont
+                                font.pixelSize: Appearance.typography.bodyLarge.size
+                                color: !network.wifiEnabled ? popupPanel.alpha(surfaceVariantContent, Appearance.stateOpacity.disabled) : network.scanning ? primary : surfaceVariantContent
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: ComponentMaterial3Anim.duration.fast
+                                        duration: ComponentMaterial3Anim.presets.quick.duration
+                                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                                     }
                                 }
 
                                 RotationAnimation on rotation {
-                                    running: network.scanning
+                                    running: ComponentMaterial3Anim.enabled && network.scanning
                                     from: 0
                                     to: 360
-                                    duration: ComponentMaterial3Anim.duration.extraLong4
+                                    duration: ComponentMaterial3Anim.presets.continuous.duration
+                                    easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                     loops: Animation.Infinite
                                     onRunningChanged: if (!running)
                                         scanIcon.rotation = 0
@@ -344,10 +375,10 @@ FocusScope {
 
                             Text {
                                 text: network.scanning ? "Scanning..." : "Scan networks"
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
                                 font.pixelSize: pcfg.actionButtonFontSize
                                 font.weight: Font.Medium
-                                color: !network.wifiEnabled ? popupPanel.alpha(surfaceVariantContent, cfg.stateOpacity.disabled) : surfaceVariantContent
+                                color: !network.wifiEnabled ? popupPanel.alpha(surfaceVariantContent, Appearance.stateOpacity.disabled) : surfaceVariantContent
                             }
                         }
 
@@ -368,11 +399,11 @@ FocusScope {
                         Layout.preferredHeight: network.noNetworks ? cfg.bar.networkPanel.emptyStateHeight : Math.min(networkList.contentHeight + cfg.bar.networkPanel.listExtra, cfg.bar.networkPanel.listMaxHeight)
                         Behavior on Layout.preferredHeight {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
-                                easing.type: ComponentMaterial3Anim.easing.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
+                                easing.type: ComponentMaterial3Anim.presets.standard.easing
                             }
                         }
-                        radius: cfg.radius.l
+                        radius: Appearance.shape.panel
                         color: surfaceContainerHigh
                         clip: true
 
@@ -389,10 +420,11 @@ FocusScope {
                                 width: networkList.width
                                 height: pcfg.itemActionHeight
                                 radius: pcfg.itemRadius
-                                color: itemArea.pressed ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.pressed) : itemArea.containsMouse ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.hover) : popupPanel.alpha(surfaceContent, hiddenOpacity)
+                                color: itemArea.pressed ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.pressed) : itemArea.containsMouse ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.hover) : popupPanel.alpha(surfaceContent, hiddenOpacity)
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: ComponentMaterial3Anim.duration.fast
+                                        duration: ComponentMaterial3Anim.presets.quick.duration
+                                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                                     }
                                 }
 
@@ -407,12 +439,13 @@ FocusScope {
 
                                     Text {
                                         text: networkItem.modelData.signalIcon
-                                        font.family: cfg.appearance.materialIconFont
+                                        font.family: Appearance.materialIconFont
                                         font.pixelSize: pcfg.itemIconSize
                                         color: isActive ? primary : surfaceVariantContent
                                         Behavior on color {
                                             ColorAnimation {
-                                                duration: ComponentMaterial3Anim.duration.fast
+                                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                                             }
                                         }
                                     }
@@ -425,7 +458,7 @@ FocusScope {
                                             spacing: pcfg.listGap
                                             Text {
                                                 text: networkItem.modelData.ssid
-                                                font.family: cfg.fontFamily
+                                                font.family: Appearance.fontFamily
                                                 font.pixelSize: pcfg.actionButtonFontSize
                                                 font.weight: Font.Medium
                                                 color: surfaceVariantContent
@@ -435,20 +468,21 @@ FocusScope {
                                             Text {
                                                 visible: networkItem.modelData.isSecure
                                                 text: "󰌾"
-                                                font.family: cfg.appearance.materialIconFont
-                                                font.pixelSize: cfg.typography.caption.size
+                                                font.family: Appearance.materialIconFont
+                                                font.pixelSize: Appearance.typography.caption.size
                                                 color: surfaceVariantContent
                                             }
                                         }
 
                                         Text {
                                             text: isActive ? "Connected" : `${networkItem.modelData.strength}%`
-                                            font.family: cfg.fontFamily
+                                            font.family: Appearance.fontFamily
                                             font.pixelSize: pcfg.itemSubtitleSize - pcfg.microSpacing / 2
                                             color: isActive ? primary : surfaceVariantContent
                                             Behavior on color {
                                                 ColorAnimation {
-                                                    duration: ComponentMaterial3Anim.duration.fast
+                                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                                 }
                                             }
                                         }
@@ -458,30 +492,32 @@ FocusScope {
                                         width: pcfg.actionIconSize
                                         height: pcfg.actionIconSize
                                         radius: pcfg.actionIconRadius
-                                        color: actionArea.pressed ? Qt.rgba(primary.r, primary.g, primary.b, cfg.stateOpacity.focus) : popupPanel.alpha(primary, hiddenOpacity)
+                                        color: actionArea.pressed ? Qt.rgba(primary.r, primary.g, primary.b, Appearance.stateOpacity.focus) : popupPanel.alpha(primary, hiddenOpacity)
                                         Behavior on color {
                                             ColorAnimation {
-                                                duration: ComponentMaterial3Anim.duration.quick
+                                                duration: ComponentMaterial3Anim.presets.micro.duration
+                                                easing.type: ComponentMaterial3Anim.presets.micro.easing
                                             }
                                         }
                                         scale: actionArea.pressed ? cfg.bar.networkPanel.actionScale : neutralScale
                                         Behavior on scale {
                                             NumberAnimation {
-                                                duration: ComponentMaterial3Anim.duration.standard
+                                                duration: ComponentMaterial3Anim.presets.standard.duration
                                                 easing.type: Easing.BezierSpline
-                                                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                                             }
                                         }
 
                                         Text {
                                             anchors.centerIn: parent
                                             text: isActive ? "󰌊" : "󰌘"
-                                            font.family: cfg.appearance.materialIconFont
+                                            font.family: Appearance.materialIconFont
                                             font.pixelSize: pcfg.itemTitleSize
                                             color: isActive ? primary : surfaceVariantContent
                                             Behavior on color {
                                                 ColorAnimation {
-                                                    duration: ComponentMaterial3Anim.duration.fast
+                                                    duration: ComponentMaterial3Anim.presets.quick.duration
+                                                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                                                 }
                                             }
                                         }
@@ -513,20 +549,20 @@ FocusScope {
                         ColumnLayout {
                             anchors.centerIn: parent
                             visible: network.noNetworks
-                            spacing: cfg.spacing.small
+                            spacing: Appearance.space.compact
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "󰖪"
-                                font.family: cfg.appearance.materialIconFont
-                                font.pixelSize: pcfg.emptyIconSize - cfg.spacing.tiny
-                                color: alpha(surfaceVariantContent, cfg.stateOpacity.border)
+                                font.family: Appearance.materialIconFont
+                                font.pixelSize: pcfg.emptyIconSize - Appearance.space.tiny
+                                color: alpha(surfaceVariantContent, Appearance.stateOpacity.border)
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: network.wifiEnabled ? "No networks found" : "WiFi disabled"
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
                                 font.pixelSize: pcfg.emptySubtitleSize + pcfg.microSpacing / 2
                                 color: surfaceVariantContent
                             }
@@ -537,18 +573,18 @@ FocusScope {
                 Rectangle {
                     id: qrView
                     anchors.fill: parent
-                    radius: cfg.radius.l
+                    radius: Appearance.shape.panel
                     color: surfaceContainerHigh
-                    border.width: cfg.ui.popup.borderWidth
-                    border.color: alpha(surfaceContent, cfg.stateOpacity.divider)
+                    border.width: Appearance.ui.popup.borderWidth
+                    border.color: alpha(surfaceContent, Appearance.stateOpacity.divider)
                     clip: true
                     opacity: qrOpen ? shownOpacity : hiddenOpacity
                     scale: popupPanel.qrViewScale
                     visible: opacity > hiddenOpacity
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.standard
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.standard.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
 
@@ -559,7 +595,7 @@ FocusScope {
                         gradient: Gradient {
                             GradientStop {
                                 position: 0.0
-                                color: alpha(primary, cfg.stateOpacity.accentWhisper)
+                                color: alpha(primary, Appearance.stateOpacity.accentWhisper)
                             }
                             GradientStop {
                                 position: 0.6
@@ -576,15 +612,15 @@ FocusScope {
                         // the code sits on a white tile (needed for scanning) wrapped in scanner corners
                         Item {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: cfg.bar.networkPanel.qrImageSize + cfg.bar.networkPanel.qrDialogPadding + cfg.spacing.tiny
-                            Layout.preferredHeight: cfg.bar.networkPanel.qrImageSize + cfg.bar.networkPanel.qrDialogPadding + cfg.spacing.tiny
+                            Layout.preferredWidth: cfg.bar.networkPanel.qrImageSize + cfg.bar.networkPanel.qrDialogPadding + Appearance.space.tiny
+                            Layout.preferredHeight: cfg.bar.networkPanel.qrImageSize + cfg.bar.networkPanel.qrDialogPadding + Appearance.space.tiny
 
                             Rectangle {
                                 id: qrTile
                                 anchors.centerIn: parent
                                 width: cfg.bar.networkPanel.qrImageSize
                                 height: width
-                                radius: pcfg.itemRadius + cfg.spacing.tiny
+                                radius: pcfg.itemRadius + Appearance.space.tiny
                                 color: cfg.palette.white
 
                                 Image {
@@ -597,7 +633,8 @@ FocusScope {
                                     opacity: status === Image.Ready ? shownOpacity : hiddenOpacity
                                     Behavior on opacity {
                                         NumberAnimation {
-                                            duration: ComponentMaterial3Anim.duration.standard
+                                            duration: ComponentMaterial3Anim.presets.standard.duration
+                                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                                         }
                                     }
                                 }
@@ -607,15 +644,16 @@ FocusScope {
                                     anchors.centerIn: parent
                                     visible: qrImage.status !== Image.Ready
                                     text: "󰑐"
-                                    font.family: cfg.appearance.materialIconFont
+                                    font.family: Appearance.materialIconFont
                                     font.pixelSize: pcfg.emptyIconSize
-                                    color: alpha(cfg.palette.background, cfg.stateOpacity.dim)
+                                    color: alpha(cfg.palette.background, Appearance.stateOpacity.dim)
 
                                     RotationAnimation on rotation {
-                                        running: qrSpinner.visible && qrView.visible
+                                        running: ComponentMaterial3Anim.enabled && qrSpinner.visible && qrView.visible
                                         from: 0
                                         to: 360
-                                        duration: ComponentMaterial3Anim.duration.extraLong4
+                                        duration: ComponentMaterial3Anim.presets.continuous.duration
+                                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                         loops: Animation.Infinite
                                     }
                                 }
@@ -627,17 +665,17 @@ FocusScope {
                                 opacity: shownOpacity
 
                                 SequentialAnimation on opacity {
-                                    running: qrView.visible
+                                    running: ComponentMaterial3Anim.enabled && qrView.visible
                                     loops: Animation.Infinite
                                     NumberAnimation {
-                                        to: cfg.stateOpacity.selectedBorder
-                                        duration: ComponentMaterial3Anim.duration.epic
-                                        easing.type: ComponentMaterial3Anim.easing.inOutSine
+                                        to: Appearance.stateOpacity.selectedBorder
+                                        duration: ComponentMaterial3Anim.presets.continuous.duration
+                                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                     }
                                     NumberAnimation {
-                                        to: cfg.transparency.full
-                                        duration: ComponentMaterial3Anim.duration.epic
-                                        easing.type: ComponentMaterial3Anim.easing.inOutSine
+                                        to: Appearance.transparency.full
+                                        duration: ComponentMaterial3Anim.presets.continuous.duration
+                                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                                     }
                                 }
 
@@ -649,7 +687,7 @@ FocusScope {
                                         required property int index
                                         readonly property bool atRight: index % 2 === 1
                                         readonly property bool atBottom: index >= 2
-                                        readonly property real stroke: cfg.ui.popup.searchFocusRingWidth
+                                        readonly property real stroke: Appearance.ui.popup.searchFocusRingWidth
 
                                         width: pcfg.toggleHeight + pcfg.microSpacing
                                         height: pcfg.toggleHeight + pcfg.microSpacing
@@ -661,7 +699,7 @@ FocusScope {
                                         Rectangle {
                                             width: parent.width - corner.stroke
                                             height: corner.stroke
-                                            radius: cfg.ui.popup.listIndicatorRadius
+                                            radius: Appearance.ui.popup.listIndicatorRadius
                                             x: corner.atRight ? 0 : corner.stroke
                                             y: corner.atBottom ? parent.height - height : 0
                                             color: primary
@@ -670,7 +708,7 @@ FocusScope {
                                         Rectangle {
                                             width: corner.stroke
                                             height: parent.height
-                                            radius: cfg.ui.popup.listIndicatorRadius
+                                            radius: Appearance.ui.popup.listIndicatorRadius
                                             x: corner.atRight ? parent.width - width : 0
                                             color: primary
                                         }
@@ -683,7 +721,7 @@ FocusScope {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
                             text: network.qrSsid
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: cfg.bar.networkPanel.qrTitleSize + pcfg.microSpacing
                             font.weight: Font.DemiBold
                             color: surfaceContent
@@ -695,23 +733,23 @@ FocusScope {
                             Layout.preferredWidth: hintRow.implicitWidth + pcfg.itemPadding * 2
                             Layout.preferredHeight: pcfg.toggleHeight + pcfg.microSpacing
                             radius: height / 2
-                            color: alpha(primary, cfg.stateOpacity.accentContainer)
+                            color: alpha(primary, Appearance.stateOpacity.accentContainer)
 
                             RowLayout {
                                 id: hintRow
                                 anchors.centerIn: parent
-                                spacing: cfg.spacing.small - pcfg.microSpacing
+                                spacing: Appearance.space.compact - pcfg.microSpacing
 
                                 Text {
                                     text: "󰄜"
-                                    font.family: cfg.appearance.materialIconFont
-                                    font.pixelSize: cfg.bar.networkPanel.qrHintSize + cfg.spacing.tiny - pcfg.microSpacing / 2
+                                    font.family: Appearance.materialIconFont
+                                    font.pixelSize: cfg.bar.networkPanel.qrHintSize + Appearance.space.tiny - pcfg.microSpacing / 2
                                     color: primary
                                 }
 
                                 Text {
                                     text: "Scan to join this network"
-                                    font.family: cfg.fontFamily
+                                    font.family: Appearance.fontFamily
                                     font.pixelSize: cfg.bar.networkPanel.qrHintSize + pcfg.microSpacing / 2
                                     font.weight: Font.Medium
                                     color: primary
@@ -769,13 +807,14 @@ FocusScope {
                     NumberAnimation {
                         target: passwordDialog
                         property: "opacity"
-                        duration: ComponentMaterial3Anim.duration.fast
+                        duration: ComponentMaterial3Anim.presets.quick.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
                     }
                     NumberAnimation {
                         target: dialogCard
                         property: "scale"
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.outBack
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
             },
@@ -785,13 +824,15 @@ FocusScope {
                     NumberAnimation {
                         target: passwordDialog
                         property: "opacity"
-                        duration: ComponentMaterial3Anim.duration.quick
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                     NumberAnimation {
                         target: dialogCard
                         property: "scale"
                         to: cfg.bar.networkPanel.actionScale
-                        duration: ComponentMaterial3Anim.duration.quick
+                        duration: ComponentMaterial3Anim.presets.micro.duration
+                        easing.type: ComponentMaterial3Anim.presets.micro.easing
                     }
                 }
             }
@@ -799,7 +840,7 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            color: alpha(cfg.palette.background, cfg.stateOpacity.scrimStrong)
+            color: alpha(cfg.palette.background, Appearance.stateOpacity.scrimStrong)
             radius: pcfg.cornerRadius
             MouseArea {
                 anchors.fill: parent
@@ -824,7 +865,7 @@ FocusScope {
 
                 Text {
                     text: "Enter Password"
-                    font.family: cfg.fontFamily
+                    font.family: Appearance.fontFamily
                     font.pixelSize: pcfg.itemTitleSize
                     font.weight: Font.Bold
                     color: surfaceVariantContent
@@ -832,7 +873,7 @@ FocusScope {
 
                 Text {
                     text: passwordDialog.networkSSID
-                    font.family: cfg.fontFamily
+                    font.family: Appearance.fontFamily
                     font.pixelSize: pcfg.itemSubtitleSize
                     color: surfaceVariantContent
                 }
@@ -843,10 +884,11 @@ FocusScope {
                     radius: pcfg.itemRadius
                     color: surfaceContainer
                     border.color: passwordInput.activeFocus ? primary : popupPanel.alpha(primary, hiddenOpacity)
-                    border.width: cfg.ui.popup.borderWidth
+                    border.width: Appearance.ui.popup.borderWidth
                     Behavior on border.color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
 
@@ -858,8 +900,8 @@ FocusScope {
                         echoMode: QQC.TextField.Password
                         color: surfaceVariantContent
                         background: Item {}
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.typography.captionLarge.size
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.typography.captionLarge.size
 
                         onAccepted: {
                             if (text.length > 0) {
@@ -882,25 +924,26 @@ FocusScope {
                         width: pcfg.dialogLabelWidth
                         height: pcfg.headerCloseSize
                         radius: pcfg.headerCloseSize / 2
-                        color: cancelBtn.pressed ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.pressed) : cancelBtn.containsMouse ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.hover) : popupPanel.alpha(surfaceContent, hiddenOpacity)
+                        color: cancelBtn.pressed ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.pressed) : cancelBtn.containsMouse ? Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.hover) : popupPanel.alpha(surfaceContent, hiddenOpacity)
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                         scale: cancelBtn.pressed ? ComponentMaterial3Anim.scale.pressed : neutralScale
                         Behavior on scale {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                             }
                         }
 
                         Text {
                             anchors.centerIn: parent
                             text: "Cancel"
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: pcfg.actionButtonFontSize
                             color: surfaceVariantContent
                         }
@@ -918,25 +961,26 @@ FocusScope {
                         width: pcfg.dialogButtonWidth
                         height: pcfg.headerCloseSize
                         radius: pcfg.headerCloseSize / 2
-                        color: passwordInput.text.length > 0 ? primary : alpha(primary, cfg.stateOpacity.dim)
+                        color: passwordInput.text.length > 0 ? primary : alpha(primary, Appearance.stateOpacity.dim)
                         Behavior on color {
                             ColorAnimation {
-                                duration: ComponentMaterial3Anim.duration.fast
+                                duration: ComponentMaterial3Anim.presets.quick.duration
+                                easing.type: ComponentMaterial3Anim.presets.quick.easing
                             }
                         }
                         scale: connectBtn.pressed ? ComponentMaterial3Anim.scale.pressed : neutralScale
                         Behavior on scale {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.standard
+                                duration: ComponentMaterial3Anim.presets.standard.duration
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                             }
                         }
 
                         Text {
                             anchors.centerIn: parent
                             text: "Connect"
-                            font.family: cfg.fontFamily
+                            font.family: Appearance.fontFamily
                             font.pixelSize: pcfg.actionButtonFontSize
                             font.weight: Font.Medium
                             color: cfg.palette.white

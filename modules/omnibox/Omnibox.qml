@@ -41,8 +41,8 @@ PanelWindow {
         id: blendBehavior
 
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.standard
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.presets.standard.duration
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 
@@ -119,8 +119,8 @@ PanelWindow {
             enabled: root.shouldShow
 
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.standard
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 

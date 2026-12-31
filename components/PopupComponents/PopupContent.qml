@@ -9,21 +9,21 @@ ColumnLayout {
     readonly property var cfg: Config
     property bool showDivider: true
 
-    readonly property color divider: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.hover)
+    readonly property color divider: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.hover)
 
     default property alias content: root.data
 
     Layout.fillWidth: true
     Layout.fillHeight: true
 
-    spacing: cfg.ui.popup.contentInnerSpacing
+    spacing: Appearance.ui.popup.contentInnerSpacing
 
     // A line that fades out at both ends
     Rectangle {
         visible: root.showDivider
 
         Layout.fillWidth: true
-        Layout.preferredHeight: cfg.ui.popup.contentSeparatorHeight
+        Layout.preferredHeight: Appearance.ui.popup.contentSeparatorHeight
 
         gradient: Gradient {
             orientation: Gradient.Horizontal

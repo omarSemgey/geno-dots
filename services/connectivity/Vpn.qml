@@ -65,14 +65,27 @@ Singleton {
 
     // One query covers both the available profile and its active state. STATE
     // is empty for inactive connections and "activated" for active ones.
+    // Apply only successful snapshots; a temporary NetworkManager failure must
+    // not be mistaken for a confirmed VPN disconnect.
+    property string statusOutput: ""
+
     Process {
         id: statusProc
 
         command: ["nmcli", "-t", "-f", "TYPE,NAME,STATE", "connection", "show"]
 
         stdout: StdioCollector {
+            onStreamFinished: root.statusOutput = text
+        }
+        stderr: StdioCollector {
             onStreamFinished: {
-                const lines = text.trim().split("\n");
+                if (text.trim().length > 0)
+                    console.warn("VPN status:", text.trim());
+            }
+        }
+        onExited: code => {
+            if (code === 0) {
+                const lines = root.statusOutput.trim().split("\n");
                 let foundProfile = "";
                 let activeProfile = "";
 
@@ -89,24 +102,21 @@ Singleton {
                         continue;
                     if (foundProfile === "")
                         foundProfile = name;
-
                     if (state === "activated") {
                         activeProfile = name;
                         break;
                     }
                 }
-
                 root.vpnName = activeProfile !== "" ? activeProfile : foundProfile;
                 root.vpnOn = activeProfile !== "";
-
-                if (root.pendingRefresh) {
-                    root.pendingRefresh = false;
-                    root.refresh();
-                }
+            } else {
+                console.warn("VPN status: nmcli failed (exit " + code + "); retaining the last known state");
+            }
+            if (root.pendingRefresh) {
+                root.pendingRefresh = false;
+                root.refresh();
             }
         }
-
-        stderr: StdioCollector {}
     }
 
     Process {

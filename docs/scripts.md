@@ -30,4 +30,5 @@ The installer puts these in `/usr/local/bin`.
 - **Clipboard and capture:** wl-copy, wl-paste, cliphist, grim, grimblast, slurp, hyprpicker, gdbus
 - **Images and theming:** matugen, awww, magick, qrencode, zbarimg
 - **Hardware:** brightnessctl, asusctl (optional), sensors, nvidia-smi (optional)
+- **Settings file dialogs (optional):** kdialog or zenity
 - **Other:** aspell, jq, fd, python (with mutagen), kitty, zsh

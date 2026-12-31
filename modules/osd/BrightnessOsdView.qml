@@ -13,7 +13,7 @@ Item {
     // The live window binds these to the real services; the preview injects a candidate palette.
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var ocfg: cfg.ui.osd
+    readonly property var ocfg: Appearance.ui.osd
 
     property bool showing: false
     property int value: 50
@@ -34,7 +34,7 @@ Item {
         anchors.fill: parent
         radius: root.ocfg.cornerRadius
         color: Qt.rgba(colors.surfaceContainerHigh.r, colors.surfaceContainerHigh.g, colors.surfaceContainerHigh.b, root.ocfg.opacity)
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: colors.outlineVariant
 
         opacity: root.showing ? 1.0 : 0.0
@@ -44,7 +44,7 @@ Item {
         MouseArea {
             id: mouseArea
             anchors.fill: parent
-            anchors.margins: cfg.ui.osd.iconInset
+            anchors.margins: Appearance.ui.osd.iconInset
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
 
@@ -66,17 +66,17 @@ Item {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: root.ocfg.animationDuration
+                duration: ComponentMaterial3Anim.feature.osd
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.curve.emphasizedDecel : ComponentMaterial3Anim.curve.emphasizedAccel
+                easing.bezierCurve: root.showing ? ComponentMaterial3Anim.presets.spatial.curve : ComponentMaterial3Anim.presets.spatial.exitCurve
             }
         }
 
@@ -99,8 +99,8 @@ Item {
                     return "󰃝";
                 }
 
-                font.family: root.cfg.appearance.materialIconFont
-                color: root.available ? colors.primary : Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.muted)
+                font.family: Appearance.materialIconFont
+                color: root.available ? colors.primary : Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.muted)
                 font.pixelSize: root.ocfg.iconSize
             }
 
@@ -108,18 +108,18 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.ocfg.sliderHeight
                 radius: root.ocfg.sliderRadius
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.focus)
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
 
                 Rectangle {
-                    width: root.available ? parent.width * (root.currentBrightness / cfg.ui.osd.brightnessMax) : 0
+                    width: root.available ? parent.width * (root.currentBrightness / Appearance.ui.osd.brightnessMax) : 0
                     height: parent.height
                     radius: root.ocfg.sliderRadius
                     color: colors.primary
 
                     Behavior on width {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
-                            easing.type: ComponentMaterial3Anim.easing.standard
+                            duration: ComponentMaterial3Anim.presets.micro.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
                 }
@@ -129,18 +129,18 @@ Item {
                     width: root.ocfg.sliderDotSize * 2 + 2
                     height: root.ocfg.sliderDotSize * 2 + 2
                     radius: root.ocfg.sliderDotRadius * 2
-                    x: root.available ? Math.max(0, Math.min(parent.width - width, parent.width * (root.currentBrightness / cfg.ui.osd.brightnessMax) - width / 2)) : 0
+                    x: root.available ? Math.max(0, Math.min(parent.width - width, parent.width * (root.currentBrightness / Appearance.ui.osd.brightnessMax) - width / 2)) : 0
                     y: (parent.height - height) / 2
                     color: colors.primary
-                    border.width: cfg.ui.osd.sliderActiveBorderWidth
+                    border.width: Appearance.ui.osd.sliderActiveBorderWidth
                     border.color: colors.surfaceContainerHigh
                 }
             }
 
             Text {
                 text: root.available ? root.currentBrightness + "%" : "—"
-                color: root.available ? colors.surfaceContent : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.muted)
-                font.family: root.cfg.font.family
+                color: root.available ? colors.surfaceContent : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.muted)
+                font.family: Appearance.font.family
                 font.pixelSize: root.ocfg.titleSize
                 font.weight: Font.DemiBold
                 Layout.preferredWidth: root.ocfg.valueLabelWidth

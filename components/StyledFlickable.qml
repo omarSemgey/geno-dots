@@ -7,8 +7,8 @@ Flickable {
     readonly property var cfg: Config
 
     property bool showScrollBar: false
-    property color scrollBarColor: Qt.rgba(1, 1, 1, cfg.stateOpacity.accentBorder)
-    property color scrollBarActiveColor: Qt.rgba(1, 1, 1, cfg.stateOpacity.scrimStrong)
+    property color scrollBarColor: Qt.rgba(ServiceColors.surfaceContent.r, ServiceColors.surfaceContent.g, ServiceColors.surfaceContent.b, Appearance.stateOpacity.accentBorder)
+    property color scrollBarActiveColor: Qt.rgba(ServiceColors.surfaceContent.r, ServiceColors.surfaceContent.g, ServiceColors.surfaceContent.b, Appearance.stateOpacity.scrimStrong)
 
     maximumFlickVelocity: 3000
     flickDeceleration: 1500
@@ -18,9 +18,9 @@ Flickable {
     rebound: Transition {
         NumberAnimation {
             properties: "x,y"
-            duration: ComponentMaterial3Anim.duration.medium
+            duration: ComponentMaterial3Anim.presets.standard.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedDecel
+            easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.curve
         }
     }
 
@@ -28,12 +28,12 @@ Flickable {
         id: scrollBar
 
         anchors.right: parent.right
-        anchors.rightMargin: cfg.ui.popup.flickableRightMargin
+        anchors.rightMargin: Appearance.ui.popup.flickableRightMargin
 
         y: root.visibleArea.yPosition * root.height
-        width: cfg.ui.popup.scrollBarWidth
+        width: Appearance.ui.popup.scrollBarWidth
         height: root.visibleArea.heightRatio * root.height
-        radius: cfg.ui.popup.scrollBarRadius
+        radius: Appearance.ui.popup.scrollBarRadius
 
         visible: root.showScrollBar && root.contentHeight > root.height
 
@@ -43,22 +43,23 @@ Flickable {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.fast
+                duration: ComponentMaterial3Anim.presets.quick.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
             }
         }
 
         Behavior on color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.quick
+                duration: ComponentMaterial3Anim.presets.micro.duration
+                easing.type: ComponentMaterial3Anim.presets.micro.easing
             }
         }
 
         MouseArea {
             id: scrollBarMouseArea
             anchors.fill: parent
-            anchors.margins: cfg.ui.popup.scrollbarHitInset
+            anchors.margins: Appearance.ui.popup.scrollbarHitInset
             hoverEnabled: true
 
             drag.target: scrollBar
@@ -76,7 +77,7 @@ Flickable {
 
     Timer {
         id: fadeTimer
-        interval: ComponentMaterial3Anim.duration.xxl
+        interval: Config.timing.flickableFadeHold
         running: root.moving
         onTriggered: {}
     }

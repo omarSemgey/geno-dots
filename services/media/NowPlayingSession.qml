@@ -96,7 +96,7 @@ Singleton {
     readonly property int listIndex: -1
     readonly property string emptyText: "Nothing is playing"
 
-    readonly property color artAccent: ServiceArtAccent.accentFor(art, title, Config.colors.primary ?? Config.palette.accent)
+    readonly property color artAccent: ServiceArtAccent.accentFor(art, title, ServiceColors.primary ?? Config.palette.accent)
     readonly property color accent: fromMusic ? music.accent : artAccent
 
     function togglePlayback() {

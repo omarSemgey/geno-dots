@@ -20,7 +20,7 @@ Singleton {
     signal checked
 
     // Our own player knows its file and position exactly, so never guess them from MPRIS titles.
-    readonly property bool useMusic: ServiceMusic.hasTrack && (ServiceMusic.playing || (!ServicePlayers.isPlaying && (ServiceMusic.windowVisible || !ServicePlayers.hasMedia)))
+    readonly property bool useMusic: ServiceMusic.hasTrack && (ServiceMusic.playing || ServiceNowPlayingSession.fromMusic || (!ServicePlayers.isPlaying && (ServiceMusic.windowVisible || !ServicePlayers.hasMedia)))
     readonly property bool hasMedia: useMusic || ServicePlayers.hasMedia
     readonly property bool playing: useMusic ? ServiceMusic.playing : ServicePlayers.isPlaying
     readonly property string title: useMusic ? ServiceMusic.title : ServicePlayers.title
@@ -54,6 +54,36 @@ Singleton {
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell-player/offsets.json"
         blockLoading: true
         printErrors: false
+    }
+
+    // Songs whose automatic lyrics were removed. Saved .lrc files still show.
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell-player"
+    property var hidden: ({})
+
+    FileView {
+        id: hiddenFile
+        path: root.stateDir + "/hidden-lyrics.json"
+        blockLoading: true
+        printErrors: false
+    }
+
+    function loadHidden() {
+        try {
+            hidden = JSON.parse(hiddenFile.text());
+        } catch (e) {
+            hidden = {};
+        }
+    }
+
+    function setHidden(path, value) {
+        const next = Object.assign({}, hidden);
+        if (value)
+            next[path] = true;
+        else
+            delete next[path];
+        hidden = next;
+        hiddenFile.setText(JSON.stringify(next));
+        reload();
     }
 
     function loadOffsets() {
@@ -290,6 +320,11 @@ Singleton {
             applyLines(own, 0);
             return;
         }
+        if (localPath && hidden[localPath]) {
+            searching = false;
+            searchArgs = null;
+            return;
+        }
         if (cache[key] !== undefined) {
             applyLines(cache[key].lines, cache[key].duration);
             return;
@@ -322,7 +357,9 @@ Singleton {
         clear()
 
     Component.onCompleted: {
+        Quickshell.execDetached(["mkdir", "-p", root.stateDir]);
         loadOffsets();
+        loadHidden();
         loadTimer.restart();
     }
 

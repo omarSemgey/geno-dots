@@ -1,0 +1,2573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "geno-dots user configuration",
+  "description": "Sparse schemaVersion 2 user overrides. Omitted settings inherit internal defaults; arrays replace as a whole. Only documented public settings are accepted.",
+  "type": "object",
+  "required": [
+    "schemaVersion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./user.schema.json",
+      "description": "Editor schema association. Keep this value as written."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2,
+      "description": "User configuration schema version. Do not change manually."
+    },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "type": "string",
+          "default": "Inter",
+          "description": "Default text font family. The font must be installed on the system."
+        },
+        "materialIconFont": {
+          "type": "string",
+          "default": "Material Design Icons",
+          "description": "Font family used for Material Design Icons glyphs; it must contain the expected glyph set."
+        },
+        "opacity": {
+          "type": "number",
+          "default": 0.89,
+          "description": "Base opacity for surfaces that use the shared appearance opacity token. Range: 0–1.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "radius": {
+          "type": "object",
+          "properties": {
+            "xs": {
+              "type": "integer",
+              "default": 6,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "s": {
+              "type": "integer",
+              "default": 10,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "m": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "l": {
+              "type": "integer",
+              "default": 22,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "xl": {
+              "type": "integer",
+              "default": 32,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "full": {
+              "type": "integer",
+              "default": 9999,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "keycap": {
+              "type": "integer",
+              "default": 7,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Global corner-radius scale in pixels. Component-specific radii may intentionally differ."
+        },
+        "spacing": {
+          "type": "object",
+          "properties": {
+            "micro": {
+              "type": "integer",
+              "default": 2,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "tiny": {
+              "type": "integer",
+              "default": 4,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "small": {
+              "type": "integer",
+              "default": 8,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "medium": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "large": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "huge": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Global spacing scale in pixels. Change a tier to adjust components that use that shared token."
+        },
+        "typography": {
+          "type": "object",
+          "properties": {
+            "titleLarge": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 22,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Normal",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "titleMedium": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 16,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Medium",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "bodyLarge": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 16,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Normal",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "bodyMedium": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 14,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Normal",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "bodySmall": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 12,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Normal",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "labelSmall": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "default": 11,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "weight": {
+                  "type": "string",
+                  "default": "Medium",
+                  "description": "Optional string override; omitted values inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Shared typography roles. Each role has a pixel size and a Qt font weight name."
+        },
+        "stateOpacity": {
+          "type": "object",
+          "properties": {
+            "hover": {
+              "type": "number",
+              "default": 0.08,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "focus": {
+              "type": "number",
+              "default": 0.12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "pressed": {
+              "type": "number",
+              "default": 0.12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "disabled": {
+              "type": "number",
+              "default": 0.38,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "selected": {
+              "type": "number",
+              "default": 0.18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "dim": {
+              "type": "number",
+              "default": 0.4,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Semantic opacity values for hover, focus, selection, disabled and related states. Range: 0–1."
+        },
+        "transparency": {
+          "type": "object",
+          "properties": {
+            "full": {
+              "type": "number",
+              "default": 1.0,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "medium": {
+              "type": "number",
+              "default": 0.68,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Shared surface transparency levels. Range: 0–1."
+        },
+        "border": {
+          "type": "object",
+          "properties": {
+            "standard": {
+              "type": "integer",
+              "default": 1,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "emphasis": {
+              "type": "integer",
+              "default": 2,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "white": {
+              "type": "string",
+              "default": "#ffffff",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "cream": {
+              "type": "string",
+              "default": "#f1ebe0",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "accent": {
+              "type": "string",
+              "default": "#6b4f8a",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "success": {
+              "type": "string",
+              "default": "#a6e3a1",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "background": {
+              "type": "string",
+              "default": "#0d0c10",
+              "description": "Optional string override; omitted values inherit the internal default."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Fixed feature palette retained for the music player and selected status roles. Wallpaper-derived shell colors remain generated by Matugen."
+        },
+        "animation": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Turn shell animations on or off globally. Actions still execute immediately when motion is disabled."
+            },
+            "scale": {
+              "type": "object",
+              "properties": {
+                "pressed": {
+                  "type": "number",
+                  "default": 0.96,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                  "minimum": 0.1,
+                  "maximum": 2
+                },
+                "hover": {
+                  "type": "number",
+                  "default": 1.02,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                  "minimum": 0.1,
+                  "maximum": 2
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            },
+            "presets": {
+              "type": "object",
+              "properties": {
+                "instant": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 0,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "Linear",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.0,
+                        0.0,
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "micro": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 100,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "OutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.0,
+                        0.0,
+                        0.2,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    },
+                    "exitEasing": {
+                      "type": "string",
+                      "default": "InQuad",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "quick": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 120,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "OutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.0,
+                        0.0,
+                        0.2,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "standard": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 200,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "OutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.2,
+                        0.0,
+                        0.0,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "emphasized": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 300,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "OutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "exitEasing": {
+                      "type": "string",
+                      "default": "InCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.05,
+                        0.7,
+                        0.1,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    },
+                    "exitCurve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.3,
+                        0.0,
+                        0.8,
+                        0.15,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "spatial": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 280,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "OutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "exitEasing": {
+                      "type": "string",
+                      "default": "InCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.05,
+                        0.7,
+                        0.1,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    },
+                    "exitCurve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.3,
+                        0.0,
+                        0.8,
+                        0.15,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "crossfade": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 500,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "InOutCubic",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.25,
+                        0.1,
+                        0.25,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "ambient": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 900,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "InOutSine",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.4,
+                        0.0,
+                        0.2,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                },
+                "continuous": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "integer",
+                      "default": 1000,
+                      "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "default": "Linear",
+                      "description": "Optional string override; omitted values inherit the internal default.",
+                      "enum": [
+                        "Linear",
+                        "InQuad",
+                        "OutQuad",
+                        "InCubic",
+                        "OutCubic",
+                        "InOutQuad",
+                        "InOutCubic",
+                        "InOutSine",
+                        "OutBack"
+                      ]
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "default": [
+                        0.0,
+                        0.0,
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "description": "Arrays replace the default array as a whole; they are not merged by index.",
+                      "minItems": 6,
+                      "maxItems": 6
+                    }
+                  },
+                  "patternProperties": {
+                    "^_": {}
+                  },
+                  "additionalProperties": false,
+                  "description": "Optional override. Omit it to inherit the internal default."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Semantic motion presets. Each preset supports duration in milliseconds, easing and a six-number cubic Bézier curve."
+            },
+            "feature": {
+              "type": "object",
+              "properties": {
+                "ripple": {
+                  "type": "integer",
+                  "default": 400,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+                  "minimum": 0,
+                  "maximum": 60000
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Global animation policy. Presets are semantic; change a preset rather than individual components."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Shared appearance tokens and semantic animation policy. Omit settings you do not need to change."
+    },
+    "bar": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "integer",
+          "default": 36,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "padding": {
+          "type": "integer",
+          "default": 4,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "workspaces": {
+          "type": "object",
+          "properties": {
+            "animationDuration": {
+              "type": "integer",
+              "default": 120,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "workspaceSize": {
+              "type": "integer",
+              "default": 18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "spacing": {
+              "type": "integer",
+              "default": 6,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "fontPixelSize": {
+              "type": "integer",
+              "default": 11,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "islands": {
+          "type": "object",
+          "properties": {
+            "spacing": {
+              "type": "integer",
+              "default": 6,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "leftHeight": {
+              "type": "integer",
+              "default": 26,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "centerHeight": {
+              "type": "integer",
+              "default": 26,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "rightHeight": {
+              "type": "integer",
+              "default": 26,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "mediaHeight": {
+              "type": "integer",
+              "default": 26,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "clock": {
+          "type": "object",
+          "properties": {
+            "fontPixelSize": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "datePixelSize": {
+              "type": "integer",
+              "default": 10,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "fontFamily": {
+              "type": "string",
+              "default": "Inter",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "dateOpacity": {
+              "type": "number",
+              "default": 0.6,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "colonBlinkInterval": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "battery": {
+          "type": "object",
+          "properties": {
+            "minPillWidth": {
+              "type": "integer",
+              "default": 45,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "pillHeight": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "chargingPulseDuration": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "expandTimeoutMs": {
+              "type": "integer",
+              "default": 4000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "mediaPlayer": {
+          "type": "object",
+          "properties": {
+            "artSize": {
+              "type": "integer",
+              "default": 20,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "artRadius": {
+              "type": "integer",
+              "default": 4,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "controlIconSize": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "progressWidth": {
+              "type": "integer",
+              "default": 35,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "popup": {
+          "type": "object",
+          "properties": {
+            "networkWidth": {
+              "type": "integer",
+              "default": 340,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "defaultWidth": {
+              "type": "integer",
+              "default": 320,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "closeTimerInterval": {
+              "type": "integer",
+              "default": 400,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "kdeconnectPanel": {
+          "type": "object",
+          "properties": {
+            "lowBatteryPercent": {
+              "type": "integer",
+              "default": 15,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Top-bar and bar-panel layout and presentation. Omit settings you do not need to change."
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "controlCenter": {
+          "type": "object",
+          "properties": {
+            "profileName": {
+              "type": "string",
+              "default": "Your name",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "profileQuote": {
+              "type": "string",
+              "default": "Your quote",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "width": {
+              "type": "integer",
+              "default": 440,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "maxHeight": {
+              "type": "integer",
+              "default": 860,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "padding": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "spacing": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "margin": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "widgetSpacing": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "cornerRadius": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "headerAvatarLarge": {
+              "type": "integer",
+              "default": 60,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "headerTimeSize": {
+              "type": "integer",
+              "default": 18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "headerDateSize": {
+              "type": "integer",
+              "default": 11,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "sleepButtonSize": {
+              "type": "integer",
+              "default": 26,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "toggleSize": {
+              "type": "integer",
+              "default": 48,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "mediaArtSize": {
+              "type": "integer",
+              "default": 56,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "menuSpacing": {
+              "type": "integer",
+              "default": 14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "menuOptionHeight": {
+              "type": "integer",
+              "default": 42,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "menuMarginH": {
+              "type": "integer",
+              "default": 20,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "menuMarginV": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "menuRowMarginH": {
+              "type": "integer",
+              "default": 14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "popup": {
+          "type": "object",
+          "properties": {
+            "backgroundOpacity": {
+              "type": "number",
+              "default": 0.89,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "cornerRadius": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "contentMargin": {
+              "type": "integer",
+              "default": 18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "searchHeight": {
+              "type": "integer",
+              "default": 58,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "searchRadius": {
+              "type": "integer",
+              "default": 18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "itemHeight": {
+              "type": "integer",
+              "default": 64,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "itemTitleSize": {
+              "type": "integer",
+              "default": 15,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "buttonHeight": {
+              "type": "integer",
+              "default": 58,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "animationDuration": {
+              "type": "integer",
+              "default": 170,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "osd": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "default": 286,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "height": {
+              "type": "integer",
+              "default": 60,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "padding": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "cornerRadius": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "iconSize": {
+              "type": "integer",
+              "default": 28,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "titleSize": {
+              "type": "integer",
+              "default": 14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "bodySize": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "opacity": {
+              "type": "number",
+              "default": 1.0,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "sliderHeight": {
+              "type": "integer",
+              "default": 10,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "volumeMax": {
+              "type": "integer",
+              "default": 150,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "brightnessMax": {
+              "type": "integer",
+              "default": 100,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "keyboard": {
+              "type": "object",
+              "properties": {
+                "iconSize": {
+                  "type": "integer",
+                  "default": 30,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                },
+                "titleSize": {
+                  "type": "integer",
+                  "default": 16,
+                  "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+                }
+              },
+              "patternProperties": {
+                "^_": {}
+              },
+              "additionalProperties": false,
+              "description": "Optional override. Omit it to inherit the internal default."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "margin": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "omniboxWidth": {
+              "type": "integer",
+              "default": 500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "panel": {
+          "type": "object",
+          "properties": {
+            "networkWidth": {
+              "type": "integer",
+              "default": 340,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "cornerRadius": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "padding": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "spacing": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "headerTitleSize": {
+              "type": "integer",
+              "default": 14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "itemRadius": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "itemPadding": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "toggleWidth": {
+              "type": "integer",
+              "default": 44,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "toggleHeight": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "emptyIconSize": {
+              "type": "integer",
+              "default": 36,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "actionButtonHeight": {
+              "type": "integer",
+              "default": 36,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "dialogWidth": {
+              "type": "integer",
+              "default": 300,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Shared popup, OSD, panel, window and Control Center presentation. Omit settings you do not need to change."
+    },
+    "modules": {
+      "type": "object",
+      "properties": {
+        "omnibox": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Optional override; omitted values inherit the internal default."
+            },
+            "width": {
+              "type": "integer",
+              "default": 500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "height": {
+              "type": "integer",
+              "default": 600,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "maxResults": {
+              "type": "integer",
+              "default": 8,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "terminalCommand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "foot"
+              ],
+              "description": "Terminal command as an argument array. Use one array item per argument; do not put shell operators here."
+            },
+            "browserCommand": {
+              "type": "string",
+              "default": "xdg-open",
+              "description": "Browser/open command as consumed by the omnibox launcher."
+            },
+            "terminalLauncherCommand": {
+              "type": "string",
+              "default": "kitty --single-instance",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "webSearchUrl": {
+              "type": "string",
+              "default": "https://www.google.com/search?q={}",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "fileSearchMaxResults": {
+              "type": "integer",
+              "default": 40,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "fileSearchDebounceMs": {
+              "type": "integer",
+              "default": 100,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "fileSearchExclude": {
+              "type": "string",
+              "default": "/nix/store",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "fileSearchCommand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "ffu"
+              ],
+              "description": "Arrays replace the default array as a whole; they are not merged by index."
+            },
+            "calculatorPrecision": {
+              "type": "integer",
+              "default": 10,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "imageSearchUpload": {
+              "type": "boolean",
+              "default": true,
+              "description": "Allow image search to upload the clipboard image to a public file host."
+            },
+            "imageSearchHosts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "catbox",
+                "tmpfiles",
+                "uguu",
+                "0x0"
+              ],
+              "description": "Hosts that may be tried, from: catbox, tmpfiles, uguu, 0x0. They are tried in that fixed order."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "osd": {
+          "type": "object",
+          "properties": {
+            "defaultTimeoutMs": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "volumeTimeoutMs": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "brightnessTimeoutMs": {
+              "type": "integer",
+              "default": 1500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "micTimeoutMs": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "keyboardTimeoutMs": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "playerctlTimeoutMs": {
+              "type": "integer",
+              "default": 3000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "translatorTimeoutMs": {
+              "type": "integer",
+              "default": 4000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "screenRecorderTimeoutMs": {
+              "type": "integer",
+              "default": 3000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "volumeStep": {
+              "type": "integer",
+              "default": 5,
+              "description": "Volume change per step, in percent (1 to 100).",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "brightnessStep": {
+              "type": "integer",
+              "default": 5,
+              "description": "Brightness change per step, in percent (1 to 100)."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "clipboard": {
+          "type": "object",
+          "properties": {
+            "itemHeight": {
+              "type": "integer",
+              "default": 64,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "searchHeight": {
+              "type": "integer",
+              "default": 48,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "imageHeight": {
+              "type": "integer",
+              "default": 160,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "screenRecorder": {
+          "type": "object",
+          "properties": {
+            "copyToClipboard": {
+              "type": "boolean",
+              "default": true,
+              "description": "Optional override; omitted values inherit the internal default."
+            },
+            "width": {
+              "type": "integer",
+              "default": 1280,
+              "description": "Recording width in pixels; height follows the screen ratio."
+            },
+            "crf": {
+              "type": "integer",
+              "default": 35,
+              "description": "x264 quality from 0 to 51. Lower is better quality and a bigger file."
+            },
+            "preset": {
+              "type": "string",
+              "default": "veryfast",
+              "description": "x264 speed preset. Slower presets give smaller files and use more CPU.",
+              "enum": [
+                "ultrafast",
+                "superfast",
+                "veryfast",
+                "faster",
+                "fast",
+                "medium",
+                "slow"
+              ]
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "audioMixer": {
+          "type": "object",
+          "properties": {
+            "rowHeight": {
+              "type": "integer",
+              "default": 90,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "unityVolume": {
+              "type": "integer",
+              "default": 100,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "wheelStepPercent": {
+              "type": "integer",
+              "default": 5,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "emojies": {
+          "type": "object",
+          "properties": {
+            "maxRecent": {
+              "type": "integer",
+              "default": 30,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "wallpaperSelector": {
+          "type": "object",
+          "properties": {
+            "thumbnailRadius": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "previewTransitionMs": {
+              "type": "integer",
+              "default": 380,
+              "description": "Wallpaper preview transition duration in milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "carouselMoveDurationMs": {
+              "type": "integer",
+              "default": 320,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "swatchSize": {
+              "type": "integer",
+              "default": 30,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "keybinds": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "height": {
+              "type": "integer",
+              "default": 600,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "systemd": {
+          "type": "object",
+          "properties": {
+            "logLines": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "activityLines": {
+              "type": "integer",
+              "default": 10000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "defaultTimeMode": {
+              "type": "string",
+              "default": "relative",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "listWidth": {
+              "type": "integer",
+              "default": 360,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "clockFormat": {
+              "type": "string",
+              "default": "h:mm:ss AP",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "successColor": {
+              "type": "string",
+              "default": "#8bd49c",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "warningColor": {
+              "type": "string",
+              "default": "#e5c07b",
+              "description": "Optional string override; omitted values inherit the internal default."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "powermenu": {
+          "type": "object",
+          "properties": {
+            "buttonSize": {
+              "type": "integer",
+              "default": 120,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "buttonRadius": {
+              "type": "integer",
+              "default": 24,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "buttonSpacing": {
+              "type": "integer",
+              "default": 16,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "overlayOpacity": {
+              "type": "number",
+              "default": 0.5,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "default": 0.82,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "suspendCommand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "systemctl",
+                "suspend"
+              ],
+              "description": "Arrays replace the default array as a whole; they are not merged by index."
+            },
+            "poweroffCommand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "systemctl",
+                "poweroff"
+              ],
+              "description": "Arrays replace the default array as a whole; they are not merged by index."
+            },
+            "rebootCommand": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "systemctl",
+                "reboot"
+              ],
+              "description": "Arrays replace the default array as a whole; they are not merged by index."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "musicPlayer": {
+          "type": "object",
+          "properties": {
+            "listOrder": {
+              "type": "string",
+              "default": "shuffle",
+              "description": "How the library is listed: shuffled, by name (A to Z) or by date modified.",
+              "enum": [
+                "shuffle",
+                "name",
+                "modified"
+              ]
+            },
+            "sortDirection": {
+              "type": "string",
+              "default": "ascending",
+              "description": "Ascending is A to Z or oldest first; descending is Z to A or newest first. Ignored when shuffled.",
+              "enum": [
+                "ascending",
+                "descending"
+              ]
+            },
+            "ambientGlowOpacity": {
+              "type": "number",
+              "default": 0.14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "artRadius": {
+              "type": "integer",
+              "default": 12,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "controlSize": {
+              "type": "integer",
+              "default": 32,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "titleFont": {
+              "type": "string",
+              "default": "Instrument Serif",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "bodyFont": {
+              "type": "string",
+              "default": "Hanken Grotesk",
+              "description": "Optional string override; omitted values inherit the internal default."
+            },
+            "idleTimeoutMs": {
+              "type": "integer",
+              "default": 3000,
+              "description": "Idle timeout in milliseconds for the Now Playing view.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "seekStepMs": {
+              "type": "integer",
+              "default": 5000,
+              "description": "Seek step in milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "volumeStep": {
+              "type": "number",
+              "default": 0.05,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "topRadius": {
+              "type": "integer",
+              "default": 22,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "searchHeight": {
+              "type": "integer",
+              "default": 58,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "searchRadius": {
+              "type": "integer",
+              "default": 18,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "rowHeight": {
+              "type": "integer",
+              "default": 44,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "listWidthRatio": {
+              "type": "number",
+              "default": 0.5,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "listMaxWidth": {
+              "type": "integer",
+              "default": 760,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "listSpacing": {
+              "type": "integer",
+              "default": 4,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "listRowHeight": {
+              "type": "integer",
+              "default": 56,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            },
+            "listRowRadius": {
+              "type": "integer",
+              "default": 14,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "translator": {
+          "type": "object",
+          "properties": {
+            "opacity": {
+              "type": "number",
+              "default": 1.0,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "arabicTarget": {
+              "type": "string",
+              "default": "en",
+              "description": "Language code used when the text is Arabic."
+            },
+            "defaultTarget": {
+              "type": "string",
+              "default": "ar",
+              "description": "Language code used for all other text."
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        },
+        "kdeconnect": {
+          "type": "object",
+          "properties": {
+            "feedbackMs": {
+              "type": "integer",
+              "default": 2800,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Optional override. Omit it to inherit the internal default."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Per-module behavior and selected component sizing. Omit settings you do not need to change."
+    },
+    "notifications": {
+      "type": "object",
+      "properties": {
+        "popupWidth": {
+          "type": "integer",
+          "default": 340,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "popupWindowHeight": {
+          "type": "integer",
+          "default": 800,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "default": 7000,
+          "description": "Default notification lifetime in milliseconds.",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "opacity": {
+          "type": "number",
+          "default": 1.0,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "entryAnimationDuration": {
+          "type": "integer",
+          "default": 200,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "exitAnimationDuration": {
+          "type": "integer",
+          "default": 160,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "cornerRadius": {
+          "type": "integer",
+          "default": 18,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "iconSize": {
+          "type": "integer",
+          "default": 36,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "titleSize": {
+          "type": "integer",
+          "default": 14,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "bodySize": {
+          "type": "integer",
+          "default": 12,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "actionHeight": {
+          "type": "integer",
+          "default": 28,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "actionRadius": {
+          "type": "integer",
+          "default": 14,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "actionFontSize": {
+          "type": "integer",
+          "default": 11,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "swipeThreshold": {
+          "type": "number",
+          "default": 0.35,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "progressHeight": {
+          "type": "integer",
+          "default": 2,
+          "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds."
+        },
+        "historyLimit": {
+          "type": "integer",
+          "default": 100,
+          "description": "How many notifications the history keeps."
+        },
+        "historyTime24Hour": {
+          "type": "boolean",
+          "default": false,
+          "description": "Optional override; omitted values inherit the internal default."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Notification presentation and lifetime behavior. Omit settings you do not need to change."
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "recordingsDir": {
+          "type": "string",
+          "default": "~/Videos/wf-recorder",
+          "description": "Screen-recording output folder. Supports ~/ expansion."
+        },
+        "profileImage": {
+          "type": "string",
+          "default": "~/.config/quickshell/assets/profile/profile.png",
+          "description": "Optional string override; omitted values inherit the internal default."
+        },
+        "keybindsConfig": {
+          "type": "string",
+          "default": "$XDG_CONFIG_HOME/hypr/geno-dots.lua",
+          "description": "Lua keybind configuration file read by the keybind viewer."
+        },
+        "clipboardCacheDir": {
+          "type": "string",
+          "default": "/tmp/quickshell-clipboard",
+          "description": "Optional string override; omitted values inherit the internal default."
+        },
+        "musicDir": {
+          "type": "string",
+          "default": "~/Music",
+          "description": "Music library folder. Supports ~/ expansion."
+        },
+        "wallpapersDir": {
+          "type": "string",
+          "default": "~/Pictures/wallpapers",
+          "description": "Wallpaper library folder. Supports ~/ expansion."
+        },
+        "notifDefaultSound": {
+          "type": "string",
+          "default": "~/.config/quickshell/assets/notifs/default.mp3",
+          "description": "Optional string override; omitted values inherit the internal default."
+        },
+        "notifInternetOnSound": {
+          "type": "string",
+          "default": "~/.config/quickshell/assets/notifs/internet-on.oga",
+          "description": "Optional string override; omitted values inherit the internal default."
+        },
+        "notifInternetOffSound": {
+          "type": "string",
+          "default": "~/.config/quickshell/assets/notifs/internet-off.oga",
+          "description": "Optional string override; omitted values inherit the internal default."
+        },
+        "monitorBacklights": {
+          "type": "object",
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map output names to backlight device names. Keys vary by machine; do not copy another machine's map."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "User-owned folders, media, profile, sound and integration paths. Omit settings you do not need to change."
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "polling": {
+          "type": "object",
+          "properties": {
+            "audio": {
+              "type": "integer",
+              "default": 500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "brightness": {
+              "type": "integer",
+              "default": 250,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "keyboard": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "networkSaved": {
+              "type": "integer",
+              "default": 10000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "networkStatus": {
+              "type": "integer",
+              "default": 10000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "networkSpeed": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "notifications": {
+              "type": "integer",
+              "default": 30000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "powerProfile": {
+              "type": "integer",
+              "default": 10000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "vpn": {
+              "type": "integer",
+              "default": 10000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "systemUsage": {
+              "type": "integer",
+              "default": 5000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "systemUsageOpen": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "playersPosition": {
+              "type": "integer",
+              "default": 500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "playersDbusRetry": {
+              "type": "integer",
+              "default": 2000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "musicShuffleFlash": {
+              "type": "integer",
+              "default": 600,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "musicSocketRetry": {
+              "type": "integer",
+              "default": 250,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "lyricsLoad": {
+              "type": "integer",
+              "default": 600,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "lyricsPoll": {
+              "type": "integer",
+              "default": 5000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "lyricsRetry": {
+              "type": "integer",
+              "default": 1500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "wallpaperThumbs": {
+              "type": "integer",
+              "default": 1500,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "kdeconnect": {
+              "type": "integer",
+              "default": 15000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            },
+            "kdeconnectOpen": {
+              "type": "integer",
+              "default": 3000,
+              "description": "Optional numeric override. Geometry is in pixels; durations are milliseconds.",
+              "minimum": 50,
+              "maximum": 600000
+            }
+          },
+          "patternProperties": {
+            "^_": {}
+          },
+          "additionalProperties": false,
+          "description": "Advanced polling intervals in milliseconds. Values are clamped to 50–600000 ms. Higher frequency can increase CPU, D-Bus and process load."
+        }
+      },
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": false,
+      "description": "Advanced service polling intervals; change only when you understand the trade-off. Omit settings you do not need to change."
+    }
+  },
+  "patternProperties": {
+    "^_": {}
+  },
+  "additionalProperties": false
+}

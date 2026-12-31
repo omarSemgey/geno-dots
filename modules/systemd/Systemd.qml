@@ -15,7 +15,7 @@ PanelWindow {
     screen: ServiceScreens.focusedScreen
 
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
     readonly property var scfg: cfg.systemd
     readonly property bool isOpen: ServiceSystemd.visible
 
@@ -150,27 +150,26 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: cfg.spacing.medium
+                spacing: Appearance.space.normal
 
                 // Left: service list
                 Rectangle {
                     Layout.preferredWidth: root.scfg.listWidth
                     Layout.fillHeight: true
-                    radius: cfg.rounding.large
+                    radius: Appearance.shape.roundedLarge
                     color: root.alpha(colors.surfaceContainerHigh, 0.6)
-                    border.width: 1
-                    border.color: root.alpha(colors.surfaceContent, cfg.stateOpacity.focus)
+                    border.width: Appearance.border.standard
+                    border.color: root.alpha(colors.surfaceContent, Appearance.stateOpacity.focus)
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: cfg.spacing.small
-                        spacing: cfg.spacing.small
+                        anchors.margins: Appearance.space.compact
+                        spacing: Appearance.space.compact
 
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.leftMargin: 2
-                            spacing: 6
-
+                            spacing: Appearance.space.tight
                             ComponentPopupChip {
                                 colors: root.colors
                                 label: "All"
@@ -209,7 +208,7 @@ PanelWindow {
                                 id: list
                                 anchors.fill: parent
                                 clip: true
-                                spacing: 4
+                                spacing: Appearance.space.tiny
                                 boundsBehavior: Flickable.StopAtBounds
                                 model: ServiceSystemd.filtered
                                 currentIndex: ServiceSystemd.selected
@@ -220,17 +219,16 @@ PanelWindow {
                                     required property int index
                                     width: list.width
                                     height: root.scfg.rowHeight
-                                    radius: cfg.rounding.medium
-                                    color: index === ServiceSystemd.selected ? root.alpha(colors.primary, cfg.stateOpacity.selected) : rowMouse.containsMouse ? root.alpha(colors.surfaceContent, cfg.stateOpacity.hover) : "transparent"
+                                    radius: Appearance.shape.rounded
+                                    color: index === ServiceSystemd.selected ? root.alpha(colors.primary, Appearance.stateOpacity.selected) : rowMouse.containsMouse ? root.alpha(colors.surfaceContent, Appearance.stateOpacity.hover) : "transparent"
                                     border.width: index === ServiceSystemd.selected ? 1 : 0
-                                    border.color: root.alpha(colors.primary, cfg.stateOpacity.selectedBorder)
+                                    border.color: root.alpha(colors.primary, Appearance.stateOpacity.selectedBorder)
 
                                     RowLayout {
                                         anchors.fill: parent
                                         anchors.leftMargin: 12
                                         anchors.rightMargin: 12
-                                        spacing: 10
-
+                                        spacing: Appearance.space.cozy
                                         Rectangle {
                                             Layout.preferredWidth: 8
                                             Layout.preferredHeight: 8
@@ -245,8 +243,8 @@ PanelWindow {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: root.shortName(modelData.unit)
-                                                font.family: cfg.fontFamily
-                                                font.pixelSize: cfg.typography.bodyMedium.size
+                                                font.family: Appearance.fontFamily
+                                                font.pixelSize: Appearance.typography.bodyMedium.size
                                                 font.weight: index === ServiceSystemd.selected ? Font.DemiBold : Font.Medium
                                                 color: colors.surfaceContent
                                                 elide: Text.ElideRight
@@ -255,9 +253,9 @@ PanelWindow {
                                                 Layout.fillWidth: true
                                                 visible: text.length > 0
                                                 text: String(modelData.description ?? "")
-                                                font.family: cfg.fontFamily
-                                                font.pixelSize: cfg.typography.bodySmall.size
-                                                color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.muted)
+                                                font.family: Appearance.fontFamily
+                                                font.pixelSize: Appearance.typography.bodySmall.size
+                                                color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.muted)
                                                 elide: Text.ElideRight
                                             }
                                         }
@@ -269,18 +267,18 @@ PanelWindow {
                                             Text {
                                                 Layout.alignment: Qt.AlignRight
                                                 text: String(modelData.sub ?? "")
-                                                font.family: cfg.fontFamily
-                                                font.pixelSize: cfg.typography.bodySmall.size
+                                                font.family: Appearance.fontFamily
+                                                font.pixelSize: Appearance.typography.bodySmall.size
                                                 font.weight: Font.Medium
-                                                color: modelData.active === "failed" ? colors.error : root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.soft)
+                                                color: modelData.active === "failed" ? colors.error : root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.soft)
                                             }
                                             Text {
                                                 Layout.alignment: Qt.AlignRight
                                                 visible: text.length > 0
                                                 text: ServiceSystemd.shortAgo(modelData.last, ServiceSystemd.now)
-                                                font.family: cfg.fontFamily
-                                                font.pixelSize: cfg.typography.caption.size
-                                                color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.dim)
+                                                font.family: Appearance.fontFamily
+                                                font.pixelSize: Appearance.typography.caption.size
+                                                color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.dim)
                                             }
                                         }
                                     }
@@ -305,9 +303,9 @@ PanelWindow {
                                 wrapMode: Text.Wrap
                                 visible: ServiceSystemd.loadingUnits || ServiceSystemd.count === 0
                                 text: ServiceSystemd.loadingUnits ? "Loading services…" : ServiceSystemd.errorText.length > 0 ? ServiceSystemd.errorText : "No services match"
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.typography.bodySmall.size
-                                color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.dim)
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.typography.bodySmall.size
+                                color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.dim)
                             }
                         }
                     }
@@ -317,25 +315,24 @@ PanelWindow {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: cfg.rounding.large
+                    radius: Appearance.shape.roundedLarge
                     color: root.alpha(colors.surfaceContainerHigh, 0.35)
-                    border.width: 1
-                    border.color: root.alpha(colors.surfaceContent, cfg.stateOpacity.focus)
+                    border.width: Appearance.border.standard
+                    border.color: root.alpha(colors.surfaceContent, Appearance.stateOpacity.focus)
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: cfg.spacing.medium
-                        spacing: cfg.spacing.small
+                        anchors.margins: Appearance.space.normal
+                        spacing: Appearance.space.compact
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 10
-
+                            spacing: Appearance.space.cozy
                             Text {
                                 Layout.fillWidth: true
                                 text: ServiceSystemd.currentUnit.length > 0 ? ServiceSystemd.currentUnit : "Select a service"
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.typography.section.size
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.typography.section.size
                                 font.weight: Font.DemiBold
                                 color: colors.surfaceContent
                                 elide: Text.ElideRight
@@ -346,14 +343,14 @@ PanelWindow {
                                 implicitWidth: statusText.implicitWidth + 20
                                 implicitHeight: 24
                                 radius: 12
-                                color: root.alpha(root.stateColor(ServiceSystemd.current ? ServiceSystemd.current.active : ""), cfg.stateOpacity.selected)
+                                color: root.alpha(root.stateColor(ServiceSystemd.current ? ServiceSystemd.current.active : ""), Appearance.stateOpacity.selected)
 
                                 Text {
                                     id: statusText
                                     anchors.centerIn: parent
                                     text: ServiceSystemd.current ? (ServiceSystemd.current.active + " · " + ServiceSystemd.current.sub) : ""
-                                    font.family: cfg.fontFamily
-                                    font.pixelSize: cfg.typography.bodySmall.size
+                                    font.family: Appearance.fontFamily
+                                    font.pixelSize: Appearance.typography.bodySmall.size
                                     font.weight: Font.Medium
                                     color: root.stateColor(ServiceSystemd.current ? ServiceSystemd.current.active : "")
                                 }
@@ -364,9 +361,9 @@ PanelWindow {
                             visible: ServiceSystemd.current !== null
                             Layout.fillWidth: true
                             text: ServiceSystemd.current ? String(ServiceSystemd.current.description ?? "") : ""
-                            font.family: cfg.fontFamily
-                            font.pixelSize: cfg.typography.bodySmall.size
-                            color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.dim)
+                            font.family: Appearance.fontFamily
+                            font.pixelSize: Appearance.typography.bodySmall.size
+                            color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.dim)
                             elide: Text.ElideRight
                         }
 
@@ -374,8 +371,7 @@ PanelWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.topMargin: 2
-                            spacing: 6
-
+                            spacing: Appearance.space.tight
                             ComponentPopupChip {
                                 colors: root.colors
                                 label: "All"
@@ -450,7 +446,7 @@ PanelWindow {
                                 id: logList
                                 anchors.fill: parent
                                 clip: true
-                                spacing: 2
+                                spacing: Appearance.space.micro
                                 cacheBuffer: 600
                                 boundsBehavior: Flickable.StopAtBounds
                                 model: ServiceSystemd.visibleLogs
@@ -499,8 +495,7 @@ PanelWindow {
                                     RowLayout {
                                         visible: entry.isDay
                                         anchors.fill: parent
-                                        spacing: 10
-
+                                        spacing: Appearance.space.cozy
                                         Rectangle {
                                             Layout.fillWidth: true
                                             implicitHeight: 1
@@ -508,10 +503,10 @@ PanelWindow {
                                         }
                                         Text {
                                             text: entry.isDay ? ServiceSystemd.dayLabel(modelData.t, ServiceSystemd.now) : ""
-                                            font.family: cfg.fontFamily
-                                            font.pixelSize: cfg.typography.bodySmall.size
+                                            font.family: Appearance.fontFamily
+                                            font.pixelSize: Appearance.typography.bodySmall.size
                                             font.weight: Font.Medium
-                                            color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.soft)
+                                            color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.soft)
                                         }
                                         Rectangle {
                                             Layout.fillWidth: true
@@ -524,8 +519,8 @@ PanelWindow {
                                     Rectangle {
                                         visible: !entry.isDay
                                         anchors.fill: parent
-                                        radius: cfg.rounding.small
-                                        color: lineMouse.containsMouse ? root.alpha(colors.surfaceContent, cfg.stateOpacity.hover) : (!entry.isDay && modelData.level === "error") ? root.alpha(colors.error, 0.09) : (!entry.isDay && modelData.level === "warning") ? root.alpha(root.warnColor, 0.07) : "transparent"
+                                        radius: Appearance.shape.soft
+                                        color: lineMouse.containsMouse ? root.alpha(colors.surfaceContent, Appearance.stateOpacity.hover) : (!entry.isDay && modelData.level === "error") ? root.alpha(colors.error, 0.09) : (!entry.isDay && modelData.level === "warning") ? root.alpha(root.warnColor, 0.07) : "transparent"
 
                                         Rectangle {
                                             anchors.left: parent.left
@@ -547,8 +542,8 @@ PanelWindow {
                                             text: entry.timeText
                                             visible: !entry.isDay && entry.timeText.length > 0
                                             font.family: "monospace"
-                                            font.pixelSize: 12
-                                            color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.soft)
+                                            font.pixelSize: Appearance.font.medium
+                                            color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.soft)
                                             elide: Text.ElideRight
                                         }
 
@@ -563,7 +558,7 @@ PanelWindow {
                                             text: entry.isDay ? "" : modelData.msg
                                             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                                             font.family: "monospace"
-                                            font.pixelSize: 12
+                                            font.pixelSize: Appearance.font.medium
                                             color: !entry.isDay && modelData.level === "info" ? root.alpha(colors.surfaceContent, 0.85) : entry.tone
                                         }
 
@@ -582,8 +577,8 @@ PanelWindow {
                                                 id: repeatText
                                                 anchors.centerIn: parent
                                                 text: "×" + (entry.isDay ? 0 : modelData.n)
-                                                font.family: cfg.fontFamily
-                                                font.pixelSize: cfg.typography.caption.size
+                                                font.family: Appearance.fontFamily
+                                                font.pixelSize: Appearance.typography.caption.size
                                                 font.weight: Font.DemiBold
                                                 color: entry.tone
                                             }
@@ -607,18 +602,18 @@ PanelWindow {
                                 wrapMode: Text.Wrap
                                 visible: text.length > 0
                                 text: root.emptyLogText()
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.typography.bodySmall.size
-                                color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.dim)
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.typography.bodySmall.size
+                                color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.dim)
                             }
                         }
 
                         Text {
                             Layout.fillWidth: true
                             text: "Ctrl+F level  ·  Ctrl+T time  ·  Ctrl+G state  ·  Tab user/system  ·  Ctrl+R refresh  ·  click a line to copy it  ·  Ctrl+Shift+C copy all shown"
-                            font.family: cfg.fontFamily
-                            font.pixelSize: cfg.typography.caption.size
-                            color: root.alpha(colors.surfaceVariantContent, cfg.stateOpacity.dim)
+                            font.family: Appearance.fontFamily
+                            font.pixelSize: Appearance.typography.caption.size
+                            color: root.alpha(colors.surfaceVariantContent, Appearance.stateOpacity.dim)
                             elide: Text.ElideRight
                         }
                     }

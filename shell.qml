@@ -9,8 +9,6 @@ ShellRoot {
 
     ModuleClipboard {}
 
-    ModuleCalendar {}
-
     ModuleAudioMixer {}
 
     ModuleSystemd {}
@@ -38,6 +36,8 @@ ShellRoot {
     ModuleNowPlaying {}
 
     ModulePowerMenu {}
+
+    ModuleSettings {}
 
     PersistentProperties {
         reloadableId: "dndState"
@@ -76,8 +76,8 @@ ShellRoot {
         id: serviceBootstrap
 
         Component.onCompleted: {
-            const eager = [ServiceColors, ServiceEmojies, ServiceClipboard, ServiceNotifs, ServiceAudio, ServiceBrightness, ServiceKeyboard, ServicePlayerctl, ServiceTranslator, ServicePlayers, ServiceTime, ServiceNetwork, ServiceHypr, ServiceOmnibox, ServiceScreenRecorder, ServiceSystemUsage, ServiceNetworkStatus, ServiceControlCenter, ServicePowerProfile, ServiceBar, ServiceKeybinds, ServiceWallpaperSelector, ServiceMatugenPreview, ServiceVpn, ServiceMusic, ServiceCava, ServiceLyrics, ServicePowerMenu, ServiceWallpaperPalette, ServiceWallpaperThumbs, ServiceScreens, ServiceExternalApps, ServiceShellState, ServiceOsd, ServicePopupController, ServiceWallpapers, ServiceArtAccent, ServiceNowPlayingSession, ServiceBattery, ServiceBluetooth, ServiceSystemTray, ServiceKdeConnect, ServiceSystemd];
-            if (eager.length !== 43)
+            const eager = [ServiceColors, ServiceEmojies, ServiceClipboard, ServiceNotifs, ServiceAudio, ServiceBrightness, ServiceKeyboard, ServicePlayerctl, ServiceTranslator, ServicePlayers, ServiceTime, ServiceNetwork, ServiceHypr, ServiceOmnibox, ServiceScreenRecorder, ServiceSystemUsage, ServiceNetworkStatus, ServiceControlCenter, ServicePowerProfile, ServiceBar, ServiceKeybinds, ServiceWallpaperSelector, ServiceMatugenPreview, ServiceVpn, ServiceMusic, ServiceCava, ServiceLyrics, ServicePowerMenu, ServiceWallpaperPalette, ServiceWallpaperThumbs, ServiceScreens, ServiceExternalApps, ServiceShellState, ServiceOsd, ServicePopupController, ServiceWallpapers, ServiceArtAccent, ServiceNowPlayingSession, ServiceBattery, ServiceBluetooth, ServiceSystemTray, ServiceKdeConnect, ServiceSystemd, ServiceSettings];
+            if (eager.length !== 44)
                 console.warn("service bootstrap incomplete");
         }
     }

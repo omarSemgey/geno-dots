@@ -26,14 +26,14 @@ Rectangle {
     implicitWidth: row.implicitWidth + 22
     radius: height / 2
 
-    color: root.active ? a(root.tone, cfg.stateOpacity.selected) : mouse.containsMouse ? a(colors.surfaceContent, cfg.stateOpacity.hover) : a(colors.surfaceContent, cfg.stateOpacity.whisper)
-    border.width: 1
-    border.color: root.active ? a(root.tone, cfg.stateOpacity.selectedBorder) : a(colors.surfaceContent, cfg.stateOpacity.hover)
+    color: root.active ? a(root.tone, Appearance.stateOpacity.selected) : mouse.containsMouse ? a(colors.surfaceContent, Appearance.stateOpacity.hover) : a(colors.surfaceContent, Appearance.stateOpacity.whisper)
+    border.width: Appearance.border.standard
+    border.color: root.active ? a(root.tone, Appearance.stateOpacity.selectedBorder) : a(colors.surfaceContent, Appearance.stateOpacity.hover)
 
     Behavior on color {
         ColorAnimation {
-            duration: ComponentMaterial3Anim.duration.subtle
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.presets.micro.duration
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 
@@ -41,32 +41,31 @@ Rectangle {
         id: row
 
         anchors.centerIn: parent
-        spacing: 6
-
+        spacing: Appearance.space.tight
         Rectangle {
             visible: root.dotted
             Layout.preferredWidth: 7
             Layout.preferredHeight: 7
             radius: 3.5
             color: root.tone
-            opacity: root.active ? 1 : cfg.stateOpacity.subtle
+            opacity: root.active ? 1 : Appearance.stateOpacity.subtle
         }
 
         Text {
             text: root.label
-            font.family: cfg.fontFamily
-            font.pixelSize: cfg.typography.bodySmall.size
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.bodySmall.size
             font.weight: root.active ? Font.DemiBold : Font.Medium
-            color: root.active ? root.tone : a(colors.surfaceContent, cfg.stateOpacity.soft)
+            color: root.active ? root.tone : a(colors.surfaceContent, Appearance.stateOpacity.soft)
         }
 
         Text {
             visible: root.count >= 0
             text: root.count
-            font.family: cfg.fontFamily
-            font.pixelSize: cfg.typography.caption.size
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.caption.size
             font.weight: Font.Medium
-            color: root.active ? a(root.tone, cfg.stateOpacity.onSurfaceStrong) : a(colors.surfaceVariantContent, cfg.stateOpacity.muted)
+            color: root.active ? a(root.tone, Appearance.stateOpacity.onSurfaceStrong) : a(colors.surfaceVariantContent, Appearance.stateOpacity.muted)
         }
     }
 

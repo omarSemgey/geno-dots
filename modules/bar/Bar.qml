@@ -9,7 +9,7 @@ Item {
     property var screen
     property var barWindow
 
-    readonly property real popupReservedHeight: Math.max(cfg.ui.panel.networkImplicitHeight, cfg.ui.panel.bluetoothImplicitHeight, cfg.ui.panel.kdeconnectImplicitHeight) + pcfg.hostPadding
+    readonly property real popupReservedHeight: Math.max(Appearance.ui.panel.networkImplicitHeight, Appearance.ui.panel.bluetoothImplicitHeight, Appearance.ui.panel.kdeconnectImplicitHeight) + pcfg.hostPadding
     readonly property alias inputMaskItem: inputMask
 
     readonly property var cfg: Config
@@ -62,15 +62,15 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.extended
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.spatial.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
             Behavior on width {
                 NumberAnimation {
                     duration: ComponentMaterial3Anim.feature.workspace
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -123,8 +123,8 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.extended
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.spatial.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -156,13 +156,14 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
                 Behavior on width {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -183,7 +184,7 @@ Item {
                         width: icfg.pillDividerWidth
                         height: icfg.pillDividerHeight
                         radius: icfg.pillDividerRadius
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                     }
 
                     Loader {
@@ -198,7 +199,7 @@ Item {
                         width: icfg.pillDividerWidth
                         height: icfg.pillDividerHeight
                         radius: icfg.pillDividerRadius
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                     }
 
                     Loader {
@@ -224,13 +225,14 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
                 Behavior on width {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -267,7 +269,7 @@ Item {
                         width: icfg.pillDividerWidth
                         height: icfg.pillDividerHeightTall
                         radius: icfg.pillDividerRadius
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                     }
 
                     Loader {
@@ -290,7 +292,7 @@ Item {
                         width: icfg.pillDividerWidth
                         height: icfg.pillDividerHeightTall
                         radius: icfg.pillDividerRadius
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                     }
 
                     Loader {
@@ -324,13 +326,14 @@ Item {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
                 Behavior on width {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
 
@@ -351,7 +354,7 @@ Item {
                         width: icfg.pillDividerWidth
                         height: icfg.pillDividerHeightTall
                         radius: icfg.pillDividerRadius
-                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                        color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                     }
 
                     Loader {
@@ -372,7 +375,7 @@ Item {
                             width: icfg.pillDividerWidth
                             height: icfg.pillDividerHeightTall
                             radius: icfg.pillDividerRadius
-                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.focus)
+                            color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.focus)
                         }
 
                         Loader {
@@ -413,9 +416,9 @@ Item {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.extended
+                    duration: ComponentMaterial3Anim.presets.spatial.duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: ComponentMaterial3Anim.curve.springExpressive
+                    easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                 }
             }
 
@@ -455,8 +458,8 @@ Item {
 
         Behavior on height {
             NumberAnimation {
-                duration: pcfg.openAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.feature.barPopupOpen
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -514,16 +517,16 @@ Item {
 
             Behavior on scale {
                 NumberAnimation {
-                    duration: pcfg.scaleCloseDuration
-                    easing.type: ServiceBar.popupClosing ? ComponentMaterial3Anim.easing.inCubic : ComponentMaterial3Anim.easing.outBack
+                    duration: ComponentMaterial3Anim.feature.barPopupScale
+                    easing.type: ServiceBar.popupClosing ? ComponentMaterial3Anim.presets.spatial.exitEasing : ComponentMaterial3Anim.presets.emphasized.easing
                     easing.overshoot: 1.1
                 }
             }
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: pcfg.opacityCloseDuration
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.feature.barPopupOpacity
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -532,7 +535,7 @@ Item {
                 property int generation: 0
 
                 PauseAnimation {
-                    duration: pcfg.closePauseDuration
+                    duration: ComponentMaterial3Anim.feature.barPopupPause
                 }
 
                 ScriptAction {

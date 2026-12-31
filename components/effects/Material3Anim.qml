@@ -3,95 +3,60 @@ import QtQuick
 import "../.."
 
 // The single animation system for the shell. Every duration, easing curve and
-// scale comes from config/appearance.json through Config.qml, so changing one
-// value changes the whole shell. `ms`, `bezier`, `ease` and `sc` are the safe
-// lookups: an unknown key falls back instead of producing an invalid binding.
+// scale comes from config/appearance.json through Config.qml. Components own
+// their state; this singleton owns only reusable motion policy.
 QtObject {
     id: root
 
-    readonly property var cfg: Config
-    readonly property var duration: cfg.anim.duration
-    readonly property var curve: cfg.anim.curve
-    readonly property var easing: cfg.anim.easing
-    readonly property var scale: cfg.anim.scale
-    readonly property var opacity: cfg.stateOpacity
+    readonly property bool enabled: Config.anim.enabled
 
-    // Feature-level durations still live in their own config groups, but are
-    // exposed here so consumers only ever talk to the animation system.
+    readonly property var scale: enabled ? Config.anim.scale : ({
+        pressed: 1.0,
+        hover: 1.0,
+        bouncePeak: 1.0,
+        popupOpen: 1.0,
+        full: 1.0
+    })
+
+    readonly property var presets: {
+        const source = Config.anim.presets;
+        const result = {};
+        for (const name of Object.keys(source)) {
+            const preset = source[name];
+            result[name] = Object.assign({}, preset, {
+                duration: enabled ? preset.duration : 0
+            });
+        }
+        return result;
+    }
+
+    // Semantic policy used by every animated component. Component state stays
+    // local; this singleton supplies only reusable timing and curve decisions.
+    // Turning motion off sets durations to zero; it never delays an action.
+    function preset(name) {
+        return presets[name] ?? presets.standard;
+    }
+
+    function _duration(value) {
+        return enabled ? value : 0;
+    }
+
+    // Feature-specific durations remain separately configurable because they
+    // are established behavior, but the global motion switch still governs all.
     readonly property var feature: ({
-            popup: cfg.ui.popup.animationDuration,
-            popupScale: cfg.ui.popup.scaleDuration,
-            popupSlide: cfg.ui.popup.slideDuration,
-            listHighlight: cfg.ui.popup.listHighlightMoveDuration,
-            osd: cfg.ui.osd.animationDuration,
-            controlCenter: cfg.controlCenter.animationDuration,
-            notificationEntry: cfg.notifications.entryAnimationDuration,
-            notificationExit: cfg.notifications.exitAnimationDuration,
-            wallpaperPreview: cfg.wallpaperSelector.previewTransitionMs,
-            barPopupOpen: cfg.bar.popup.openAnimationDuration,
-            barPopupScale: cfg.bar.popup.scaleCloseDuration,
-            barPopupOpacity: cfg.bar.popup.opacityCloseDuration,
-            barPopupPause: cfg.bar.popup.closePauseDuration,
-            workspace: cfg.bar.workspaces.animationDuration
+            listHighlight: _duration(Appearance.ui.popup.listHighlightMoveDuration),
+            osd: _duration(Appearance.ui.osd.animationDuration),
+            controlCenter: _duration(Config.controlCenter.animationDuration),
+            notificationEntry: _duration(Config.notifications.entryAnimationDuration),
+            notificationExit: _duration(Config.notifications.exitAnimationDuration),
+            wallpaperPreview: _duration(Config.wallpaperSelector.previewTransitionMs),
+            barPopupOpen: _duration(Config.bar.popup.openAnimationDuration),
+            barPopupScale: _duration(Config.bar.popup.scaleCloseDuration),
+            barPopupOpacity: _duration(Config.bar.popup.opacityCloseDuration),
+            barPopupPause: _duration(Config.bar.popup.closePauseDuration),
+            workspace: _duration(Config.bar.workspaces.animationDuration),
+            batteryChargingPulse: _duration(Config.bar.battery.chargingPulseDuration),
+            batteryLowPulse: _duration(Config.bar.battery.lowPulseDuration),
+            ripple: _duration(Config.anim.feature.ripple)
         })
-
-    function ms(key) {
-        return duration[key] ?? duration.standard;
-    }
-    function bezier(key) {
-        return curve[key] ?? curve.standard;
-    }
-    function ease(key) {
-        return easing[key] ?? easing.standard;
-    }
-    function sc(key) {
-        return scale[key] ?? 1;
-    }
-
-    // ---- Legacy names (kept so nothing breaks; all now config-backed) ----
-    readonly property int short1: duration.shortest
-    readonly property int short2: duration.quick
-    readonly property int short3: duration.short3
-    readonly property int short4: duration.standard
-
-    readonly property int medium1: duration.slow
-    readonly property int medium2: duration.gentle
-    readonly property int medium3: duration.medium3
-    readonly property int medium4: duration.extended
-
-    readonly property int long1: duration.long1
-    readonly property int long2: duration.long2
-    readonly property int long3: duration.long3
-    readonly property int long4: duration.xxl
-
-    readonly property int extraLong1: duration.extraLong1
-    readonly property int extraLong2: duration.extraLong2
-    readonly property int extraLong3: duration.epic
-    readonly property int extraLong4: duration.extraLong4
-
-    readonly property var emphasized: curve.emphasized
-    readonly property var emphasizedDecelerate: curve.emphasizedDecel
-    readonly property var emphasizedAccelerate: curve.emphasizedAccel
-
-    readonly property var standard: curve.standard
-    readonly property var standardDecelerate: curve.standardDecel
-    readonly property var standardAccelerate: curve.standardAccel
-
-    readonly property var expressiveDecelerate: curve.expressiveDecelerate
-    readonly property var expressiveAccelerate: curve.expressiveAccelerate
-    readonly property var expressiveSpatial: curve.expressiveSpatial
-
-    readonly property var springBounce: curve.springExpressive
-    readonly property var springGentle: curve.springGentle
-
-    readonly property real hoverOpacity: opacity.hover
-    readonly property real focusOpacity: opacity.focus
-    readonly property real pressedOpacity: opacity.pressed
-    readonly property real draggedOpacity: opacity.dragged
-    readonly property real disabledOpacity: opacity.disabled
-    readonly property real disabledContainerOpacity: opacity.disabledContainer
-
-    readonly property real pressedScale: scale.pressed
-    readonly property real hoverScale: scale.hover
-    readonly property real bouncePeakScale: scale.bouncePeak
 }

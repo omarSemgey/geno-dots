@@ -44,7 +44,7 @@ Item {
         case NotificationUrgency.Critical:
             return error;
         case NotificationUrgency.Low:
-            return Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, cfg.stateOpacity.muted);
+            return Qt.rgba(surfaceContent.r, surfaceContent.g, surfaceContent.b, Appearance.stateOpacity.muted);
         default:
             return primary;
         }
@@ -96,17 +96,17 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: cfg.spacing.small
+        spacing: Appearance.space.compact
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: cfg.spacing.small + 2
+            spacing: Appearance.space.compact + 2
 
             Rectangle {
                 Layout.preferredWidth: root.avatarSize
                 Layout.preferredHeight: root.avatarSize
                 radius: width / 2
-                color: root.statusGlyph.length > 0 || !root.notification?.image ? Qt.rgba(root.urgencyColor().r, root.urgencyColor().g, root.urgencyColor().b, cfg.stateOpacity.focus) : "transparent"
+                color: root.statusGlyph.length > 0 || !root.notification?.image ? Qt.rgba(root.urgencyColor().r, root.urgencyColor().g, root.urgencyColor().b, Appearance.stateOpacity.focus) : "transparent"
 
                 ClippingWrapperRectangle {
                     anchors.fill: parent
@@ -142,7 +142,7 @@ Item {
 
                     text: root.statusGlyph.length > 0 ? root.statusGlyph : "󰂚"
                     font.pixelSize: cfg.notifications.glyphSize
-                    font.family: cfg.materialIconFont
+                    font.family: Appearance.materialIconFont
                     color: root.urgencyColor()
                     visible: notificationImage.status !== Image.Ready && (root.statusGlyph.length > 0 || !root.notification?.appIcon || root.notification.appIcon.length === 0)
                 }
@@ -154,7 +154,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: cfg.spacing.tiny
+                    spacing: Appearance.space.tiny
 
                     Text {
                         Layout.fillWidth: true
@@ -162,7 +162,7 @@ Item {
                         color: surfaceContent
                         font.pixelSize: cfg.notifications.titleSize + 1
                         font.weight: Font.DemiBold
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         elide: Text.ElideRight
                     }
 
@@ -172,7 +172,7 @@ Item {
                         color: surfaceVariantContent
                         font.pixelSize: cfg.notifications.historyTimestampSize
                         font.weight: Font.DemiBold
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                         visible: showTimestamp && text.length > 0
                     }
                 }
@@ -182,7 +182,7 @@ Item {
                     text: notification?.appName ?? ""
                     color: surfaceVariantContent
                     font.pixelSize: cfg.notifications.appNameSize - 2
-                    font.family: cfg.fontFamily
+                    font.family: Appearance.fontFamily
                     elide: Text.ElideRight
                     visible: text.length > 0
                 }
@@ -198,13 +198,13 @@ Item {
             elide: root.bodyExpanded ? Text.ElideNone : Text.ElideRight
             color: surfaceVariantContent
             font.pixelSize: cfg.notifications.bodySize + 1
-            font.family: cfg.fontFamily
+            font.family: Appearance.fontFamily
         }
 
         Flow {
             visible: showActions && notification && notification.actions.length > 0
             Layout.fillWidth: true
-            spacing: cfg.spacing.small - 2
+            spacing: Appearance.space.compact - 2
 
             Repeater {
                 model: notification?.actions ?? []
@@ -215,7 +215,7 @@ Item {
                     width: actionText.implicitWidth + 22
                     height: cfg.notifications.actionHeight
                     radius: cfg.notifications.actionRadius
-                    color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, cfg.stateOpacity.focus)
+                    color: Qt.rgba(root.primary.r, root.primary.g, root.primary.b, Appearance.stateOpacity.focus)
 
                     Text {
                         id: actionText
@@ -224,7 +224,7 @@ Item {
                         text: modelData.text
                         color: root.primary
                         font.pixelSize: cfg.notifications.actionFontSize
-                        font.family: cfg.fontFamily
+                        font.family: Appearance.fontFamily
                     }
 
                     MouseArea {

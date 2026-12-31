@@ -48,9 +48,9 @@ FocusScope {
     opacity: shown ? 1 : 0
     Behavior on opacity {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.standard
+            duration: ComponentMaterial3Anim.presets.standard.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+            easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
         }
     }
     function move(d) {
@@ -104,16 +104,16 @@ FocusScope {
         anchors.centerIn: parent
         width: content.implicitWidth + 80
         height: content.implicitHeight + 72
-        radius: cfg.radius.xl + 4
+        radius: Appearance.shape.hero + 4
         color: view.a(colors.surfaceContainer, view.pm.opacity)
-        border.width: 1
-        border.color: view.a(colors.outlineVariant, cfg.stateOpacity.onSurfaceStrong)
+        border.width: Appearance.border.standard
+        border.color: view.a(colors.outlineVariant, Appearance.stateOpacity.onSurfaceStrong)
         scale: view.shown ? 1 : 0.85
         Behavior on scale {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.long
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
             }
         }
 
@@ -126,31 +126,31 @@ FocusScope {
                 // produced visible banding, so intermediate stops ease the fade.
                 GradientStop {
                     position: 0.00
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft)
                 }
                 GradientStop {
                     position: 0.15
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.70)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.70)
                 }
                 GradientStop {
                     position: 0.30
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.48)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.48)
                 }
                 GradientStop {
                     position: 0.45
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.32)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.32)
                 }
                 GradientStop {
                     position: 0.60
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.21)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.21)
                 }
                 GradientStop {
                     position: 0.75
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.12)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.12)
                 }
                 GradientStop {
                     position: 0.90
-                    color: view.a(view.accents[view.selected], cfg.stateOpacity.selectedSoft * 0.05)
+                    color: view.a(view.accents[view.selected], Appearance.stateOpacity.selectedSoft * 0.05)
                 }
                 GradientStop {
                     position: 1.00
@@ -172,7 +172,7 @@ FocusScope {
                 }
                 GradientStop {
                     position: 0.5
-                    color: view.a(colors.surfaceContent, cfg.stateOpacity.dragged)
+                    color: view.a(colors.surfaceContent, Appearance.stateOpacity.dragged)
                 }
                 GradientStop {
                     position: 1.0
@@ -188,13 +188,13 @@ FocusScope {
         ColumnLayout {
             id: content
             anchors.centerIn: parent
-            spacing: cfg.spacing.huge + 4
+            spacing: Appearance.space.section + 4
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: "Power Menu"
-                font.family: cfg.fontFamily
-                font.pixelSize: cfg.typography.titleLarge.size
+                font.family: Appearance.fontFamily
+                font.pixelSize: Appearance.typography.titleLarge.size
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.4
                 color: colors.surfaceContent
@@ -220,22 +220,23 @@ FocusScope {
 
                         Behavior on scale {
                             NumberAnimation {
-                                duration: ComponentMaterial3Anim.duration.medium
+                                duration: ComponentMaterial3Anim.presets.standard.duration
                                 easing.type: Easing.BezierSpline
-                                easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                                easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                             }
                         }
 
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: pm.optionMargin
-                            radius: cfg.radius.xl + 4
+                            radius: Appearance.shape.hero + 4
                             color: "transparent"
                             border.width: pm.focusRingWidth
                             border.color: view.a(tile.accent, tile.current ? 0.16 : 0)
                             Behavior on border.color {
                                 ColorAnimation {
-                                    duration: ComponentMaterial3Anim.duration.smooth
+                                    duration: ComponentMaterial3Anim.presets.crossfade.duration
+                                    easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                                 }
                             }
                         }
@@ -243,49 +244,51 @@ FocusScope {
                         Rectangle {
                             anchors.fill: parent
                             radius: view.pm.buttonRadius + 6
-                            color: tile.current ? "transparent" : view.a(colors.surfaceContainerHigh, cfg.stateOpacity.soft)
+                            color: tile.current ? "transparent" : view.a(colors.surfaceContainerHigh, Appearance.stateOpacity.soft)
                             border.width: tile.current ? 2 : 1
-                            border.color: tile.current ? tile.accent : view.a(colors.outlineVariant, cfg.stateOpacity.soft)
+                            border.color: tile.current ? tile.accent : view.a(colors.outlineVariant, Appearance.stateOpacity.soft)
                             Behavior on border.color {
                                 ColorAnimation {
-                                    duration: ComponentMaterial3Anim.duration.smooth
+                                    duration: ComponentMaterial3Anim.presets.crossfade.duration
+                                    easing.type: ComponentMaterial3Anim.presets.crossfade.easing
                                 }
                             }
 
                             gradient: Gradient {
                                 GradientStop {
                                     position: 0.0
-                                    color: tile.current ? view.a(tile.accent, cfg.stateOpacity.accentBorder) : view.a(colors.surfaceContainerHigh, cfg.stateOpacity.soft)
+                                    color: tile.current ? view.a(tile.accent, Appearance.stateOpacity.accentBorder) : view.a(colors.surfaceContainerHigh, Appearance.stateOpacity.soft)
                                 }
                                 GradientStop {
                                     position: 1.0
-                                    color: tile.current ? view.a(tile.accent, cfg.stateOpacity.divider) : view.a(colors.surfaceContainerHigh, cfg.stateOpacity.soft)
+                                    color: tile.current ? view.a(tile.accent, Appearance.stateOpacity.divider) : view.a(colors.surfaceContainerHigh, Appearance.stateOpacity.soft)
                                 }
                             }
                         }
 
                         ColumnLayout {
                             anchors.centerIn: parent
-                            spacing: cfg.spacing.large - 2
+                            spacing: Appearance.space.relaxed - 2
 
                             Rectangle {
                                 Layout.alignment: Qt.AlignHCenter
                                 width: view.pm.buttonSize - 40
                                 height: view.pm.buttonSize - 40
                                 radius: width / 2
-                                color: tile.current ? tile.accent : view.a(colors.surfaceContainerHighest, cfg.stateOpacity.onSurfaceStrong)
+                                color: tile.current ? tile.accent : view.a(colors.surfaceContainerHighest, Appearance.stateOpacity.onSurfaceStrong)
                                 border.width: tile.current ? 0 : 1
-                                border.color: view.a(tile.accent, cfg.stateOpacity.occupied)
+                                border.color: view.a(tile.accent, Appearance.stateOpacity.occupied)
                                 Behavior on color {
                                     ColorAnimation {
-                                        duration: ComponentMaterial3Anim.duration.standard
+                                        duration: ComponentMaterial3Anim.presets.standard.duration
+                                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                                     }
                                 }
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: tile.modelData.icon
-                                    font.family: cfg.appearance.materialIconFont
+                                    font.family: Appearance.materialIconFont
                                     font.pixelSize: view.pm.buttonIconSize
                                     color: tile.current ? colors.surface : tile.accent
                                 }
@@ -294,8 +297,8 @@ FocusScope {
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tile.modelData.label
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.typography.titleSmall.size + 3
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.typography.titleSmall.size + 3
                                 font.weight: Font.Bold
                                 color: tile.current ? tile.accent : colors.surfaceContent
                             }
@@ -303,7 +306,7 @@ FocusScope {
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tile.modelData.hint
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
                                 font.pixelSize: view.pm.buttonLabelSize
                                 color: colors.surfaceVariantContent
                             }

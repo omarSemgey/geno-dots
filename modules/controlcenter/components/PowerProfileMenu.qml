@@ -25,13 +25,13 @@ Item {
 
     Layout.fillWidth: true
 
-    implicitHeight: expanded ? cfg.ui.controlCenter.menuExpandedHeight : cfg.ui.controlCenter.menuSelectorHeight
+    implicitHeight: expanded ? Appearance.ui.controlCenter.menuExpandedHeight : Appearance.ui.controlCenter.menuSelectorHeight
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.slow
+            duration: ComponentMaterial3Anim.presets.emphasized.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.emphasized
+            easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
         }
     }
 
@@ -40,15 +40,15 @@ Item {
 
         anchors.fill: parent
 
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.cardRadiusOffset
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.cardRadiusOffset
 
-        color: root.active ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, cfg.stateOpacity.accentContainer) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.indicator)
+        color: root.active ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, Appearance.stateOpacity.accentContainer) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.indicator)
 
         Behavior on color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.slow
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
             }
         }
     }
@@ -60,11 +60,12 @@ Item {
 
         color: root.textColor
 
-        opacity: mouseArea.pressed ? cfg.stateOpacity.pressed : mouseArea.containsMouse ? cfg.stateOpacity.hover : 0
+        opacity: mouseArea.pressed ? Appearance.stateOpacity.pressed : mouseArea.containsMouse ? Appearance.stateOpacity.hover : 0
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.fast
+                duration: ComponentMaterial3Anim.presets.quick.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
     }
@@ -87,12 +88,12 @@ Item {
 
         anchors.fill: parent
 
-        anchors.leftMargin: cfg.ui.controlCenter.menuMarginH
-        anchors.rightMargin: cfg.ui.controlCenter.menuMarginH
-        anchors.topMargin: root.expanded ? cfg.ui.controlCenter.menuMarginV : 0
-        anchors.bottomMargin: root.expanded ? cfg.ui.controlCenter.menuMarginV : 0
+        anchors.leftMargin: Appearance.ui.controlCenter.menuMarginH
+        anchors.rightMargin: Appearance.ui.controlCenter.menuMarginH
+        anchors.topMargin: root.expanded ? Appearance.ui.controlCenter.menuMarginV : 0
+        anchors.bottomMargin: root.expanded ? Appearance.ui.controlCenter.menuMarginV : 0
 
-        spacing: root.expanded ? cfg.ui.controlCenter.menuSpacing : 0
+        spacing: root.expanded ? Appearance.ui.controlCenter.menuSpacing : 0
 
         RowLayout {
 
@@ -100,29 +101,30 @@ Item {
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignVCenter
 
-            spacing: cfg.ui.controlCenter.menuSelectorSpacing
+            spacing: Appearance.ui.controlCenter.menuSelectorSpacing
 
             Rectangle {
 
-                Layout.preferredWidth: cfg.ui.controlCenter.menuSelectorSize
-                Layout.preferredHeight: cfg.ui.controlCenter.menuSelectorSize
+                Layout.preferredWidth: Appearance.ui.controlCenter.menuSelectorSize
+                Layout.preferredHeight: Appearance.ui.controlCenter.menuSelectorSize
                 Layout.alignment: Qt.AlignVCenter
 
-                radius: root.active ? cfg.ui.controlCenter.menuSelectorActiveRadius : cfg.ui.controlCenter.menuSelectorSize / 2
+                radius: root.active ? Appearance.ui.controlCenter.menuSelectorActiveRadius : Appearance.ui.controlCenter.menuSelectorSize / 2
 
-                color: root.active ? root.activeColor : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.hover)
+                color: root.active ? root.activeColor : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.hover)
 
                 Behavior on radius {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
                     }
                 }
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
 
@@ -131,11 +133,11 @@ Item {
 
                     text: root.icon
 
-                    font.family: cfg.appearance.materialIconFont
+                    font.family: Appearance.materialIconFont
 
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorIconSize
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorIconSize
 
-                    color: root.active ? Qt.rgba(0, 0, 0, cfg.stateOpacity.onSurfaceStrong) : root.textColor
+                    color: root.active ? Qt.rgba(root.colors.primaryContent.r, root.colors.primaryContent.g, root.colors.primaryContent.b, Appearance.stateOpacity.onSurfaceStrong) : root.textColor
                 }
             }
 
@@ -144,7 +146,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
 
-                spacing: cfg.ui.controlCenter.menuSelectorTextSpacing
+                spacing: Appearance.ui.controlCenter.menuSelectorTextSpacing
 
                 Text {
 
@@ -152,9 +154,9 @@ Item {
 
                     text: root.label
 
-                    font.family: cfg.fontFamily
+                    font.family: Appearance.fontFamily
 
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorTitleSize
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorTitleSize
 
                     font.weight: Font.DemiBold
 
@@ -171,11 +173,11 @@ Item {
 
                     text: root.subLabel
 
-                    font.family: cfg.fontFamily
+                    font.family: Appearance.fontFamily
 
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorSubtitleSize
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorSubtitleSize
 
-                    color: root.active ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.onSurfaceStrong) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.medium)
+                    color: root.active ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.onSurfaceStrong) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.medium)
                 }
             }
 
@@ -185,9 +187,9 @@ Item {
 
                 text: root.expanded ? "󰅀" : "󰅂"
 
-                font.family: cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
 
-                font.pixelSize: cfg.ui.controlCenter.menuSelectorChevronSize
+                font.pixelSize: Appearance.ui.controlCenter.menuSelectorChevronSize
 
                 color: root.textColor
             }
@@ -203,9 +205,9 @@ Item {
 
             Behavior on implicitHeight {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.slow
+                    duration: ComponentMaterial3Anim.presets.emphasized.duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: ComponentMaterial3Anim.curve.emphasized
+                    easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                 }
             }
 
@@ -214,7 +216,7 @@ Item {
 
                 width: parent.width
 
-                spacing: cfg.spacing.small
+                spacing: Appearance.space.compact
 
                 Repeater {
 
@@ -224,26 +226,26 @@ Item {
 
                         width: optionsColumn.width
 
-                        height: cfg.ui.controlCenter.menuOptionHeight
+                        height: Appearance.ui.controlCenter.menuOptionHeight
 
-                        radius: cfg.radius.l
+                        radius: Appearance.shape.panel
 
-                        color: index === root.currentProfile ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, cfg.stateOpacity.selected) : "transparent"
+                        color: index === root.currentProfile ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, Appearance.stateOpacity.selected) : "transparent"
 
                         RowLayout {
 
                             anchors.fill: parent
 
-                            anchors.leftMargin: cfg.ui.controlCenter.menuRowMarginH
-                            anchors.rightMargin: cfg.ui.controlCenter.menuRowMarginH
+                            anchors.leftMargin: Appearance.ui.controlCenter.menuRowMarginH
+                            anchors.rightMargin: Appearance.ui.controlCenter.menuRowMarginH
 
                             Text {
 
                                 text: index === root.currentProfile ? "󰄬" : "󰄰"
 
-                                font.family: cfg.appearance.materialIconFont
+                                font.family: Appearance.materialIconFont
 
-                                font.pixelSize: cfg.ui.controlCenter.menuOptionIconSize
+                                font.pixelSize: Appearance.ui.controlCenter.menuOptionIconSize
 
                                 color: root.activeColor
                             }
@@ -254,9 +256,9 @@ Item {
 
                                 text: modelData
 
-                                font.family: cfg.fontFamily
+                                font.family: Appearance.fontFamily
 
-                                font.pixelSize: cfg.ui.controlCenter.menuOptionTextSize
+                                font.pixelSize: Appearance.ui.controlCenter.menuOptionTextSize
 
                                 color: root.textColor
                             }

@@ -23,6 +23,8 @@ Singleton {
         dbusListener.running = true;
     }
 
+    onRecordingsDirChanged: mkdirProc.exec(["mkdir", "-p", root.recordingsDir])
+
     function toggleRecording() {
         if (isRecording)
             stopRecording();
@@ -57,7 +59,7 @@ Singleton {
         if (!startPending || focusedMonitor === "" || audioSource === "")
             return;
         startPending = false;
-        recordProc.exec(["wf-recorder", "-o", focusedMonitor, "-F", "scale=1280:-2", "-f", root.lastRecordingPath, "-c", "libx264", "-p", "crf=35", "-p", "preset=veryfast", "--audio=" + audioSource]);
+        recordProc.exec(["wf-recorder", "-o", focusedMonitor, "-F", `scale=${Math.max(160, 2 * Math.round(Config.screenRecorder.width / 2))}:-2`, "-f", root.lastRecordingPath, "-c", "libx264", "-p", `crf=${Math.max(0, Math.min(51, Config.screenRecorder.crf))}`, "-p", `preset=${Config.screenRecorder.preset}`, "--audio=" + audioSource]);
     }
 
     // Offer the finished file itself on the clipboard, not just its path.

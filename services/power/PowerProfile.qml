@@ -9,21 +9,35 @@ Singleton {
     id: root
 
     property string currentProfile: "Balanced"
-
     readonly property var profiles: ["Quiet", "Balanced", "Performance"]
     readonly property int currentProfileIndex: Math.max(0, profiles.indexOf(currentProfile))
 
     function setProfile(profile) {
-        if (!profiles.includes(profile))
+        if (!profiles.includes(profile) || setProcess.running)
             return;
-        ServiceExternalApps.run(["asusctl", "profile", "set", profile], "power-profile");
-
-        currentProfile = profile;
+        setProcess.exec(["asusctl", "profile", "set", profile]);
     }
 
     function refresh() {
         if (!currentProcess.running)
             currentProcess.running = true;
+    }
+
+    Process {
+        id: setProcess
+
+        onExited: code => {
+            if (code === 0)
+                root.refresh();
+            else
+                console.warn("Power profile: asusctl failed to set the requested profile (exit " + code + ")");
+        }
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length > 0)
+                    console.warn("Power profile:", text.trim());
+            }
+        }
     }
 
     Process {

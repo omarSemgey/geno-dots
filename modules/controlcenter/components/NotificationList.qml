@@ -17,25 +17,25 @@ Item {
     readonly property color primary: colors.primary
 
     Layout.fillWidth: true
-    implicitHeight: Math.min(Math.max(notifListView.contentHeight + cfg.ui.controlCenter.notificationEmptySize, 220), cfg.ui.controlCenter.notificationMaxHeight)
+    implicitHeight: Math.min(Math.max(notifListView.contentHeight + Appearance.ui.controlCenter.notificationEmptySize, 220), Appearance.ui.controlCenter.notificationMaxHeight)
 
     Rectangle {
         anchors.fill: parent
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.cardRadiusOffset
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.cardRadiusOffset
         color: root.surfaceContainer
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: cfg.spacing.lg
-            spacing: cfg.spacing.md
+            anchors.margins: Appearance.space.relaxed
+            spacing: Appearance.space.normal
 
             RowLayout {
                 Layout.fillWidth: true
                 Text {
 
                     text: `Notifications (${notifs.recentNotifications?.length ?? 0})`
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.typography.section.size
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.typography.section.size
                     font.weight: Font.Bold
                     color: root.surfaceContent
                 }
@@ -45,21 +45,22 @@ Item {
 
                 Rectangle {
                     visible: (notifs.recentNotifications?.length ?? 0) > 0
-                    width: clearAllText.implicitWidth + cfg.ui.controlCenter.clearButtonWidthExtra
-                    height: cfg.ui.controlCenter.clearButtonHeight
-                    radius: cfg.ui.controlCenter.clearButtonRadius
-                    color: clearAllMouse.pressed ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.pressed) : clearAllMouse.containsMouse ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.hover) : "transparent"
+                    width: clearAllText.implicitWidth + Appearance.ui.controlCenter.clearButtonWidthExtra
+                    height: Appearance.ui.controlCenter.clearButtonHeight
+                    radius: Appearance.ui.controlCenter.clearButtonRadius
+                    color: clearAllMouse.pressed ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.pressed) : clearAllMouse.containsMouse ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.hover) : "transparent"
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                     scale: clearAllMouse.pressed ? 0.95 : 1.0
                     Behavior on scale {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.quick
+                            duration: ComponentMaterial3Anim.presets.micro.duration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: ComponentMaterial3Anim.curve.springGentle
+                            easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                         }
                     }
 
@@ -67,8 +68,8 @@ Item {
                         id: clearAllText
                         anchors.centerIn: parent
                         text: "Clear All"
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.typography.bodySmall.size
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.typography.bodySmall.size
                         font.weight: Font.Medium
                         color: root.surfaceVariantContent
                     }
@@ -87,7 +88,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                spacing: cfg.spacing.small
+                spacing: Appearance.space.compact
                 model: notifs.recentNotifications ?? []
 
                 add: Transition {
@@ -95,17 +96,17 @@ Item {
                         property: "opacity"
                         from: 0
                         to: 1
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedDecel
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.curve
                     }
                     NumberAnimation {
                         property: "x"
                         from: 50
                         to: 0
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedDecel
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.curve
                     }
                 }
 
@@ -113,24 +114,25 @@ Item {
                     NumberAnimation {
                         property: "opacity"
                         to: 0
-                        duration: ComponentMaterial3Anim.duration.fast
+                        duration: ComponentMaterial3Anim.presets.quick.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedAccel
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.exitCurve
                     }
                     NumberAnimation {
                         property: "x"
                         to: 50
-                        duration: ComponentMaterial3Anim.duration.fast
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.emphasizedAccel
+                        duration: ComponentMaterial3Anim.presets.quick.duration
+                        easing.type: ComponentMaterial3Anim.presets.quick.easing
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.spatial.exitCurve
                     }
                 }
 
                 displaced: Transition {
                     NumberAnimation {
                         properties: "x,y"
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
                     }
                 }
 
@@ -140,19 +142,20 @@ Item {
                     property bool expanded: false
 
                     width: notifListView.width
-                    height: cardContent.implicitHeight + cfg.ui.controlCenter.notificationCardPadding
-                    radius: cfg.ui.controlCenter.sectionRadius
-                    color: notifMouse.pressed ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.pressed) : notifMouse.containsMouse ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.hover) : root.surfaceContainerHigh
+                    height: cardContent.implicitHeight + Appearance.ui.controlCenter.notificationCardPadding
+                    radius: Appearance.ui.controlCenter.sectionRadius
+                    color: notifMouse.pressed ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.pressed) : notifMouse.containsMouse ? Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.hover) : root.surfaceContainerHigh
                     Behavior on color {
                         ColorAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
+                            easing.type: ComponentMaterial3Anim.presets.quick.easing
                         }
                     }
                     Behavior on height {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.fast
+                            duration: ComponentMaterial3Anim.presets.quick.duration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                            easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
                         }
                     }
 
@@ -167,7 +170,7 @@ Item {
                     ComponentNotificationCard {
                         id: cardContent
                         anchors.fill: parent
-                        anchors.margins: cfg.ui.controlCenter.notificationItemMargin
+                        anchors.margins: Appearance.ui.controlCenter.notificationItemMargin
                         notification: notifDelegate.modelData
 
                         showCloseButton: true
@@ -182,28 +185,29 @@ Item {
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: cfg.spacing.md
+                    spacing: Appearance.space.normal
                     visible: (notifs.recentNotifications?.length ?? 0) === 0
                     opacity: visible ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: ComponentMaterial3Anim.duration.standard
+                            duration: ComponentMaterial3Anim.presets.standard.duration
+                            easing.type: ComponentMaterial3Anim.presets.standard.easing
                         }
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: "󰂚"
-                        font.family: cfg.appearance.materialIconFont
-                        font.pixelSize: cfg.typography.emptyState.size
-                        color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.divider)
+                        font.family: Appearance.materialIconFont
+                        font.pixelSize: Appearance.typography.emptyState.size
+                        color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.divider)
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: "No Notifications"
-                        font.family: cfg.fontFamily
-                        font.pixelSize: cfg.ui.controlCenter.mediaSubSize
+                        font.family: Appearance.fontFamily
+                        font.pixelSize: Appearance.ui.controlCenter.mediaSubSize
                         font.weight: Font.Medium
-                        color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, cfg.stateOpacity.dim)
+                        color: Qt.rgba(root.surfaceContent.r, root.surfaceContent.g, root.surfaceContent.b, Appearance.stateOpacity.dim)
                     }
                 }
             }

@@ -12,7 +12,7 @@ Item {
     property real u: 1
 
     readonly property real scaleFactor: Math.max(0.01, root.u)
-    readonly property int gap: cfg.spacing.medium
+    readonly property int gap: Appearance.space.normal
 
     // Static data for surfaces that would otherwise be driven by live services.
     readonly property var demoEntries: [
@@ -91,10 +91,10 @@ Item {
         ModuleVolumeOsdView {
             id: osd
             anchors.right: parent.right
-            anchors.rightMargin: cfg.ui.osd.marginRight
-            y: cfg.ui.osd.marginTop
-            width: cfg.ui.osd.width
-            height: cfg.ui.osd.height
+            anchors.rightMargin: Appearance.ui.osd.marginRight
+            y: Appearance.ui.osd.marginTop
+            width: Appearance.ui.osd.width
+            height: Appearance.ui.osd.height
             colors: root.theme
             showing: true
             value: 60

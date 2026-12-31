@@ -12,16 +12,16 @@ Item {
     property var colors: ServiceColors
 
     Layout.fillWidth: true
-    Layout.preferredHeight: cfg.ui.controlCenter.statsHeight
+    Layout.preferredHeight: Appearance.ui.controlCenter.statsHeight
 
     Rectangle {
         anchors.fill: parent
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.cardRadiusOffset
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.cardRadiusOffset
         color: colors.surfaceContainerHigh
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: cfg.spacing.md
+            anchors.margins: Appearance.space.normal
 
             Item {
                 Layout.fillWidth: true
@@ -41,8 +41,8 @@ Item {
 
             Rectangle {
                 width: 1
-                height: cfg.ui.controlCenter.statsDividerHeight
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.divider)
+                height: Appearance.ui.controlCenter.statsDividerHeight
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.divider)
             }
 
             Item {
@@ -63,8 +63,8 @@ Item {
 
             Rectangle {
                 width: 1
-                height: cfg.ui.controlCenter.statsDividerHeight
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.divider)
+                height: Appearance.ui.controlCenter.statsDividerHeight
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.divider)
             }
 
             Item {
@@ -92,13 +92,13 @@ Item {
         property string display
         property color accentColor
 
-        spacing: cfg.spacing.tiny
+        spacing: Appearance.space.tiny
 
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: label
-            font.family: cfg.fontFamily
-            font.pixelSize: cfg.typography.workspace.size
+            font.family: Appearance.fontFamily
+            font.pixelSize: Appearance.typography.workspace.size
             font.weight: Font.Medium
             color: colors.surfaceVariantContent
             font.letterSpacing: 1
@@ -106,25 +106,26 @@ Item {
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: cfg.spacing.small
+            spacing: Appearance.space.compact
 
             Text {
                 text: icon
-                font.family: cfg.appearance.materialIconFont
-                font.pixelSize: cfg.typography.status.size + 3
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.typography.status.size + 3
                 color: colors.surfaceContent
             }
 
             Text {
                 text: display
-                font.family: cfg.fontFamily
-                font.pixelSize: cfg.typography.status.size + 3
+                font.family: Appearance.fontFamily
+                font.pixelSize: Appearance.typography.status.size + 3
                 font.weight: Font.Black
                 color: accentColor
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
             }

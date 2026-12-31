@@ -31,7 +31,7 @@ Item {
     Behavior on height {
         NumberAnimation {
             duration: root.heightAnimDuration
-            easing.type: ComponentMaterial3Anim.easing.standard
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 
@@ -85,7 +85,7 @@ Item {
         entranceAnim.stop();
         snapBack.stop();
         progressAnim.stop();
-        heightAnimDuration = root.ncfg.exitAnimationDuration;
+        heightAnimDuration = ComponentMaterial3Anim.feature.notificationExit;
         collapse = 0;
 
         if (reason === "swipe-right")
@@ -127,7 +127,7 @@ Item {
         // The flag lives on the service-owned notification, so this works
         // whether the Repeater creates a fresh item or reuses an existing one.
         if (root.interactive && root.notifs.markPopupShown(notification)) {
-            heightAnimDuration = root.ncfg.entryAnimationDuration;
+            heightAnimDuration = ComponentMaterial3Anim.feature.notificationEntry;
             collapse = 1;
             entranceAnim.start();
             return;
@@ -158,24 +158,24 @@ Item {
             property: "entryOpacity"
             from: 0
             to: 1.0
-            duration: root.ncfg.entryAnimationDuration
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.feature.notificationEntry
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
         NumberAnimation {
             target: root
             property: "entryScale"
             from: 0.92
             to: 1.0
-            duration: root.ncfg.entryAnimationDuration
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.feature.notificationEntry
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
         NumberAnimation {
             target: root
             property: "entryY"
             from: -12
             to: 0
-            duration: root.ncfg.entryAnimationDuration
-            easing.type: ComponentMaterial3Anim.easing.standard
+            duration: ComponentMaterial3Anim.feature.notificationEntry
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 
@@ -187,15 +187,15 @@ Item {
                 target: root
                 property: "dragX"
                 to: root.ncfg.popupWidth + 60
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inCubic
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.spatial.exitEasing
             }
             NumberAnimation {
                 target: root
                 property: "entryOpacity"
                 to: 0
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inQuad
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.micro.exitEasing
             }
         }
         ScriptAction {
@@ -211,15 +211,15 @@ Item {
                 target: root
                 property: "dragX"
                 to: -(root.ncfg.popupWidth + 60)
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inCubic
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.spatial.exitEasing
             }
             NumberAnimation {
                 target: root
                 property: "entryOpacity"
                 to: 0
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inQuad
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.micro.exitEasing
             }
         }
         ScriptAction {
@@ -235,15 +235,15 @@ Item {
                 target: root
                 property: "entryScale"
                 to: 0.88
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inCubic
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.spatial.exitEasing
             }
             NumberAnimation {
                 target: root
                 property: "entryOpacity"
                 to: 0
-                duration: root.ncfg.exitAnimationDuration
-                easing.type: ComponentMaterial3Anim.easing.inQuad
+                duration: ComponentMaterial3Anim.feature.notificationExit
+                easing.type: ComponentMaterial3Anim.presets.micro.exitEasing
             }
         }
         ScriptAction {
@@ -256,8 +256,8 @@ Item {
         target: root
         property: "dragX"
         to: 0
-        duration: ComponentMaterial3Anim.duration.slower
-        easing.type: ComponentMaterial3Anim.easing.spring
+        duration: ComponentMaterial3Anim.presets.spatial.duration
+        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
         easing.overshoot: 1.3
     }
 
@@ -268,6 +268,7 @@ Item {
         from: 1.0
         to: 0
         duration: root.notifs.timeoutFor(notification)
+        easing.type: Easing.Linear
         running: root.interactive && root.isVisible && duration > 0
         paused: notification?.popupPaused ?? false
         onFinished: root.expire()
@@ -291,15 +292,15 @@ Item {
             radius: cardBg.radius
             visible: Math.abs(root.dragX) > 20
             opacity: Math.min(root.ncfg.swipeOpacityCap, Math.abs(root.dragX) / (root.ncfg.popupWidth * root.swipeThreshold * root.ncfg.swipeOpacityFactor))
-            color: root.dragX > 0 ? Qt.rgba(colors.error.r, colors.error.g, colors.error.b, root.cfg.stateOpacity.whisper) : Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.whisper)
+            color: root.dragX > 0 ? Qt.rgba(colors.error.r, colors.error.g, colors.error.b, Appearance.stateOpacity.whisper) : Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.whisper)
 
             Text {
                 anchors.centerIn: parent
                 text: root.dragX > 0 ? "󰅖" : "󰄬"
-                font.family: root.cfg.appearance.materialIconFont
-                font.pixelSize: root.cfg.font.display
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.font.display
                 color: root.dragX > 0 ? colors.error : colors.primary
-                opacity: root.cfg.stateOpacity.muted
+                opacity: Appearance.stateOpacity.muted
             }
         }
 
@@ -307,7 +308,7 @@ Item {
             target: cardBg
             level: root.isHovered ? 3 : 2
             radius: cardBg.radius
-            shadowColor: Qt.rgba(colors.shadow.r, colors.shadow.g, colors.shadow.b, root.isHovered ? cfg.stateOpacity.hoverStrong : cfg.stateOpacity.dragged)
+            shadowColor: Qt.rgba(colors.shadow.r, colors.shadow.g, colors.shadow.b, root.isHovered ? Appearance.stateOpacity.hoverStrong : Appearance.stateOpacity.dragged)
         }
 
         Rectangle {
@@ -317,19 +318,19 @@ Item {
             radius: root.ncfg.cornerRadius
             color: Qt.rgba(colors.background.r, colors.background.g, colors.background.b, root.ncfg.opacity)
 
-            border.width: 1
+            border.width: Appearance.border.standard
             border.color: {
                 if (root.isHovered)
-                    return Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, root.cfg.stateOpacity.border);
+                    return Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.border);
                 if (root.notification && root.notification.urgency === NotificationUrgency.Critical)
-                    return Qt.rgba(colors.error.r, colors.error.g, colors.error.b, root.cfg.stateOpacity.border);
+                    return Qt.rgba(colors.error.r, colors.error.g, colors.error.b, Appearance.stateOpacity.border);
                 return colors.outlineVariant;
             }
 
             Behavior on border.color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.slow
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.emphasized.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -337,12 +338,12 @@ Item {
                 anchors.fill: parent
                 radius: parent.radius
                 color: colors.surfaceContent
-                opacity: root.isHovered && !root.isDragging ? root.cfg.stateOpacity.indicator : 0
+                opacity: root.isHovered && !root.isDragging ? Appearance.stateOpacity.indicator : 0
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.standard
-                        easing.type: ComponentMaterial3Anim.easing.standard
+                        duration: ComponentMaterial3Anim.presets.standard.duration
+                        easing.type: ComponentMaterial3Anim.presets.standard.easing
                     }
                 }
             }
@@ -356,7 +357,7 @@ Item {
                     if (!root.notification)
                         return "transparent";
                     const c = root._urgencyColor(root.notification.urgency);
-                    return Qt.rgba(c.r, c.g, c.b, root.notification.urgency === NotificationUrgency.Critical ? root.cfg.stateOpacity.hover : root.cfg.stateOpacity.faintest);
+                    return Qt.rgba(c.r, c.g, c.b, root.notification.urgency === NotificationUrgency.Critical ? Appearance.stateOpacity.hover : Appearance.stateOpacity.faintest);
                 }
             }
 
@@ -372,7 +373,7 @@ Item {
                 }
                 height: root.ncfg.progressHeight
                 radius: root.ncfg.progressRadius
-                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, root.cfg.stateOpacity.faintest)
+                color: Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.faintest)
                 visible: root.isVisible && !root.isHovered
                 clip: true
 
@@ -388,7 +389,7 @@ Item {
                         if (!root.notification)
                             return "transparent";
                         const c = root._urgencyColor(root.notification.urgency);
-                        return Qt.rgba(c.r, c.g, c.b, root.cfg.stateOpacity.selectedBorder);
+                        return Qt.rgba(c.r, c.g, c.b, Appearance.stateOpacity.selectedBorder);
                     }
                 }
             }
@@ -434,7 +435,7 @@ Item {
 
                 Timer {
                     id: scrollTimer
-                    interval: ComponentMaterial3Anim.duration.gentle
+                    interval: Config.timing.gestureSettle
                     onTriggered: {
                         gestureArea.isScrolling = false;
                         root.isDragging = false;

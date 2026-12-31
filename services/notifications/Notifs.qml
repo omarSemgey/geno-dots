@@ -17,7 +17,7 @@ Singleton {
     property var notifications: []
 
     readonly property var notificationMap: ({})
-    readonly property int maxNotifications: 100
+    readonly property int maxNotifications: Math.max(1, Config.notifications.historyLimit)
 
     readonly property alias popupModel: popupModel
     ListModel {

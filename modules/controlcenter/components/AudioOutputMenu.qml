@@ -42,27 +42,27 @@ Item {
         controlCenter.closeAudioOutputMenu()
 
     Layout.fillWidth: true
-    implicitHeight: expanded ? cfg.ui.controlCenter.menuExpandedHeight : cfg.ui.controlCenter.menuSelectorHeight
+    implicitHeight: expanded ? Appearance.ui.controlCenter.menuExpandedHeight : Appearance.ui.controlCenter.menuSelectorHeight
 
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.slow
+            duration: ComponentMaterial3Anim.presets.emphasized.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: ComponentMaterial3Anim.curve.emphasized
+            easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
         }
     }
 
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: cfg.ui.controlCenter.cardRadius + cfg.ui.controlCenter.cardRadiusOffset
-        color: root.active ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, cfg.stateOpacity.accentContainer) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.indicator)
+        radius: Appearance.ui.controlCenter.cardRadius + Appearance.ui.controlCenter.cardRadiusOffset
+        color: root.active ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, Appearance.stateOpacity.accentContainer) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.indicator)
 
         Behavior on color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.slow
+                duration: ComponentMaterial3Anim.presets.emphasized.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
             }
         }
     }
@@ -71,11 +71,12 @@ Item {
         anchors.fill: parent
         radius: bg.radius
         color: root.textColor
-        opacity: mouseArea.pressed ? cfg.stateOpacity.pressed : mouseArea.containsMouse ? cfg.stateOpacity.hover : 0
+        opacity: mouseArea.pressed ? Appearance.stateOpacity.pressed : mouseArea.containsMouse ? Appearance.stateOpacity.hover : 0
 
         Behavior on opacity {
             NumberAnimation {
-                duration: ComponentMaterial3Anim.duration.fast
+                duration: ComponentMaterial3Anim.presets.quick.duration
+                easing.type: ComponentMaterial3Anim.presets.quick.easing
             }
         }
     }
@@ -90,56 +91,57 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: cfg.ui.controlCenter.menuMarginH
-        anchors.rightMargin: cfg.ui.controlCenter.menuMarginH
-        anchors.topMargin: root.expanded ? cfg.ui.controlCenter.menuMarginV : 0
-        anchors.bottomMargin: root.expanded ? cfg.ui.controlCenter.menuMarginV : 0
-        spacing: root.expanded ? cfg.ui.controlCenter.menuSpacing : 0
+        anchors.leftMargin: Appearance.ui.controlCenter.menuMarginH
+        anchors.rightMargin: Appearance.ui.controlCenter.menuMarginH
+        anchors.topMargin: root.expanded ? Appearance.ui.controlCenter.menuMarginV : 0
+        anchors.bottomMargin: root.expanded ? Appearance.ui.controlCenter.menuMarginV : 0
+        spacing: root.expanded ? Appearance.ui.controlCenter.menuSpacing : 0
 
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: cfg.ui.controlCenter.menuSelectorSpacing
+            spacing: Appearance.ui.controlCenter.menuSelectorSpacing
 
             Rectangle {
-                Layout.preferredWidth: cfg.ui.controlCenter.menuSelectorSize
-                Layout.preferredHeight: cfg.ui.controlCenter.menuSelectorSize
-                radius: root.active ? cfg.ui.controlCenter.menuSelectorActiveRadius : cfg.ui.controlCenter.menuSelectorSize / 2
-                color: root.active ? root.activeColor : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.hover)
+                Layout.preferredWidth: Appearance.ui.controlCenter.menuSelectorSize
+                Layout.preferredHeight: Appearance.ui.controlCenter.menuSelectorSize
+                radius: root.active ? Appearance.ui.controlCenter.menuSelectorActiveRadius : Appearance.ui.controlCenter.menuSelectorSize / 2
+                color: root.active ? root.activeColor : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.hover)
 
                 Behavior on radius {
                     NumberAnimation {
-                        duration: ComponentMaterial3Anim.duration.gentle
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: ComponentMaterial3Anim.curve.standard
+                        easing.bezierCurve: ComponentMaterial3Anim.presets.standard.curve
                     }
                 }
                 Behavior on color {
                     ColorAnimation {
-                        duration: ComponentMaterial3Anim.duration.slow
+                        duration: ComponentMaterial3Anim.presets.emphasized.duration
+                        easing.type: ComponentMaterial3Anim.presets.emphasized.easing
                     }
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: root.icon
-                    font.family: cfg.appearance.materialIconFont
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorIconSize
-                    color: root.active ? Qt.rgba(0, 0, 0, cfg.stateOpacity.onSurfaceStrong) : root.textColor
+                    font.family: Appearance.materialIconFont
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorIconSize
+                    color: root.active ? Qt.rgba(root.colors.primaryContent.r, root.colors.primaryContent.g, root.colors.primaryContent.b, Appearance.stateOpacity.onSurfaceStrong) : root.textColor
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: cfg.ui.controlCenter.menuSelectorTextSpacing
+                spacing: Appearance.ui.controlCenter.menuSelectorTextSpacing
 
                 Text {
                     Layout.fillWidth: true
                     text: root.label
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorTitleSize
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorTitleSize
                     font.weight: Font.DemiBold
                     color: root.textColor
                     elide: Text.ElideRight
@@ -149,19 +151,19 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     text: root.subLabel
-                    font.family: cfg.fontFamily
-                    font.pixelSize: cfg.ui.controlCenter.menuSelectorSubtitleSize
-                    color: root.active ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.onSurfaceStrong) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.medium)
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: Appearance.ui.controlCenter.menuSelectorSubtitleSize
+                    color: root.active ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.onSurfaceStrong) : Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.medium)
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
             }
 
             Rectangle {
-                Layout.preferredWidth: cfg.ui.controlCenter.menuOptionIconSize
+                Layout.preferredWidth: Appearance.ui.controlCenter.menuOptionIconSize
                 Layout.preferredHeight: Layout.preferredWidth
-                radius: cfg.radius.s
-                color: mixerArea.containsMouse ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, cfg.stateOpacity.hover) : "transparent"
+                radius: Appearance.shape.control
+                color: mixerArea.containsMouse ? Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, Appearance.stateOpacity.hover) : "transparent"
 
                 MouseArea {
                     id: mixerArea
@@ -174,8 +176,8 @@ Item {
 
             Text {
                 text: root.expanded ? "󰅀" : "󰅂"
-                font.family: cfg.appearance.materialIconFont
-                font.pixelSize: cfg.ui.controlCenter.menuOptionIconSize
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.ui.controlCenter.menuOptionIconSize
                 color: root.textColor
             }
         }
@@ -187,16 +189,16 @@ Item {
 
             Behavior on implicitHeight {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.slow
+                    duration: ComponentMaterial3Anim.presets.emphasized.duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: ComponentMaterial3Anim.curve.emphasized
+                    easing.bezierCurve: ComponentMaterial3Anim.presets.emphasized.curve
                 }
             }
 
             Column {
                 id: optionsColumn
                 width: parent.width
-                spacing: cfg.spacing.small
+                spacing: Appearance.space.compact
 
                 Repeater {
                     model: root.sinks
@@ -205,28 +207,28 @@ Item {
                         required property var modelData
 
                         width: optionsColumn.width
-                        height: cfg.ui.controlCenter.menuOptionHeight
-                        radius: cfg.radius.l
-                        color: root.isCurrent(modelData) ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, cfg.stateOpacity.selected) : "transparent"
+                        height: Appearance.ui.controlCenter.menuOptionHeight
+                        radius: Appearance.shape.panel
+                        color: root.isCurrent(modelData) ? Qt.rgba(root.activeColor.r, root.activeColor.g, root.activeColor.b, Appearance.stateOpacity.selected) : "transparent"
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: cfg.ui.controlCenter.menuRowMarginH
-                            anchors.rightMargin: cfg.ui.controlCenter.menuRowMarginH
-                            spacing: cfg.ui.controlCenter.menuOptionSpacing
+                            anchors.leftMargin: Appearance.ui.controlCenter.menuRowMarginH
+                            anchors.rightMargin: Appearance.ui.controlCenter.menuRowMarginH
+                            spacing: Appearance.ui.controlCenter.menuOptionSpacing
 
                             Text {
                                 text: root.isCurrent(modelData) ? "󰄬" : "󰄰"
-                                font.family: cfg.appearance.materialIconFont
-                                font.pixelSize: cfg.ui.controlCenter.menuOptionIconSize
+                                font.family: Appearance.materialIconFont
+                                font.pixelSize: Appearance.ui.controlCenter.menuOptionIconSize
                                 color: root.activeColor
                             }
 
                             Text {
                                 Layout.fillWidth: true
                                 text: modelData.description
-                                font.family: cfg.fontFamily
-                                font.pixelSize: cfg.ui.controlCenter.menuOptionTextSize
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: Appearance.ui.controlCenter.menuOptionTextSize
                                 color: root.textColor
                                 elide: Text.ElideRight
                             }

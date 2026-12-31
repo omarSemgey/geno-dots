@@ -8,7 +8,7 @@ Rectangle {
 
     property var colors: ServiceColors
     readonly property var cfg: Config
-    readonly property var pcfg: cfg.ui.popup
+    readonly property var pcfg: Appearance.ui.popup
 
     property string icon: ""
     property string text: ""
@@ -29,36 +29,38 @@ Rectangle {
 
     radius: pcfg.buttonRadius
 
-    color: active ? a(accentColor, cfg.stateOpacity.pressedStrong) : hovered ? a(accentColor, cfg.stateOpacity.selectedSoft) : a(colors.surfaceContainerHigh, cfg.stateOpacity.focusRing)
+    color: active ? a(accentColor, Appearance.stateOpacity.pressedStrong) : hovered ? a(accentColor, Appearance.stateOpacity.selectedSoft) : a(colors.surfaceContainerHigh, Appearance.stateOpacity.focusRing)
 
-    border.width: 1
-
+    border.width: Appearance.border.standard
     border.color: a(accentColor, active ? 0.5 : hovered ? 0.35 : 0.22)
 
     scale: press.pressed ? 0.985 : 1
 
     Behavior on color {
         ColorAnimation {
-            duration: ComponentMaterial3Anim.duration.fast
+            duration: ComponentMaterial3Anim.presets.quick.duration
+            easing.type: ComponentMaterial3Anim.presets.quick.easing
         }
     }
     Behavior on border.color {
         ColorAnimation {
-            duration: ComponentMaterial3Anim.duration.fast
+            duration: ComponentMaterial3Anim.presets.quick.duration
+            easing.type: ComponentMaterial3Anim.presets.quick.easing
         }
     }
     Behavior on scale {
         NumberAnimation {
-            duration: ComponentMaterial3Anim.duration.quick
+            duration: ComponentMaterial3Anim.presets.micro.duration
+            easing.type: ComponentMaterial3Anim.presets.micro.easing
         }
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: cfg.ui.popup.buttonLeftMargin
-        anchors.rightMargin: cfg.ui.popup.buttonRightMargin
+        anchors.leftMargin: Appearance.ui.popup.buttonLeftMargin
+        anchors.rightMargin: Appearance.ui.popup.buttonRightMargin
 
-        spacing: cfg.spacing.medium
+        spacing: Appearance.space.normal
 
         Rectangle {
             Layout.preferredWidth: root.pcfg.buttonIconBox
@@ -67,14 +69,15 @@ Rectangle {
             color: root.a(root.accentColor, root.active || root.hovered ? 0.24 : 0.14)
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
             Text {
                 anchors.centerIn: parent
                 text: root.icon
-                font.family: root.cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: root.pcfg.buttonIconSize
                 color: root.accentColor
             }
@@ -89,7 +92,7 @@ Rectangle {
 
             font.pixelSize: root.pcfg.buttonLabelSize
             font.weight: Font.Medium
-            font.family: root.cfg.fontFamily
+            font.family: Appearance.fontFamily
 
             elide: Text.ElideRight
         }

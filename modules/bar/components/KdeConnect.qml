@@ -19,7 +19,7 @@ Item {
     RowLayout {
         id: iconRow
         anchors.centerIn: parent
-        spacing: cfg.spacing.tiny
+        spacing: Appearance.space.tiny
 
         Text {
             id: kdcIcon
@@ -27,27 +27,29 @@ Item {
 
             text: hasConnection ? "󰄡" : "󰥐"
 
-            font.family: cfg.appearance.materialIconFont
+            font.family: Appearance.materialIconFont
             font.pixelSize: cfg.bar.indicators.iconSize
 
             color: {
                 if (isHovered || hasPairRequest)
                     return colors.primary;
                 if (hasConnection)
-                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.subtle);
-                return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, cfg.stateOpacity.dim);
+                    return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.subtle);
+                return Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, Appearance.stateOpacity.dim);
             }
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
             scale: isHovered ? 1.05 : 1.0
             Behavior on scale {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.quick
+                    duration: ComponentMaterial3Anim.presets.micro.duration
+                    easing.type: ComponentMaterial3Anim.presets.micro.easing
                 }
             }
 
@@ -69,7 +71,7 @@ Item {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
-        anchors.margins: -cfg.spacing.tiny
+        anchors.margins: -Appearance.space.tiny
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
 

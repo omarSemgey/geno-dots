@@ -41,7 +41,7 @@ Singleton {
         if (!query)
             return false;
 
-        const target = /[\u0600-\u06FF]/.test(query) ? "en" : "ar";
+        const target = /[\u0600-\u06FF]/.test(query) ? Config.translator.arabicTarget : Config.translator.defaultTarget;
         const xhr = new XMLHttpRequest();
         root.cancel();
         root.request = xhr;

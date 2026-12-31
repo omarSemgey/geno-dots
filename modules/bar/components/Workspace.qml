@@ -25,24 +25,24 @@ Rectangle {
     implicitHeight: isOccupied || isActive ? wcfg.workspaceSize - 2 : wcfg.indicatorSize + 2
     radius: height / 2
     scale: 1
-    color: isActive ? colors.primary : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, isOccupied ? cfg.stateOpacity.occupied : cfg.stateOpacity.border)
+    color: isActive ? colors.primary : Qt.rgba(colors.surfaceContent.r, colors.surfaceContent.g, colors.surfaceContent.b, isOccupied ? Appearance.stateOpacity.occupied : Appearance.stateOpacity.border)
 
     Behavior on scale {
         NumberAnimation {
             duration: ComponentMaterial3Anim.feature.workspace
-            easing.type: ComponentMaterial3Anim.easing.standard
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
     Behavior on width {
         NumberAnimation {
             duration: ComponentMaterial3Anim.feature.workspace
-            easing.type: ComponentMaterial3Anim.easing.standard
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
     Behavior on color {
         ColorAnimation {
             duration: ComponentMaterial3Anim.feature.workspace
-            easing.type: ComponentMaterial3Anim.easing.standard
+            easing.type: ComponentMaterial3Anim.presets.standard.easing
         }
     }
 
@@ -89,8 +89,8 @@ Rectangle {
         anchors.margins: cfg.bar.workspaces.indicatorMargin
         radius: parent.radius + 3
         color: "transparent"
-        border.width: 2
-        border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, cfg.stateOpacity.scrim)
+        border.width: Appearance.border.emphasis
+        border.color: Qt.rgba(colors.primary.r, colors.primary.g, colors.primary.b, Appearance.stateOpacity.scrim)
     }
 
     MouseArea {

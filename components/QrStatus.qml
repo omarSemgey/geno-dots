@@ -13,7 +13,7 @@ Item {
     property var colors: ServiceColors
     readonly property var cfg: Config
     readonly property var lcfg: cfg.omnibox
-    readonly property var so: cfg.stateOpacity
+    readonly property var so: Appearance.stateOpacity
 
     property string status: "idle" // idle | scanning | none | error
     property string message: ""
@@ -58,23 +58,22 @@ Item {
         implicitHeight: 24
         implicitWidth: Math.max(26, capRow.implicitWidth + 16)
 
-        radius: 7
+        radius: Appearance.shape.keycap
         color: "transparent"
-        border.width: 1
+        border.width: Appearance.border.standard
         border.color: root.a(root.colors.surfaceContent, root.so.border)
 
         Row {
             id: capRow
 
             anchors.centerIn: parent
-            spacing: 4
-
+            spacing: Appearance.space.tiny
             Text {
                 visible: cap.glyph.length > 0
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: cap.glyph
-                font.family: root.cfg.appearance.materialIconFont
+                font.family: Appearance.materialIconFont
                 font.pixelSize: root.lcfg.itemSubtitleSize + 2
                 color: root.colors.surfaceVariantContent
             }
@@ -84,7 +83,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: cap.label
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.lcfg.itemSubtitleSize
                 color: root.colors.surfaceVariantContent
             }
@@ -93,8 +92,8 @@ Item {
 
     ColumnLayout {
         anchors.centerIn: parent
-        width: parent.width - root.cfg.ui.popup.contentMargin * 2
-        spacing: root.cfg.spacing.small
+        width: parent.width - Appearance.ui.popup.contentMargin * 2
+        spacing: Appearance.space.compact
 
         Rectangle {
             id: tile
@@ -110,7 +109,8 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
 
@@ -118,8 +118,8 @@ Item {
                 anchors.centerIn: parent
 
                 text: root.failed ? "󰗖" : "󰐳"
-                font.family: root.cfg.appearance.materialIconFont
-                font.pixelSize: root.cfg.font.display + 4
+                font.family: Appearance.materialIconFont
+                font.pixelSize: Appearance.font.display + 4
                 color: root.failed ? root.colors.error : root.colors.primary
             }
 
@@ -136,20 +136,20 @@ Item {
                 y: 10
 
                 SequentialAnimation on y {
-                    running: root.scanning && root.visible
+                    running: ComponentMaterial3Anim.enabled && root.scanning && root.visible
                     loops: Animation.Infinite
 
                     NumberAnimation {
                         from: 10
                         to: tile.height - 12
-                        duration: 700
-                        easing.type: Easing.InOutSine
+                        duration: ComponentMaterial3Anim.presets.continuous.duration * 0.7
+                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                     }
                     NumberAnimation {
                         from: tile.height - 12
                         to: 10
-                        duration: 700
-                        easing.type: Easing.InOutSine
+                        duration: ComponentMaterial3Anim.presets.continuous.duration * 0.7
+                        easing.type: ComponentMaterial3Anim.presets.continuous.easing
                     }
                 }
             }
@@ -160,7 +160,7 @@ Item {
 
             horizontalAlignment: Text.AlignHCenter
             text: root.title
-            font.family: root.cfg.font.family
+            font.family: Appearance.font.family
             font.pixelSize: root.lcfg.itemTitleSize + 1
             font.weight: Font.Medium
             color: root.colors.surfaceContent
@@ -172,7 +172,7 @@ Item {
 
             horizontalAlignment: Text.AlignHCenter
             text: root.detail
-            font.family: root.cfg.font.family
+            font.family: Appearance.font.family
             font.pixelSize: root.lcfg.itemSubtitleSize
             color: root.colors.surfaceVariantContent
             wrapMode: Text.Wrap
@@ -182,11 +182,11 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 8
             opacity: root.scanning ? 0 : 1
-            spacing: 8
-
+            spacing: Appearance.space.compact
             Behavior on opacity {
                 NumberAnimation {
-                    duration: ComponentMaterial3Anim.duration.fast
+                    duration: ComponentMaterial3Anim.presets.quick.duration
+                    easing.type: ComponentMaterial3Anim.presets.quick.easing
                 }
             }
 
@@ -199,7 +199,7 @@ Item {
                 visible: !root.failed
 
                 text: "or"
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.lcfg.itemSubtitleSize
                 color: root.colors.surfaceVariantContent
             }
@@ -212,7 +212,7 @@ Item {
                 visible: root.failed
 
                 text: "to try again"
-                font.family: root.cfg.font.family
+                font.family: Appearance.font.family
                 font.pixelSize: root.lcfg.itemSubtitleSize
                 color: root.colors.surfaceVariantContent
             }

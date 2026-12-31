@@ -12,11 +12,11 @@ Item {
     property color strokeColor: colors.outlineVariant
     property color accentColor: colors.primary
     property color shadowColor: colors.shadow
-    property real radius: cfg.radius.l
-    property real borderWidth: 1
+    property real radius: Appearance.shape.panel
+    property real borderWidth: Appearance.border.standard
     property int elevation: 2
-    property real accentOpacity: cfg.stateOpacity.highlight
-    property real highlightOpacity: cfg.stateOpacity.hover
+    property real accentOpacity: Appearance.stateOpacity.highlight
+    property real highlightOpacity: Appearance.stateOpacity.hover
     property bool hovered: false
     property bool highlighted: false
     property bool clipContent: true
@@ -28,14 +28,14 @@ Item {
     implicitHeight: contentItem.implicitHeight
 
     readonly property color resolvedSurfaceColor: root.highlighted ? colors.surfaceContainerHighest : root.hovered ? colors.surfaceContainerHigh : root.color
-    readonly property color resolvedBorderColor: root.highlighted ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, cfg.stateOpacity.hoverStrong) : root.hovered ? Qt.rgba(colors.outline.r, colors.outline.g, colors.outline.b, cfg.stateOpacity.soft) : root.strokeColor
+    readonly property color resolvedBorderColor: root.highlighted ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, Appearance.stateOpacity.hoverStrong) : root.hovered ? Qt.rgba(colors.outline.r, colors.outline.g, colors.outline.b, Appearance.stateOpacity.soft) : root.strokeColor
     readonly property real stateLayerOpacity: root.highlighted ? root.accentOpacity : root.hovered ? root.highlightOpacity : 0
 
     ComponentElevation {
         level: root.highlighted ? root.elevation + 2 : root.hovered ? root.elevation + 1 : root.elevation
         target: surface
         radius: surface.radius
-        shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.highlighted ? cfg.stateOpacity.shadowStrong : cfg.stateOpacity.selected)
+        shadowColor: Qt.rgba(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.highlighted ? Appearance.stateOpacity.shadowStrong : Appearance.stateOpacity.selected)
     }
 
     Rectangle {
@@ -49,15 +49,15 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.smooth
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.crossfade.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
         Behavior on border.color {
             ColorAnimation {
-                duration: ComponentMaterial3Anim.duration.normal
-                easing.type: ComponentMaterial3Anim.easing.standard
+                duration: ComponentMaterial3Anim.presets.standard.duration
+                easing.type: ComponentMaterial3Anim.presets.standard.easing
             }
         }
 
@@ -70,8 +70,8 @@ Item {
 
             Behavior on color {
                 ColorAnimation {
-                    duration: ComponentMaterial3Anim.duration.normal
-                    easing.type: ComponentMaterial3Anim.easing.standard
+                    duration: ComponentMaterial3Anim.presets.standard.duration
+                    easing.type: ComponentMaterial3Anim.presets.standard.easing
                 }
             }
         }

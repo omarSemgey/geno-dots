@@ -7,11 +7,12 @@ A Quickshell desktop shell for Hyprland, written in QML. One omnibox for almost 
 ## Highlights
 
 - **Omnibox:** apps, calculator, files, unit conversion, web, terminal and QR
-- **Translator:** English ⇄ Arabic, plus offline spelling suggestions
+- **Translator:** configurable target languages with automatic source detection (Arabic ⇄ English by default), plus offline English spelling suggestions
+- **Settings panel:** change the shell from the UI, with search, live reload and file pickers. Click the clock
 - **Bar, control center, notifications and OSDs**
 - **Music player** with a reorderable queue, tag editor, synced lyrics with per-song timing, and a now playing view
 - **Wallpaper selector** that recolors the whole shell
-- **Tools:** clipboard history, emoji picker, calendar, audio mixer, systemd manager, keybind viewer, screen recorder, power menu
+- **Tools:** clipboard history, emoji picker, audio mixer, systemd manager, keybind viewer, screen recorder, power menu
 
 There's no lock screen on purpose. Use `hyprlock` or whatever you like.
 
@@ -38,15 +39,16 @@ require("geno-dots")
 - [Getting started](docs/getting-started.md): install, first run, updating
 - [Personalization](docs/personalization.md): profile picture, wallpapers, fonts, sounds
 - [Features](docs/features.md): every panel, key and mouse action
-- [Configuration](docs/configuration.md): every setting in `user.json`
+- [Settings and configuration](docs/configuration.md): the Settings panel and the `user.json` file behind it
 - [IPC commands](docs/ipc.md)
 - [Scripts and dependencies](docs/scripts.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Agent guide](AGENTS.md): architecture, state ownership, development workflow and safe change practices
 
 ## Privacy
 
 - Translation sends your text to Google's unofficial endpoint.
-- Reverse image search **uploads your clipboard image to a public host** (catbox.moe, with tmpfiles.org, uguu.se and 0x0.st as fallbacks).
+- Reverse image search **uploads your clipboard image to a public host** (catbox.moe, with tmpfiles.org, uguu.se and 0x0.st as fallbacks). You can turn this off or choose the hosts in Settings → Popups → Omnibox.
 - The `SUPER + SHIFT + P` bind uploads the selected area to uguu.se and opens it in Google Lens.
 - The connectivity check pings 1.1.1.1 and 8.8.8.8.
 - Lyrics are looked up on lrclib.net using the song's title and artist, or whatever you type in the lyrics search.

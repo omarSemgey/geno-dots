@@ -21,11 +21,13 @@ function parse(data) {
     }
 
     for (const line of lines) {
-        const match = line.match(/hl\.bind\("([^"]+)"[\s\S]*?description\s*=\s*"([^"]+)"/)
+        // The key may be a string or built from variables: mainMod .. " + Q"
+        const match = line.match(/^\s*hl\.bind\(\s*((?:"[^"]*"|'[^']*'|\w+)(?:\s*\.\.\s*(?:"[^"]*"|'[^']*'|\w+))*)\s*,[\s\S]*?description\s*=\s*(?:"([^"]+)"|'([^']+)')/)
         if (match) {
+            const key = match[1].match(/"[^"]*"|'[^']*'|\w+/g).map(part => /^["']/.test(part) ? part.slice(1, -1) : variables[part] ?? part).join("")
             parsed.push({
-                key: match[1],
-                description: match[2],
+                key: key,
+                description: match[2] ?? match[3],
                 line: line
             })
         }
